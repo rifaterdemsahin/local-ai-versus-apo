@@ -1,0 +1,195 @@
+{
+  "_about": "Reusable production workflow. /workflow, the nav bell and /api/workflow read this. Runtime progress (current stage, ticked tasks, note) is stored in data/scripts.json under 'workflow', never here. Tasks with a 'check' are verified live by the server; others are ticked by hand. To reuse: edit stages and tasks for the new video, keep the 'check' names that still apply. Starter version for a new video: generic stages; edit freely.",
+  "stages": [
+    {
+      "id": "script",
+      "name": "Script",
+      "emoji": "✍️",
+      "page": "/inspiration",
+      "goal": "A script where every claim traces to your draft or a source.",
+      "doneWhen": "0 [CONFIRM]/[PROOF] markers, everyone who appears has said yes, and the latest version is a named save.",
+      "direction": [
+        "Work beat by beat on /inspiration: borrow the reference's structure, never its lines.",
+        "Hear each scene with the right-click \"Send to Kokoro TTS\" and cut words that trip you up.",
+        "If there's humour, let it land on you more than on anyone else in the video."
+      ],
+      "tasks": [
+        {
+          "id": "gaps",
+          "t": "Resolve every [CONFIRM] / [PROOF] marker",
+          "check": "script-gaps",
+          "page": "/inspiration"
+        },
+        {
+          "id": "consent",
+          "t": "Get consent from everyone who appears or is quoted"
+        },
+        {
+          "id": "listen",
+          "t": "Listen to every scene with Kokoro (right-click → Send to Kokoro TTS)",
+          "page": "/kokoro"
+        },
+        {
+          "id": "named",
+          "t": "Save a named version (💾 Save, not only autosave)",
+          "check": "script-named",
+          "page": "/inspiration"
+        },
+        {
+          "id": "read",
+          "t": "Read it once in teleprompter view",
+          "page": "/script?view=play"
+        }
+      ]
+    },
+    {
+      "id": "storyboard",
+      "name": "Storyboard",
+      "emoji": "🎞️",
+      "page": "/storyboard",
+      "goal": "Every scene has a shot, a framing and its visual motifs placed.",
+      "doneWhen": "Shot list covers all scenes, and the B-roll list is ready.",
+      "direction": [
+        "Place recurring motifs (counters, callbacks, gags) before planning shots.",
+        "Mark which scenes need face cam, which need screen capture, and which need B-roll."
+      ],
+      "tasks": [
+        {
+          "id": "gags",
+          "t": "Place recurring visual motifs or gags per scene",
+          "page": "/storyboard"
+        },
+        {
+          "id": "shotlist",
+          "t": "Fill the shot list for every scene",
+          "page": "/shotlist"
+        },
+        {
+          "id": "broll",
+          "t": "List the B-roll to film",
+          "page": "/broll"
+        },
+        {
+          "id": "format",
+          "t": "Check the 16:9 layout zones",
+          "page": "/format"
+        }
+      ]
+    },
+    {
+      "id": "previs",
+      "name": "Previs render",
+      "emoji": "🎬",
+      "page": "/previs",
+      "goal": "A timing-accurate draft with Kokoro voice and line-art frames.",
+      "doneWhen": "Every scene has a voiceover MP3, a render exists, and /sanity is green.",
+      "direction": [
+        "Start Kokoro first (/kokoro shows what's missing).",
+        "Run npm run build:video, then watch on /player and note timing problems on /review."
+      ],
+      "tasks": [
+        {
+          "id": "kokoro",
+          "t": "Kokoro ready on :8880",
+          "check": "kokoro",
+          "page": "/kokoro"
+        },
+        {
+          "id": "vo",
+          "t": "Generate voiceover MP3s for every scene",
+          "check": "vo-audio",
+          "cmd": "node tools/kokoro/generate-captioned.mjs"
+        },
+        {
+          "id": "render",
+          "t": "Render the HyperFrames draft",
+          "check": "render",
+          "cmd": "npm run build:video"
+        },
+        {
+          "id": "review",
+          "t": "Watch it and leave notes on /review",
+          "page": "/review"
+        },
+        {
+          "id": "sanity",
+          "t": "Pass /sanity",
+          "page": "/sanity"
+        }
+      ]
+    },
+    {
+      "id": "shoot",
+      "name": "Shoot",
+      "emoji": "🎥",
+      "page": "/shotlist",
+      "goal": "Your face and voice on camera, plus the screen captures and B-roll.",
+      "doneWhen": "Every face-cam and capture shot on the shot list is recorded.",
+      "direction": [
+        "Bring the teleprompter (/script?view=play) and shoot every face-cam line in order.",
+        "Record other people only with their consent."
+      ],
+      "tasks": [
+        {
+          "id": "facecam",
+          "t": "Record face-cam takes",
+          "page": "/script?view=play"
+        },
+        {
+          "id": "apo",
+          "t": "Record guests or reactions (with consent)"
+        },
+        {
+          "id": "captures",
+          "t": "Record screen captures",
+          "page": "/shotlist"
+        },
+        {
+          "id": "brollshot",
+          "t": "Film the B-roll",
+          "page": "/broll"
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "name": "Final cut & publish",
+      "emoji": "🚀",
+      "page": "/critic",
+      "goal": "The final 1920×1080 30 fps cut, live on Skool.",
+      "doneWhen": "Final MP4 uploaded to Skool and the workspace deployed.",
+      "direction": [
+        "Swap previs frames for real footage, then work through /critic until no gaps are red.",
+        "Get a final OK from everyone who appears before posting."
+      ],
+      "tasks": [
+        {
+          "id": "cut",
+          "t": "Edit the final cut",
+          "page": "/critic"
+        },
+        {
+          "id": "apook",
+          "t": "Everyone who appears approves the final cut"
+        },
+        {
+          "id": "upload",
+          "t": "Upload to Skool"
+        },
+        {
+          "id": "deploy",
+          "t": "Deploy the workspace (fly deploy)",
+          "cmd": "fly deploy -a {{APP_NAME}}"
+        }
+      ]
+    }
+  ],
+  "afterEveryChange": [
+    "Update spec/MASTER_SPEC.md with the feature as a reusable pattern (and reconcile §0, §3.1, §3.2, §5)",
+    "Add a spec/CHANGELOG.md entry and bump package.json",
+    "Update AGENTS.md if rules, building blocks or the workflow changed",
+    "Capture the templates: npm run templates:update (npm run check fails if they're stale)",
+    "Update the workflow (current stage, ticked tasks, note) on /workflow",
+    "git commit → git push → fly deploy → check /healthz"
+  ]
+}

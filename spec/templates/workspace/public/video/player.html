@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>▶️ HyperFrames Player · {{VIDEO_TITLE}}</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #101a33;
+    --border: rgba(56, 189, 248, 0.25);
+    --brand: #f59e0b;
+    --accent: #38bdf8;
+    --ink: #e7ecf7;
+    --muted: #9aa6c4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px; background: rgba(16, 26, 51, 0.94);
+    border-bottom: 1px solid var(--border); gap: 12px; flex-shrink: 0; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 16px; color: var(--brand);
+  }
+  .badge {
+    font-family: ui-monospace, monospace; font-size: 11px; color: var(--accent);
+    border: 1px solid var(--border); padding: 3px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .header-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .header-links a {
+    color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 600;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+  }
+  .header-links a:hover, .header-links a.on {
+    border-color: var(--brand); background: rgba(245, 158, 11, 0.16); color: #fff;
+  }
+  .stage-wrap {
+    flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: 16px;
+    background: radial-gradient(circle at 50% 40%, #131f3d 0%, #070b14 75%);
+  }
+  .stage-box {
+    position: relative; width: 1920px; height: 1080px; transform-origin: center center;
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.25);
+    background: #0b1020;
+  }
+  .stage-box iframe { width: 1920px; height: 1080px; border: none; display: block; pointer-events: none; }
+  .play-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(7, 11, 20, 0.55); backdrop-filter: blur(4px);
+    cursor: pointer; transition: opacity 0.25s; z-index: 10;
+  }
+  .play-overlay.hidden { opacity: 0; pointer-events: none; }
+  .big-play {
+    width: 140px; height: 140px; border-radius: 50%; background: var(--brand); color: #111;
+    display: flex; align-items: center; justify-content: center; font-size: 56px;
+    box-shadow: 0 0 60px rgba(245, 158, 11, 0.45); transition: transform 0.2s;
+  }
+  .play-overlay:hover .big-play { transform: scale(1.07); }
+  .play-hint {
+    margin-top: 24px; font-family: ui-monospace, monospace; font-size: 26px;
+    color: #e7ecf7; letter-spacing: 0.08em;
+  }
+  .controls {
+    background: rgba(16, 26, 51, 0.96); border-top: 1px solid var(--border);
+    padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+  }
+  .scrubber-row { display: flex; align-items: center; gap: 12px; }
+  .time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); min-width: 96px; }
+  input[type="range"] { flex: 1; accent-color: var(--brand); cursor: pointer; height: 6px; }
+  .btn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .btn-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.06); color: var(--ink);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 7px 14px;
+    font-family: ui-monospace, monospace; font-size: 13px; cursor: pointer;
+  }
+  .ctrl-btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+  .ctrl-btn.primary { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 700; }
+  select.scene-select {
+    background: rgba(255,255,255,0.06); color: var(--ink);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 7px 12px;
+    font-family: ui-monospace, monospace; font-size: 12px; max-width: 340px; cursor: pointer;
+  }
+  select.scene-select option { background: #101a33; color: #e7ecf7; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span>🚀 {{VIDEO_TITLE}}</span>
+      <span class="badge">HYPERFRAMES PLAYER</span>
+    </div>
+    <div class="header-links">
+      <a href="/">🏠 About</a>
+      <a href="/script">✍️ Script</a>
+      <a href="/previs">🎬 Previs</a>
+      <a class="on" href="/player">▶️ Player</a>
+      <a href="/workflow">🔄 Workflow</a>
+      <a href="/sanity">🩺 Sanity</a>
+      <a href="/spec">📐 Spec</a>
+      <a href="/video/renders/local-ai-vs-api-v1.mp4" target="_blank" rel="noopener">⬇ Render MP4 (v1)</a>
+    </div>
+  </header>
+
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage-box" id="stageBox">
+      <iframe id="compFrame" src="/video/index.html" title="{{VIDEO_TITLE}}"></iframe>
+      <div class="play-overlay" id="playOverlay">
+        <div class="big-play">▶</div>
+        <div class="play-hint">CLICK TO PLAY HYPERFRAMES + KOKORO VO</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="scrubber-row">
+      <span class="time" id="timeDisplay">00:00 / 04:00</span>
+      <input type="range" id="scrubber" min="0" max="240" step="0.05" value="0">
+    </div>
+    <div class="btn-row">
+      <div class="btn-group">
+        <button class="ctrl-btn primary" id="playBtn">▶ Play</button>
+        <button class="ctrl-btn" id="prevBtn">⏮ Prev</button>
+        <button class="ctrl-btn" id="nextBtn">⏭ Next</button>
+        <button class="ctrl-btn" id="muteBtn">🔊 Audio</button>
+      </div>
+      <div class="btn-group">
+        <select class="scene-select" id="sceneSelect" aria-label="Jump to scene"></select>
+        <button class="ctrl-btn" id="fsBtn">⛶ Fullscreen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let SCENES = [];
+let TOTAL_DURATION = 240;
+const stageWrap = document.getElementById('stageWrap');
+const stageBox = document.getElementById('stageBox');
+const compFrame = document.getElementById('compFrame');
+const playOverlay = document.getElementById('playOverlay');
+const playBtn = document.getElementById('playBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const muteBtn = document.getElementById('muteBtn');
+const fsBtn = document.getElementById('fsBtn');
+const scrubber = document.getElementById('scrubber');
+const timeDisplay = document.getElementById('timeDisplay');
+const sceneSelect = document.getElementById('sceneSelect');
+
+let currentTime = 0;
+let isPlaying = false;
+let isMuted = false;
+let lastFrameTs = null;
+let timeline = null;
+let sceneEls = [];
+let audioEls = [];
+
+function fitStage() {
+  const pad = 24;
+  const availW = Math.max(320, stageWrap.clientWidth - pad);
+  const availH = Math.max(180, stageWrap.clientHeight - pad);
+  const scale = Math.min(availW / 1920, availH / 1080);
+  stageBox.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function updateSceneVisibility(t) {
+  for (const item of sceneEls) {
+    const active = t >= item.start && t < item.end;
+    item.el.style.visibility = active ? 'visible' : 'hidden';
+    item.el.style.zIndex = active ? String(10 + item.idx) : '1';
+  }
+}
+
+function syncAudio(t, forceSeek = false) {
+  for (const a of audioEls) {
+    const active = isPlaying && t >= a.start && t < a.end;
+    a.el.muted = isMuted;
+    a.el.volume = a.volume;
+    if (active) {
+      const target = t - a.start;
+      if (forceSeek || Math.abs(a.el.currentTime - target) > 0.35) {
+        try { a.el.currentTime = Math.max(0, target); } catch (_) {}
+      }
+      if (a.el.paused) a.el.play().catch(() => {});
+    } else if (!a.el.paused) {
+      a.el.pause();
+    }
+  }
+}
+
+function seekTo(t, forceAudioSeek = true) {
+  currentTime = Math.max(0, Math.min(TOTAL_DURATION, t));
+  if (timeline) timeline.seek(currentTime, false);
+  updateSceneVisibility(currentTime);
+  syncAudio(currentTime, forceAudioSeek);
+  scrubber.value = currentTime;
+  timeDisplay.textContent = `${fmtTime(currentTime)} / ${fmtTime(TOTAL_DURATION)}`;
+
+  let activeIdx = 0;
+  for (let i = 0; i < SCENES.length; i++) {
+    if (currentTime >= SCENES[i].start) activeIdx = i;
+  }
+  if (sceneSelect.value !== String(activeIdx)) sceneSelect.value = String(activeIdx);
+}
+
+function tick(ts) {
+  if (isPlaying) {
+    if (lastFrameTs !== null) {
+      const dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+      currentTime += dt;
+      if (currentTime >= TOTAL_DURATION) {
+        currentTime = TOTAL_DURATION;
+        setPlaying(false);
+      }
+      seekTo(currentTime, false);
+    }
+    lastFrameTs = ts;
+  } else {
+    lastFrameTs = null;
+  }
+  requestAnimationFrame(tick);
+}
+
+function setPlaying(play) {
+  isPlaying = play;
+  playBtn.textContent = play ? '⏸ Pause' : '▶ Play';
+  playOverlay.classList.toggle('hidden', play);
+  if (!play) {
+    for (const a of audioEls) if (!a.el.paused) a.el.pause();
+  } else {
+    if (currentTime >= TOTAL_DURATION - 0.1) currentTime = 0;
+    syncAudio(currentTime, true);
+  }
+}
+
+fetch('/video/scenes.json')
+  .then(r => r.json())
+  .then(data => {
+    SCENES = data.scenes || [];
+    TOTAL_DURATION = data.totalDuration || 240;
+    scrubber.max = TOTAL_DURATION;
+    sceneSelect.innerHTML = SCENES.map((s, idx) => `<option value="${idx}">${s.label}</option>`).join('');
+    timeDisplay.textContent = `00:00 / ${fmtTime(TOTAL_DURATION)}`;
+  })
+  .catch(() => {});
+
+compFrame.addEventListener('load', () => {
+  const doc = compFrame.contentDocument;
+  const win = compFrame.contentWindow;
+  if (!doc || !win) return;
+
+  sceneEls = Array.from(doc.querySelectorAll('section.scene.clip')).map((el, idx) => {
+    const start = parseFloat(el.dataset.start || '0');
+    const dur = parseFloat(el.dataset.duration || '10');
+    return { el, start, end: start + dur, idx };
+  });
+
+  audioEls = Array.from(doc.querySelectorAll('audio.clip')).map(el => {
+    const start = parseFloat(el.dataset.start || '0');
+    const dur = parseFloat(el.dataset.duration || '10');
+    const volume = parseFloat(el.dataset.volume || '0.95');
+    el.preload = 'auto';
+    return { el, start, end: start + dur, volume };
+  });
+
+  const waitForTimeline = () => {
+    if (win.__timelines && win.__timelines.main) {
+      timeline = win.__timelines.main;
+      seekTo(0, true);
+      requestAnimationFrame(tick);
+    } else {
+      setTimeout(waitForTimeline, 50);
+    }
+  };
+  waitForTimeline();
+});
+
+playOverlay.addEventListener('click', () => setPlaying(true));
+playBtn.addEventListener('click', () => setPlaying(!isPlaying));
+scrubber.addEventListener('input', e => seekTo(parseFloat(e.target.value), true));
+sceneSelect.addEventListener('change', e => {
+  const idx = parseInt(e.target.value, 10);
+  if (SCENES[idx]) seekTo(SCENES[idx].start + 0.05, true);
+});
+prevBtn.addEventListener('click', () => {
+  let idx = parseInt(sceneSelect.value, 10) || 0;
+  if (SCENES[idx] && currentTime - SCENES[idx].start > 2) {
+    seekTo(SCENES[idx].start + 0.05, true);
+  } else {
+    idx = Math.max(0, idx - 1);
+    if (SCENES[idx]) seekTo(SCENES[idx].start + 0.05, true);
+  }
+});
+nextBtn.addEventListener('click', () => {
+  const idx = Math.min(SCENES.length - 1, (parseInt(sceneSelect.value, 10) || 0) + 1);
+  if (SCENES[idx]) seekTo(SCENES[idx].start + 0.05, true);
+});
+muteBtn.addEventListener('click', () => {
+  isMuted = !isMuted;
+  muteBtn.textContent = isMuted ? '🔇 Muted' : '🔊 Audio';
+  syncAudio(currentTime, false);
+});
+fsBtn.addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+});
+window.addEventListener('keydown', e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'TEXTAREA' || (tag === 'INPUT' && !['checkbox', 'radio', 'button', 'range'].includes(document.activeElement.type))) return;
+  if (e.code === 'Space' || e.key === 'k' || e.key === 'K') { e.preventDefault(); setPlaying(!isPlaying); }
+  else if (e.code === 'ArrowRight' || e.key === 'l' || e.key === 'L') { e.preventDefault(); seekTo(currentTime + 5, true); }
+  else if (e.code === 'ArrowLeft' || e.key === 'j' || e.key === 'J') { e.preventDefault(); seekTo(currentTime - 5, true); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storyboard · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="storyboard">
+  <div id="nav"></div>
+  <main>
+    <h1>🎞️ Storyboard</h1>
+    <p class="stat" style="margin-top:-8px">Storyboard page <b>v1.1</b> · app <b data-app-version>…</b> · <a href="/docs/CHANGELOG.md" target="_blank" rel="noopener">changelog</a></p>
+    <div class="card" id="scriptBanner" style="border-left:4px solid var(--ok);margin-bottom:14px">
+      <b>Latest script loaded…</b>
+    </div>
+    <p class="lead">Built live from the latest saved <b>ours</b> script (edit it on the Script page). Frames under each scene are references pulled from your sample video, so you can see the pacing you already have.</p>
+
+    <h2>Timeline</h2>
+    <div class="card">
+      <div id="timeline" style="display:flex;height:46px;border-radius:10px;overflow:hidden;border:1px solid var(--line)"></div>
+      <div class="stat" id="timeNote" style="margin-top:8px"></div>
+    </div>
+
+    <h2>Feedback notes</h2>
+    <div class="card">
+      <p class="stat">Write notes on any scene card, or a general note below. Notes save in this browser. Then press <b>Copy all feedback</b> and paste it to Claude.</p>
+      <label class="stat" style="display:block;margin-top:8px"><b>General notes</b> (pacing, tone, mission, onsite line)</label>
+      <textarea id="generalNote" placeholder="e.g. Hook is too slow. Keep the Eventbrite line on screen longer."></textarea>
+      <div class="toolbar">
+        <button class="btn primary" id="copyFeedback">📋 Copy all feedback</button>
+        <button class="btn" id="clearNotes">Clear all notes</button>
+        <span class="status" id="noteStatus"></span>
+        <span class="stat" id="noteCount"></span>
+      </div>
+    </div>
+
+    <h2>Start board</h2>
+    <p class="stat">One card per scene. The picture is a reference frame from the walkthrough at the nearest moment, not a final shot. Amber cards still have placeholders.</p>
+    <div class="grid cols-3" id="board"></div>
+
+    <h2>Shot list</h2>
+    <div class="toolbar">
+      <label class="stat">Cut:
+        <select id="cut" style="width:auto;min-width:300px">
+          <option value="all">Full video (all scenes)</option>
+          <option value="A">Path A cut: core + Delivery Pilot (business owners)</option>
+          <option value="B">Path B cut: core + Forward Deployed Engineer</option>
+        </select>
+      </label>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Scene</th><th>Time</th><th>Path</th><th>Framing</th><th>Voiceover</th><th>On-screen</th><th>Visual</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="stat">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>Reference frames · Delivery Pilot v7 sample (47s)</h2>
+    <p class="stat">One frame every 4.5 seconds from <code>delivery-pilot-v7-sample.mp4</code>.</p>
+    <div class="thumbs" id="thumbsV7"></div>
+
+    <h2>Reference frames · onboarding walkthrough video.mp4 (105s)</h2>
+    <p class="stat">One frame every 8 seconds from the walkthrough. Its face-and-voice framing is the reference for the new shoot.</p>
+    <div class="thumbs" id="thumbsWalk"></div>
+
+    <h2>Reference frames · CTA short sample (32s)</h2>
+    <p class="stat">One frame every 4 seconds from the CTA short.</p>
+    <div class="thumbs" id="thumbsCta"></div>
+  </main>
+  <footer>Storyboard reflects the newest saved version. Timecodes are estimates from words at 150 wpm until you record.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const COLORS = ['#f59e0b', '#38bdf8', '#34d399', '#a78bfa', '#f472b6', '#fb923c', '#22d3ee', '#84cc16'];
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const toSec = (t) => { const [a, b] = String(t).split('-'); const p = (x) => { const [m, s] = x.split(':').map(Number); return m * 60 + s; }; return b ? p(b) - p(a) : 0; };
+
+    function frames(prefix, count, every, id) {
+      const el = document.getElementById(id);
+      el.innerHTML = Array.from({ length: count }, (_, i) => {
+        const n = String(i + 1).padStart(2, '0');
+        const t = (i * every).toFixed(1);
+        return `<figure><img src="/storyboard/${prefix}_${n}.jpg" alt="${prefix} frame ${n}" loading="lazy"><figcaption>${t}s</figcaption></figure>`;
+      }).join('');
+    }
+    frames('v7', 11, 4.5, 'thumbsV7');
+    frames('cta', 8, 4, 'thumbsCta');
+    frames('walk', 13, 8, 'thumbsWalk');
+
+    let allScenes = [];
+    const scenes_words = (list) => list.reduce((n, s) => n + (String(s.vo || '').match(/\b[\w'’-]+\b/g) || []).length, 0);
+    const cutOf = (s) => {
+      const p = String(s.path || 'Core');
+      if (document.getElementById('cut').value === 'all') return true;
+      if (p.startsWith('Core')) return true;
+      return p.startsWith('Path ' + document.getElementById('cut').value);
+    };
+
+    // ---- feedback notes (saved per browser) ----
+    const NOTE_KEY = 'dp-storyboard-notes-v1';
+    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","scenes":{}}');
+    notes.scenes = notes.scenes || {};
+    notes.general = notes.general || '';
+    const saveNotes = () => {
+      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+      const n = Object.values(notes.scenes).filter(v => v && v.trim()).length + (notes.general.trim() ? 1 : 0);
+      document.getElementById('noteCount').textContent = n + ' note(s) saved';
+    };
+    const noteStatus = (msg, cls = '') => { const el = document.getElementById('noteStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+
+    document.getElementById('generalNote').value = notes.general;
+    document.getElementById('generalNote').addEventListener('input', (e) => { notes.general = e.target.value; saveNotes(); });
+    document.getElementById('board').addEventListener('input', (e) => {
+      const id = e.target.dataset.note;
+      if (!id) return;
+      notes.scenes[id] = e.target.value;
+      saveNotes();
+    });
+    document.getElementById('clearNotes').onclick = () => {
+      if (!confirm('Clear all feedback notes in this browser?')) return;
+      notes = { general: '', scenes: {} };
+      document.getElementById('generalNote').value = '';
+      saveNotes();
+      drawCut();
+      noteStatus('Cleared.', 'ok');
+    };
+    document.getElementById('copyFeedback').onclick = async () => {
+      const cut = document.getElementById('cut').selectedOptions[0].textContent;
+      const label = window.__label || 'current script';
+      const lines = [`# Storyboard feedback`, `Script: ${label}`, `Cut: ${cut}`, ''];
+      if (notes.general.trim()) lines.push('## General', notes.general.trim(), '');
+      const scenes = allScenes.filter(cutOf);
+      const withNotes = scenes.filter(s => (notes.scenes[s.id] || '').trim());
+      if (withNotes.length) {
+        lines.push('## Scenes');
+        for (const s of withNotes) lines.push(`- **${s.id} ${s.name}** (${s.time}, ${s.path}): ${notes.scenes[s.id].trim()}`);
+      }
+      if (!notes.general.trim() && !withNotes.length) { noteStatus('No notes to copy yet.', 'err'); return; }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        noteStatus('Copied. Paste it to Claude.', 'ok');
+      } catch {
+        noteStatus('Clipboard blocked by the browser.', 'err');
+      }
+    };
+    saveNotes();
+
+    function drawCut() {
+      const scenes = allScenes.filter(cutOf);
+      const total = scenes.reduce((n, s) => n + (toSec(s.time) || 5), 0);
+      document.getElementById('timeline').innerHTML = scenes.map((s, i) => {
+        const w = ((toSec(s.time) || 5) / total) * 100;
+        return `<div title="${esc(s.id)} ${esc(s.name)}" style="width:${w}%;background:${COLORS[i % COLORS.length]};color:#111;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${esc(s.id)}</div>`;
+      }).join('');
+      document.getElementById('timeNote').textContent = `${scenes.length} of ${allScenes.length} scenes · ~${total}s`;
+      document.getElementById('board').innerHTML = scenes.map((s, i) => {
+        const frameN = Math.min(13, Math.floor((i * 13) / scenes.length) + 1);
+        const hasPlaceholder = /\[[^\]]*\]/.test(s.vo + ' ' + s.onscreen);
+        const color = COLORS[i % COLORS.length];
+        return `
+        <div class="card" style="border-top:4px solid ${color}${hasPlaceholder ? ';box-shadow:0 0 0 1px #f59e0b inset' : ''}">
+          <img src="/storyboard/walk_${String(frameN).padStart(2, '0')}.jpg" alt="reference frame" style="width:100%;border-radius:10px;border:1px solid var(--line);aspect-ratio:16/9;object-fit:cover">
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="pill" style="background:${color};color:#111">${esc(s.id)}</span>
+            <b>${esc(s.name)}</b>
+            <span class="stat">${esc(s.time)}</span>
+          </div>
+          <div style="margin-top:6px"><span class="pill ${/Path A/.test(s.path) ? 'gold' : /Path B/.test(s.path) ? 'blue' : ''}">${esc(s.path)}</span> <span class="stat">${esc(s.framing)}</span></div>
+          <p style="margin:10px 0 6px;font-size:14px">${esc(s.vo)}</p>
+          <div class="stat" style="font-size:13px">ON-SCREEN: ${esc(s.onscreen)}</div>
+          <div class="stat" style="font-size:13px;margin-top:4px">SHOT: ${esc(s.visual)}</div>
+          ${hasPlaceholder ? '<div class="flag" style="margin-top:6px;font-size:13px">⚠ has placeholder to resolve</div>' : ''}
+          <label class="stat" style="display:block;margin-top:10px"><b>Note</b></label>
+          <textarea data-note="${esc(s.id)}" placeholder="Feedback on ${esc(s.id)}…" style="min-height:56px">${esc(notes[s.id] || '')}</textarea>
+        </div>`;
+      }).join('');
+      document.getElementById('rows').innerHTML = scenes.map((s, i) => `
+        <tr>
+          <td><span class="pill" style="background:${COLORS[i % COLORS.length]};color:#111">${esc(s.id)}</span><br><b>${esc(s.name)}</b></td>
+          <td class="stat" style="white-space:nowrap">${esc(s.time)}</td>
+          <td><span class="pill ${/Path A/.test(s.path) ? 'gold' : /Path B/.test(s.path) ? 'blue' : ''}">${esc(s.path)}</span></td>
+          <td class="stat">${esc(s.framing)}</td>
+          <td>${/\[[^\]]*\]/.test(s.vo) ? `<span class="hl">${esc(s.vo)}</span>` : esc(s.vo)}</td>
+          <td>${esc(s.onscreen)}</td>
+          <td class="stat">${esc(s.visual)}</td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('cut').addEventListener('change', drawCut);
+
+    fetch('/api/scripts?doc=ours').then(r => r.json()).then(({ versions }) => {
+      const latest = versions[versions.length - 1];
+      allScenes = latest.scenes;
+      window.__label = latest.label;
+      const words = scenes_words(allScenes);
+      document.getElementById('scriptBanner').innerHTML = `
+        <div><b>Storyboard is up to date with the latest script:</b> <span class="pill green">${esc(latest.label)}</span></div>
+        <div class="stat" style="margin-top:6px">Saved ${new Date(latest.createdAt).toLocaleString()} · ${allScenes.length} scenes · ${words} words · about ${Math.round(words / 150 * 60)} s at 150 wpm</div>
+        <div class="stat" style="margin-top:4px">Shows the newest saved version from <a href="/script">/script</a>. Save a new version there and reload this page to update it.</div>`;
+      drawCut();
+      document.getElementById('timeNote').textContent = `${latest.label} · ` + document.getElementById('timeNote').textContent;
+    }).catch(err => {
+      document.getElementById('rows').innerHTML = `<tr><td colspan="5" class="flag">Could not load script: ${esc(err.message)}</td></tr>`;
+    });
+  </script>
+</body>
+</html>

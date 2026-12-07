@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- New page template. Copy to public/<name>.html, then (spec §10):
+       1. set data-page="<name>" and the <title>
+       2. add '<name>' to CLEAN_PAGES in server.mjs
+       3. add { href: '/<name>', label: '…', key: '<name>' } to a group in public/assets/nav.js
+       4. add a row to public/assets/critic.js and link it from its parent page
+       5. if it saves data: include /assets/save-status.js and wrap the POST in SaveStatus.run / SaveStatus.quiet (spec §9) -->
+  <title>New page · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="blank">
+  <div id="nav"></div>
+  <main>
+    <h1>🆕 New page</h1>
+    <p class="lead">One sentence on what this page is for and when to use it.</p>
+
+    <h2>Section</h2>
+    <div class="grid cols-2">
+      <div class="card"><b>Card</b><p class="stat">Use card, grid cols-2/cols-3, btn, btn primary, pill green|gold, stat, toolbar from site.css.</p></div>
+      <div class="card">
+        <b>Saving example</b>
+        <div class="toolbar"><button class="btn primary" id="saveBtn">💾 Save</button><span id="status"></span></div>
+      </div>
+    </div>
+  </main>
+  <footer>What this page reads and writes (e.g. <code>/api/…</code>).</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    // Example: animated, verified save (spec §9). Replace the endpoint and payload.
+    const pill = SaveStatus.pill(document.getElementById('status'));
+    document.getElementById('saveBtn').onclick = async () => {
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/activity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'example', detail: 'saved from the blank page' }) }),
+        verify: async () => true,
+      });
+      saved ? pill.saved(saved.label || 'note', saved.sync) : pill.failed();
+    };
+  </script>
+</body>
+</html>

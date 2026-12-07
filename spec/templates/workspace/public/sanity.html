@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanity Check · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .score-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .score-val { font-size: 26px; font-weight: 800; margin: 4px 0; }
+    .ok-txt { color: var(--ok); }
+    .warn-txt { color: var(--brand); }
+    .bad-txt { color: var(--bad); }
+  </style>
+</head>
+<body data-page="sanity">
+  <div id="nav"></div>
+  <main>
+    <h1>🩺 Sanity Check &amp; Video Review</h1>
+    <p class="lead">Live automated health check across script, previs images, Kokoro voiceovers, and pacing — plus an honest editorial review of how this video lands for Skool visitors.</p>
+
+    <h2>1. Live Asset &amp; Pipeline Checks</h2>
+    <div class="score-grid">
+      <div class="score-card"><div class="stat">Frames in Manifest</div><div class="score-val" id="chkFrames">…</div><div class="stat" id="chkFramesSub">checking</div></div>
+      <div class="score-card"><div class="stat">Images Ready (200 OK)</div><div class="score-val" id="chkImages">…</div><div class="stat" id="chkImagesSub">checking</div></div>
+      <div class="score-card"><div class="stat">Kokoro Audio (MP3)</div><div class="score-val" id="chkAudio">…</div><div class="stat" id="chkAudioSub">checking</div></div>
+      <div class="score-card"><div class="stat">Total Word Count / WPM</div><div class="score-val" id="chkWpm">…</div><div class="stat" id="chkWpmSub">target ~150 wpm</div></div>
+    </div>
+
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Scene</th><th>Time</th><th>Words</th><th>WPM</th><th>Image</th><th>Kokoro VO</th><th>Status</th></tr>
+        </thead>
+        <tbody id="sceneRows">
+          <tr><td colspan="7" class="stat">Running checks…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Editorial Review · What I Think About This Video</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--ok)">✅ What Works Really Well</h3>
+        <ul>
+          <li><b>Anti-hype positioning:</b> Opening with honesty and closing with <i>"We are not a ten-thousand-a-month company"</i> + <i>"Students are always free"</i> immediately builds trust on Skool, where visitors are fatigued by get-rich-quick pitches.</li>
+          <li><b>Clear Two-Path Split (S4–S6):</b> Explicitly welcoming both business builders (Path A) and enterprise/contract engineers (Path B: Forward Deployed Engineer) doubles the addressable audience without diluting the message.</li>
+          <li><b>Grounded Credibility (S2 &amp; S6):</b> Specific, verifiable proof — Cambridge UK, 600+ GitHub repos, 30k LinkedIn, ~1% of contractors with 40+ contracts — lands far better than vague claims.</li>
+          <li><b>Real-world Community (S9–S10):</b> Weekly UK meetups (Cambridge, London, Reading, Oxford) + Sunday live sessions make the community feel tangible and active.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--brand)">⚠️ What to Watch Out For / Tighten</h3>
+        <ul>
+          <li><b>Total Runtime (~5m 22s):</b> Cold visitors on a Skool landing page often drop off after 90–120 seconds. S1–S3 need to hook fast so viewers stay for the two paths in S4–S6.</li>
+          <li><b>S2 Bio Weight:</b> S2 is 51 seconds of founder bio before the viewer hears the vision (S3) or their two paths (S4). Keep S2 brisk on camera so momentum doesn't dip early.</li>
+          <li><b>Replace Mood Boards in Final Cut:</b> The generated Flux images are great for previs pacing, but in the final edit, S5 (roadmap screen recording), S6 (3-column role card), and S9 (real meetup photos/UK map) will convert much better than static illustrations.</li>
+          <li><b>Teleprompter Polish:</b> Check small spoken details before recording (e.g., <i>Ray Kurzweil</i> spelling in S1 notes, and keeping S10's RTS game analogy punchy).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>3. Quick Actions</h2>
+    <div class="grid cols-3">
+      <a class="card" href="/previs" style="text-decoration:none;color:inherit">🎬 <b>Open Previs</b><p class="stat">Listen to Kokoro VO and review all 11 frames.</p></a>
+      <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Edit Script</b><p class="stat">Tighten lines or use teleprompter mode.</p></a>
+      <a class="card" href="/workflow" style="text-decoration:none;color:inherit">🔄 <b>View Workflow</b><p class="stat">See the end-to-end UML diagrams.</p></a>
+    </div>
+  </main>
+  <footer>Live sanity checks run against this server's <code>/previs/manifest.json</code> and static assets.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function durSec(t) {
+      const [a, b] = String(t || '0:0-0:10').split('-');
+      const p = (x) => { const [m, s] = (x || '0:0').split(':').map(Number); return m * 60 + s; };
+      return Math.max(1, p(b) - p(a));
+    }
+    async function headOk(url) {
+      try {
+        const r = await fetch(url, { method: 'HEAD' });
+        return r.ok;
+      } catch { return false; }
+    }
+
+    (async () => {
+      try {
+        const m = await fetch('/previs/manifest.json').then(r => r.json());
+        const frames = m.frames || [];
+        document.getElementById('chkFrames').textContent = frames.length;
+        document.getElementById('chkFramesSub').textContent = frames.length === 11 ? 'All 11 scenes present' : `${frames.length} scenes`;
+
+        let imgOk = 0, audOk = 0, totalWords = 0, totalSec = 0;
+        const rows = await Promise.all(frames.map(async (f) => {
+          const words = (f.vo || '').trim().split(/\s+/).filter(Boolean).length;
+          const sec = durSec(f.time);
+          const wpm = Math.round((words / sec) * 60);
+          totalWords += words;
+          totalSec += sec;
+
+          const hasImg = Boolean(f.image) && await headOk('/previs/' + encodeURI(f.image));
+          const hasAud = Boolean(f.vo_audio) && await headOk('/previs/' + encodeURI(f.vo_audio));
+          if (hasImg) imgOk++;
+          if (hasAud) audOk++;
+
+          const issues = [];
+          if (!hasImg) issues.push('Missing image');
+          if (!hasAud) issues.push('Missing audio');
+          if (wpm > 195) issues.push('Fast (' + wpm + ' wpm)');
+          if (wpm < 95) issues.push('Slow (' + wpm + ' wpm)');
+
+          const statusHtml = issues.length === 0
+            ? '<span class="pill green">✓ Ready</span>'
+            : `<span class="pill gold">${esc(issues.join(' · '))}</span>`;
+
+          return `<tr>
+            <td><a href="/previs#${esc(f.id)}"><b>${esc(f.id)}</b> · ${esc(f.name)}</a></td>
+            <td class="stat">${esc(f.time)}</td>
+            <td class="stat">${words}</td>
+            <td class="stat">${wpm}</td>
+            <td>${hasImg ? '<span class="ok-txt">✓ ' + esc(f.image) + '</span>' : '<span class="bad-txt">✗ missing</span>'}</td>
+            <td>${hasAud ? '<span class="ok-txt">✓ ' + esc(f.vo_audio) + '</span>' : '<span class="bad-txt">✗ missing</span>'}</td>
+            <td>${statusHtml}</td>
+          </tr>`;
+        }));
+
+        document.getElementById('sceneRows').innerHTML = rows.join('');
+
+        const imgEl = document.getElementById('chkImages');
+        imgEl.textContent = `${imgOk} / ${frames.length}`;
+        imgEl.className = 'score-val ' + (imgOk === frames.length ? 'ok-txt' : 'warn-txt');
+        document.getElementById('chkImagesSub').textContent = imgOk === frames.length ? 'Every scene has an image' : `${frames.length - imgOk} missing`;
+
+        const audEl = document.getElementById('chkAudio');
+        audEl.textContent = `${audOk} / ${frames.length}`;
+        audEl.className = 'score-val ' + (audOk === frames.length ? 'ok-txt' : 'warn-txt');
+        document.getElementById('chkAudioSub').textContent = audOk === frames.length ? 'All Kokoro MP3s ready' : `${frames.length - audOk} missing`;
+
+        const avgWpm = Math.round((totalWords / Math.max(1, totalSec)) * 60);
+        const wpmEl = document.getElementById('chkWpm');
+        wpmEl.textContent = `${totalWords} w · ${avgWpm}`;
+        wpmEl.className = 'score-val ' + (avgWpm >= 125 && avgWpm <= 175 ? 'ok-txt' : 'warn-txt');
+        document.getElementById('chkWpmSub').textContent = `${Math.floor(totalSec / 60)}m ${totalSec % 60}s total runtime`;
+      } catch (err) {
+        document.getElementById('sceneRows').innerHTML = `<tr><td colspan="7" class="bad-txt">Failed to load manifest: ${esc(err.message)}</td></tr>`;
+      }
+    })();
+  </script>
+</body>
+</html>

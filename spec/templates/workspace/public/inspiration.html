@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>💡 Script inspiration · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main { max-width: 1500px; }
+    .cols-head, .beat-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .cols-head { position: sticky; top: 58px; z-index: 5; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .cols-head h3 { margin: 0; }
+    .beat-row { margin-bottom: 14px; }
+    .side { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .side.orig { border-left: 4px solid #6b7280; }
+    .side.ours { border-left: 4px solid var(--brand); }
+    .side.empty { border-style: dashed; color: var(--muted); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; }
+    .side h4 { margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .kv { font-size: 13px; color: var(--muted); margin: 6px 0; }
+    .kv b { color: var(--text); font-weight: 700; }
+    .vo { font-size: 15px; line-height: 1.55; }
+    details summary { cursor: pointer; color: var(--accent); font-size: 13px; margin-top: 8px; }
+    details .tx { font-size: 13.5px; line-height: 1.55; color: #c9d1e3; margin-top: 6px; max-height: 260px; overflow: auto; padding-right: 6px; }
+    textarea.ed { width: 100%; min-height: 110px; font-size: 15px; line-height: 1.5; }
+    input.ed { width: 100%; font-size: 13px; }
+    .gap { color: var(--bad); font-weight: 700; }
+    .counter { font-variant-numeric: tabular-nums; }
+    .draft { white-space: pre-wrap; font-size: 14px; line-height: 1.6; }
+    @media (max-width: 900px) { .cols-head, .beat-row { grid-template-columns: 1fr; } .cols-head { position: static; } }
+  </style>
+</head>
+<body data-page="inspiration">
+  <div id="nav"></div>
+  <main>
+    <h1>💡 Script inspiration</h1>
+    <p class="lead">The original video's script on the left, beat by beat, with your comedy version beside it. Borrow the <b>structure</b> (it performed well), never the lines. Edit your side here and save it as a new version; it is the same script the <a href="/script">Script workshop</a> and the <a href="/storyboard">Storyboard</a> use.</p>
+
+    <div class="grid cols-3" style="margin-bottom:14px">
+      <div class="card"><div class="stat">ORIGINAL</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="refTitle">…</div><div class="stat" id="refMeta"></div></div>
+      <div class="card"><div class="stat">YOURS</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="oursTitle">…</div><div class="stat" id="oursMeta"></div></div>
+      <div class="card"><div class="stat">OPEN GAPS</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--bad)" id="gapCount">…</div><div class="stat">[CONFIRM] / [PROOF] markers still to resolve</div></div>
+    </div>
+
+    <details class="card" style="margin-bottom:14px">
+      <summary style="font-size:15px;color:var(--brand);font-weight:700">📝 Your initial draft, as you wrote it (the source of every claim)</summary>
+      <div class="draft" id="draft">Loading…</div>
+    </details>
+
+    <div class="toolbar">
+      <button class="btn primary" id="saveBtn" title="Save (⌘S)">💾 Save my side as a new version</button>
+      <input type="text" id="verNotes" placeholder="What changed? (optional)" style="flex:1;min-width:220px">
+      <label class="stat" title="Saves 3 s after you stop typing into one rolling (autosave) version; 💾 Save turns it into a named version"><input type="checkbox" id="autoSave" checked> ⚡ Autosave</label>
+      <label class="stat"><input type="checkbox" id="showTx" checked> show the original transcript</label>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div class="cols-head">
+      <h3>🎬 Original · <span class="stat" id="refHead"></span></h3>
+      <h3>😂 Mine · {{VIDEO_TITLE}} <span class="stat" id="oursHead"></span></h3>
+    </div>
+    <div id="rows">Loading…</div>
+
+    <h2>💬 Feedback for the next stage</h2>
+    <div class="card">
+      <p class="stat" style="margin-top:0">Write notes per scene (or general). <b>Copy as prompt</b> gives you one block to paste back into the chat.</p>
+      <textarea id="feedback" style="width:100%;min-height:120px" placeholder="S2: make the King's College line punchier…&#10;S8: I want Apo to answer the rocket analogy…"></textarea>
+      <div class="toolbar"><button class="btn" id="copyBtn">📋 Copy as prompt</button></div>
+    </div>
+  </main>
+  <footer>Original: YouTube auto-captions of the reference, split by beat (<code>/data/reference-script.json</code>), for research only. Yours: the latest version from <code>/api/scripts?doc=ours</code>, seeded from <code>spec/skills/skool-intro-video/example/script-ours.json</code>.</footer>
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const words = (s) => String(s || '').split(/\s+/).filter(Boolean).length;
+    const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+    const WPM = 150;
+    const gapHi = (s) => esc(s).replace(/\[(CONFIRM|PROOF)[^\]]*\]/g, (m) => `<span class="gap">${m}</span>`);
+    let ref = null, scenes = [], latest = null, autosaveId = null;
+
+    async function load() {
+      const [r, o, d] = await Promise.all([
+        fetch('/data/reference-script.json?v={{APP_VERSION}}').then((x) => x.json()),
+        fetch('/api/scripts?doc=ours').then((x) => x.json()),
+        fetch('/skills/skool-intro-video/example/draft-initial.md').then((x) => x.text()).catch(() => ''),
+      ]);
+      ref = r;
+      latest = o.versions[o.versions.length - 1];
+      autosaveId = latest.autosave ? latest.id : null; // keep rolling the same autosave version
+      scenes = JSON.parse(JSON.stringify(latest.scenes));
+      lastSaved = JSON.stringify(scenes);
+      document.getElementById('draft').textContent = d.replace(/^# .*\n+/, '');
+      const refWords = ref.beats.reduce((a, b) => a + words(b.transcript), 0);
+      document.getElementById('refTitle').textContent = ref.title;
+      document.getElementById('refMeta').innerHTML = `${esc(ref.channel)} · ${ref.duration} · ${ref.beats.length} beats · ~${refWords} words · <a href="${ref.url}" target="_blank" rel="noopener">watch ↗</a>`;
+      document.getElementById('refHead').textContent = `${ref.beats.length} beats · ${ref.duration}`;
+      render();
+      showSync(o.sync);
+    }
+
+    // Sync state on load, and a nudge when a newer version lands from the other copy (local ↔ Fly.io).
+    function showSync(sync) {
+      const el = document.getElementById('status');
+      const sy = SaveStatus.syncText(sync);
+      el.className = 'ss-pill ' + (sy.ok ? 'ok' : 'bad');
+      el.textContent = `${sy.ok ? '☁️' : '⚠️'} ${latest.label} · ${sy.ok ? (sync && sync.mode === 'off' ? sy.text : 'in sync with the shared copy') : 'local only, sync pending'}`;
+      el.title = sy.text;
+    }
+    const stampOf = (v) => v.updatedAt || v.createdAt;
+    setInterval(async () => {
+      if (pill.isDirty || autoBusy || document.hidden) return;
+      try {
+        const o = await fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((x) => x.json());
+        const top = o.versions[o.versions.length - 1];
+        if (top.id === latest.id && stampOf(top) === stampOf(latest)) return;
+        const el = document.getElementById('status');
+        el.className = 'ss-pill busy'; el.style.cursor = 'pointer';
+        el.textContent = `🔄 Newer version ${top.label} available · click to load`;
+        el.onclick = () => location.reload();
+      } catch {}
+    }, 30000);
+
+    function stats() {
+      const w = scenes.reduce((a, s) => a + words(s.vo), 0);
+      const gaps = scenes.reduce((a, s) => a + ((`${s.vo} ${s.onscreen} ${s.visual}`).match(/\[(CONFIRM|PROOF)[^\]]*\]/g) || []).length, 0);
+      document.getElementById('oursTitle').textContent = `{{VIDEO_TITLE}} · ${latest.label}`;
+      document.getElementById('oursMeta').textContent = `${scenes.length} scenes · ${w} words · ~${mmss((w / WPM) * 60)} at ${WPM} wpm`;
+      document.getElementById('oursHead').textContent = `${scenes.length} scenes · ~${mmss((w / WPM) * 60)}`;
+      document.getElementById('gapCount').textContent = gaps;
+    }
+
+    function oursCard(s, i) {
+      const w = words(s.vo);
+      return `<div class="side ours" data-i="${i}">
+        <h4><span class="pill gold">${esc(s.id)}</span>${esc(s.name)}<span class="stat counter" style="margin-left:auto" data-wc="${i}">${w} words · ~${Math.round((w / WPM) * 60)} s</span></h4>
+        <div class="kv"><b>Framing</b> ${esc(s.framing)} · <b>inspired by</b> ${esc(s.inspired || '—')}</div>
+        <textarea class="ed" data-f="vo" data-i="${i}">${esc(s.vo)}</textarea>
+        <div class="kv"><b>On screen</b></div><input class="ed" data-f="onscreen" data-i="${i}" value="${esc(s.onscreen)}">
+        <div class="kv"><b>Visual / gag</b></div><input class="ed" data-f="visual" data-i="${i}" value="${esc(s.visual)}">
+        <div class="kv" data-gaps="${i}">${gapHi(`${s.onscreen} ${s.visual}`).match(/class="gap"/) ? '🔴 ' + (gapHi(s.onscreen + ' ' + s.visual).match(/<span class="gap">[^<]*<\/span>/g) || []).join(' ') : ''}</div>
+      </div>`;
+    }
+
+    function render() {
+      const showTx = document.getElementById('showTx').checked;
+      const byBeat = {};
+      scenes.forEach((s, i) => { (byBeat[s.inspired || '_'] = byBeat[s.inspired || '_'] || []).push(i); });
+      let html = '';
+      for (const b of ref.beats) {
+        const mine = byBeat[b.id] || [];
+        const orig = `<div class="side orig">
+          <h4><span class="pill">${esc(b.id)}</span>${esc(b.name)}<span class="stat" style="margin-left:auto">${esc(b.time)} · ${esc(b.framing)}</span></h4>
+          <div class="vo">${esc(b.vo)}</div>
+          <div class="kv"><b>On screen</b> ${esc(b.onscreen)}</div>
+          <div class="kv"><b>Visual</b> ${esc(b.visual)}</div>
+          ${showTx && b.transcript ? `<details><summary>Original transcript (${words(b.transcript)} words)</summary><div class="tx">${esc(b.transcript)}</div></details>` : ''}
+        </div>`;
+        if (!mine.length) html += `<div class="beat-row">${orig}<div class="side empty">Not used in your version.<br>Skipped on purpose, or a beat worth stealing the structure of?</div></div>`;
+        mine.forEach((i, k) => { html += `<div class="beat-row">${k === 0 ? orig : '<div></div>'}${oursCard(scenes[i], i)}</div>`; });
+      }
+      (byBeat._ || []).forEach((i) => { html += `<div class="beat-row"><div class="side empty">Your own beat: no match in the original.</div>${oursCard(scenes[i], i)}</div>`; });
+      document.getElementById('rows').innerHTML = html;
+      stats();
+    }
+
+    document.getElementById('rows').addEventListener('input', (e) => {
+      const el = e.target.closest('.ed');
+      if (!el) return;
+      const i = Number(el.dataset.i);
+      scenes[i][el.dataset.f] = el.value;
+      const w = words(scenes[i].vo);
+      document.querySelector(`[data-wc="${i}"]`).textContent = `${w} words · ~${Math.round((w / WPM) * 60)} s`;
+      stats();
+      pill.dirty();
+      scheduleAutosave();
+    });
+    document.getElementById('showTx').addEventListener('change', render);
+
+    const pill = SaveStatus.pill(document.getElementById('status'));
+    const API = '/api/scripts?doc=ours';
+    const post = (extra, opts = {}) => fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenes, ...extra }), ...opts });
+    // Read the store back and confirm this exact version and its text are there.
+    const verifyFor = (snapshot) => async (v) => {
+      const d = await fetch(API, { cache: 'no-store' }).then((r) => r.json());
+      const got = d.versions.find((x) => x.id === v.id);
+      const want = JSON.parse(snapshot);
+      return !!got && got.scenes.length === want.length && got.scenes.every((sc, i) => sc.vo === want[i].vo && sc.name === want[i].name);
+    };
+
+    // ---- manual save: full animated panel; promotes the rolling autosave into a real version ----
+    async function saveNow() {
+      const btn = document.getElementById('saveBtn');
+      if (btn.disabled) return;
+      clearTimeout(autoTimer);
+      btn.disabled = true;
+      const snapshot = JSON.stringify(scenes);
+      const saved = await SaveStatus.run({
+        save: () => post({ notes: document.getElementById('verNotes').value || 'Edited on /inspiration', replaceId: autosaveId }),
+        verify: verifyFor(snapshot),
+      });
+      btn.disabled = false;
+      if (!saved) return pill.failed();
+      latest = saved; autosaveId = null;
+      lastSaved = snapshot;
+      if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
+      stats();
+    }
+    document.getElementById('saveBtn').addEventListener('click', saveNow);
+    document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveNow(); } });
+
+    // ---- autosave: 3 s after you stop typing, into ONE rolling "(autosave)" version, verified by read-back ----
+    const AUTO_KEY = 'dp-inspiration-autosave';
+    const autoBox = document.getElementById('autoSave');
+    autoBox.checked = localStorage.getItem(AUTO_KEY) !== 'off';
+    autoBox.addEventListener('change', () => {
+      localStorage.setItem(AUTO_KEY, autoBox.checked ? 'on' : 'off');
+      if (autoBox.checked && pill.isDirty) scheduleAutosave();
+    });
+    let autoTimer = null, autoBusy = false, lastSaved = null;
+    function scheduleAutosave(ms = 3000) {
+      clearTimeout(autoTimer);
+      if (autoBox.checked) autoTimer = setTimeout(autosave, ms);
+    }
+    async function autosave() {
+      const snapshot = JSON.stringify(scenes);
+      if (snapshot === lastSaved) return;
+      if (autoBusy || document.getElementById('saveBtn').disabled) return scheduleAutosave(1500);
+      autoBusy = true;
+      pill.saving();
+      const saved = await SaveStatus.quiet({ save: () => post({ autosave: true, replaceId: autosaveId }), verify: verifyFor(snapshot) });
+      autoBusy = false;
+      if (!saved) { pill.failed('⚠️ Autosave failed · retrying in 10 s'); return scheduleAutosave(10000); }
+      latest = saved; autosaveId = saved.id; lastSaved = snapshot;
+      if (JSON.stringify(scenes) === snapshot) pill.autosaved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
+      stats();
+    }
+    // Leaving or hiding the tab: flush pending edits right away (keepalive survives page close).
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && autoBox.checked && JSON.stringify(scenes) !== lastSaved && !autoBusy) {
+        clearTimeout(autoTimer);
+        const snap = JSON.stringify(scenes);
+        post({ autosave: true, replaceId: autosaveId }, { keepalive: true })
+          .then((r) => r.ok && r.json()).then((v) => { if (v) { latest = v; autosaveId = v.id; lastSaved = snap; pill.autosaved(v.label, v.sync); } }).catch(() => {});
+      }
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async (e) => {
+      const txt = [
+        `Script feedback for "{{VIDEO_TITLE}}" (${latest.label}), from /inspiration:`,
+        '', document.getElementById('feedback').value.trim() || '(no notes)', '',
+        'Keep the comedy tone, keep the reference structure as inspiration only, and resolve or keep every [CONFIRM]/[PROOF] marker.',
+      ].join('\n');
+      try { await navigator.clipboard.writeText(txt); e.target.textContent = '✓ Copied'; setTimeout(() => { e.target.textContent = '📋 Copy as prompt'; }, 1500); } catch {}
+    });
+
+    load().catch((err) => { document.getElementById('rows').textContent = 'Could not load: ' + err.message; });
+  </script>
+</body>
+</html>

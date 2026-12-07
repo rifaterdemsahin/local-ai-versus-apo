@@ -1,0 +1,11 @@
+.git
+data
+node_modules
+.venv
+venv
+.DS_Store
+*.log
+README.md
+public/video/.hyperframes
+public/video/assets/captures
+research

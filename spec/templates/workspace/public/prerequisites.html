@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prerequisites · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="prerequisites">
+  <div id="nav"></div>
+  <main>
+    <h1>✅ Prerequisites</h1>
+    <p class="lead">Everything needed to shoot your own face-cam intro, build the storyboard, and deploy this workspace. Check the live status first, then work through the checklist and copy the commands for your system.</p>
+
+    <h2>🩺 Live status</h2>
+    <div class="grid cols-3">
+      <div class="card"><b>Server</b><div id="chkServer" class="stat">checking…</div></div>
+      <div class="card"><b>Script store</b><div id="chkStore" class="stat">checking…</div></div>
+      <div class="card"><b>Sample media</b><div id="chkMedia" class="stat">checking…</div></div>
+      <div class="card"><b>Docker (Desktop or Colima)</b><div id="chkDocker" class="stat">checking…</div></div>
+      <div class="card"><b>Kokoro TTS · :8880</b><div id="chkKokoro" class="stat">checking…</div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>🔊 Docker + Kokoro must be ready</b>
+      <p class="stat">The Chrome right-click <b>“Send to Kokoro TTS”</b> extension and the previs voiceovers talk to the local Kokoro container on <code>http://localhost:8880</code>. Docker (via Colima) has to be running and the <code>kokoro</code> container started before you select text and send it. Start both with <code>bash tools/kokoro/start.sh</code> — the two checks above turn ✅ when they are ready.</p>
+      <p><a class="btn primary" href="/kokoro" style="text-decoration:none">🔊 Kokoro guide &amp; alerts →</a> <span class="stat">How to use it, stage-by-stage checks, notifications and a what-to-do-next reminder.</span></p>
+    </div>
+
+    <h2>📋 Setup checklist</h2>
+    <div class="card">
+      <div class="toolbar">
+        <span class="stat"><b id="doneCount">0</b> / <b id="totalCount">10</b> done</span>
+        <button class="btn" id="resetChecks">Reset</button>
+        <span class="stat">Saved in this browser only.</span>
+      </div>
+      <ol id="checklist" style="line-height:1.9;padding-left:20px"></ol>
+    </div>
+
+    <h2>💻 Commands</h2>
+    <div class="toolbar" role="tablist">
+      <button class="btn" data-tab="mac" id="tab-mac">macOS (Homebrew)</button>
+      <button class="btn" data-tab="linux" id="tab-linux">Ubuntu / Debian</button>
+      <button class="btn" data-tab="kokoro" id="tab-kokoro">Kokoro + Docker</button>
+      <button class="btn" data-tab="ollama" id="tab-ollama">Ollama (Local Image)</button>
+      <button class="btn" data-tab="deepinfra" id="tab-deepinfra">DeepInfra (Previs)</button>
+      <button class="btn" data-tab="fly" id="tab-fly">Fly.io</button>
+    </div>
+    <div id="panel-mac" class="card">
+      <h3>1. Install ffmpeg and Node 20</h3>
+      <pre><code>brew install ffmpeg node@20</code></pre>
+      <h3>2. Run the workspace</h3>
+      <pre><code>cd {{APP_NAME}}
+npm start        # http://localhost:8080</code></pre>
+      <h3>3. Check the tools</h3>
+      <pre><code>node --version && ffmpeg -version | head -n 1 && curl -s localhost:8080/healthz</code></pre>
+    </div>
+    <div id="panel-linux" class="card" style="display:none">
+      <h3>1. Install ffmpeg and Node 20</h3>
+      <pre><code>sudo apt update && sudo apt install -y ffmpeg curl
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs</code></pre>
+      <h3>2. Run the workspace</h3>
+      <pre><code>cd {{APP_NAME}}
+npm start        # http://localhost:8080</code></pre>
+      <h3>3. Check the tools</h3>
+      <pre><code>node --version && ffmpeg -version | head -n 1 && curl -s localhost:8080/healthz</code></pre>
+    </div>
+    <div id="panel-kokoro" class="card" style="display:none">
+      <h3>1. Install Colima and Docker CLI (macOS)</h3>
+      <pre><code>brew install colima docker</code></pre>
+      <h3>2. Start Docker + Kokoro TTS container (port 8880)</h3>
+      <p class="stat">Uses <code>tools/kokoro/env.sh</code> (stores VM disk, images and model cache on <code>/Volumes/Samsung/Kokoro-TTS</code>).</p>
+      <pre><code>bash tools/kokoro/start.sh
+# Kokoro API docs: http://localhost:8880/docs</code></pre>
+      <h3>3. Test and generate previs voiceovers</h3>
+      <pre><code>bash tools/kokoro/test.sh
+node tools/kokoro/generate-previs.mjs</code></pre>
+      <p class="stat">Full guide with live checks and notifications: <a href="/kokoro">🔊 /kokoro</a></p>
+      <h3>4. Stop Kokoro and Colima when done</h3>
+      <pre><code>bash tools/kokoro/stop.sh</code></pre>
+    </div>
+    <div id="panel-ollama" class="card" style="display:none">
+      <h3>1. Check local Ollama models</h3>
+      <pre><code>ollama --version
+ollama list   # e.g. x/z-image-turbo:latest (12 GB)</code></pre>
+      <h3>2. Note on Ollama v0.32.6+ image generation</h3>
+      <p class="stat">Ollama removed its experimental native image-generation runner in <code>v0.32.6</code>. On Ollama <code>0.40.x</code>, calling <code>/api/generate</code> with <code>x/z-image-turbo:latest</code> returns <code>{"error":"image generation models are not currently supported"}</code>.</p>
+      <h3>3. Ways to run Flux locally on macOS</h3>
+      <pre><code># Option A: mflux (native Apple Silicon MLX Flux2 Klein, cached in ~/.cache/huggingface/hub)
+uv tool install mflux
+mflux-generate-flux2 --model flux2-klein-4b --quantize 4 --prompt "your prompt" --width 1280 --height 720 --steps 4 --output out.png
+
+# Option B: Pin Ollama to v0.32.5 (last version with native image runner)
+# Option C: Use DeepInfra FLUX-1-schnell via previs.py (see DeepInfra tab)</code></pre>
+    </div>
+    <div id="panel-deepinfra" class="card" style="display:none">
+      <h3>1. Access and API key</h3>
+      <p class="stat">Create an API key at <a href="https://deepinfra.com/dash/api_keys" target="_blank" rel="noopener">deepinfra.com/dash/api_keys</a>. Keep it in your environment variable <code>DEEPINFRA_API_KEY</code> — never commit or write it to disk.</p>
+      <h3>2. Run the previs frame generator</h3>
+      <pre><code># Preview what would be generated and the cost cap ($2.00 max, ~$0.01/image)
+python3 spec/skills/skool-intro-video/src/previs.py --dry-run
+
+# Generate pending frames with FLUX-1-schnell
+DEEPINFRA_API_KEY=your_key_here python3 spec/skills/skool-intro-video/src/previs.py
+
+# Rebuild manifest.json only (no API calls)
+python3 spec/skills/skool-intro-video/src/previs.py --manifest-only</code></pre>
+      <h3>3. Request code used in <code>spec/skills/skool-intro-video/src/previs.py</code></h3>
+      <pre><code>body = json.dumps({
+  'prompt': f['prompt'],
+  'width': 1280,
+  'height': 720,
+  'num_inference_steps': 4,
+}).encode()
+req = urllib.request.Request(
+  'https://api.deepinfra.com/v1/inference/black-forest-labs/FLUX-1-schnell',
+  data=body,
+  headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'},
+  method='POST',
+)</code></pre>
+    </div>
+    <div id="panel-fly" class="card" style="display:none">
+      <h3>1. Install and log in to the Fly.io CLI</h3>
+      <pre><code>brew install flyctl
+fly auth login
+fly auth whoami</code></pre>
+      <h3>2. Create the data volume (once)</h3>
+      <pre><code>fly volumes create dp_data --size 1 --region {{REGION}} -a {{APP_NAME}}</code></pre>
+      <h3>3. Deploy and check</h3>
+      <pre><code>fly deploy -a {{APP_NAME}}
+curl -s https://{{APP_NAME}}.fly.dev/healthz</code></pre>
+    </div>
+
+    <h2>🧰 Tool matrix</h2>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Stage</th><th>Needed</th><th>Why</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Script and storyboard</td><td>Browser, Node 20</td><td>Runs the workspace on your machine</td><td><span class="pill green">$0</span></td></tr>
+          <tr><td>Face cam and voice</td><td>Camera, mic, quiet room</td><td>Your own face and voice on every scene</td><td><span class="pill green">$0</span></td></tr>
+          <tr><td>Reference frames</td><td>ffmpeg</td><td>Storyboard thumbnails and web copies</td><td><span class="pill green">$0</span></td></tr>
+          <tr><td>Edit and render</td><td>Your video editor, 1920×1080 30 fps</td><td>Two cuts: Path A and Path B</td><td><span class="pill green">$0 to start</span></td></tr>
+          <tr><td>Transcripts (optional)</td><td>Python 3.14, faster-whisper</td><td>Check your takes against the script</td><td><span class="pill green">$0</span></td></tr>
+          <tr><td>Previs voiceover (Kokoro)</td><td>Docker, Colima, Kokoro (port 8880)</td><td>Generates S1–S11 MP3 voiceovers for <code>/previs</code></td><td><span class="pill green">$0 (local)</span></td></tr>
+          <tr><td>Local image gen (Ollama / mflux)</td><td>Ollama &le;0.32.5 (<code>x/z-image-turbo</code>) or <code>mflux</code></td><td>Local Flux / Z-Image generation (Ollama 0.40+ disabled image runner)</td><td><span class="pill green">$0 (local)</span></td></tr>
+          <tr><td>Previs frames (DeepInfra)</td><td>Python 3, <code>DEEPINFRA_API_KEY</code></td><td>Generates FLUX-1-schnell mood boards in <code>previs.py</code></td><td><span class="pill gold">~$0.01 / image</span></td></tr>
+          <tr><td>Hosting</td><td>Fly.io account and CLI</td><td>Public site and script versions</td><td><span class="pill gold">pay-as-you-go</span></td></tr>
+          <tr><td>Community</td><td>Skool account</td><td>Where the video is posted</td><td><span class="pill green">$0</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>🔗 Related</h2>
+    <div class="grid cols-3">
+      <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Script workshop</b><p class="stat">Teleprompter for your takes.</p></a>
+      <a class="card" href="/kokoro" style="text-decoration:none;color:inherit">🔊 <b>Kokoro guide &amp; alerts</b><p class="stat">Use Kokoro, live stage checks, notifications.</p></a>
+      <a class="card" href="/previs" style="text-decoration:none;color:inherit">🎬 <b>Previs</b><p class="stat">Frames with Kokoro VO autoplay.</p></a>
+      <a class="card" href="/tools" style="text-decoration:none;color:inherit">🧰 <b>Tools</b><p class="stat">Kokoro &amp; Samsung drive setup.</p></a>
+      <a class="card" href="/storyboard" style="text-decoration:none;color:inherit">🎞️ <b>Storyboard</b><p class="stat">Start board for the shoot.</p></a>
+      <a class="card" href="/spec/README.md" style="text-decoration:none;color:inherit">🧩 <b>spec/README.md</b><p class="stat">Reusable video spec kit.</p></a>
+    </div>
+  </main>
+  <footer>Checks run against this server. Fly.io checks run from the browser.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const ITEMS = [
+      'Install Node 20 or newer',
+      'Install ffmpeg',
+      'Run npm start and open localhost:8080',
+      'Install Colima and Docker CLI (for Kokoro TTS)',
+      'Start Kokoro container (bash tools/kokoro/start.sh) and test — needed for the “Send to Kokoro TTS” Chrome extension',
+      'Set DEEPINFRA_API_KEY and run previs.py --dry-run',
+      'Set up camera, mic and a quiet room for your own takes',
+      'Read the script on /script in teleprompter view once',
+      'Install and log in to the Fly.io CLI',
+      'Confirm the live site at {{APP_NAME}}.fly.dev responds',
+    ];
+    document.getElementById('totalCount').textContent = ITEMS.length;
+    const KEY = 'dp-prereq-checks';
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const list = document.getElementById('checklist');
+    list.innerHTML = ITEMS.map((t, i) => `
+      <li><label style="cursor:pointer"><input type="checkbox" data-i="${i}" ${saved[i] ? 'checked' : ''}> ${t}</label></li>`).join('');
+    function updateCount() {
+      const n = [...list.querySelectorAll('input:checked')].length;
+      document.getElementById('doneCount').textContent = n;
+    }
+    list.addEventListener('change', (e) => {
+      const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      s[e.target.dataset.i] = e.target.checked;
+      localStorage.setItem(KEY, JSON.stringify(s));
+      updateCount();
+    });
+    document.getElementById('resetChecks').onclick = () => {
+      localStorage.removeItem(KEY);
+      list.querySelectorAll('input').forEach(i => i.checked = false);
+      updateCount();
+    };
+    updateCount();
+
+    const tabs = { mac: 'panel-mac', linux: 'panel-linux', kokoro: 'panel-kokoro', ollama: 'panel-ollama', deepinfra: 'panel-deepinfra', fly: 'panel-fly' };
+    function showTab(name) {
+      for (const [k, id] of Object.entries(tabs)) {
+        document.getElementById(id).style.display = k === name ? 'block' : 'none';
+        document.getElementById('tab-' + k).classList.toggle('primary', k === name);
+      }
+    }
+    Object.keys(tabs).forEach(k => document.getElementById('tab-' + k).onclick = () => showTab(k));
+    showTab('mac');
+
+    function setChk(id, ok, text) {
+      const el = document.getElementById(id);
+      el.textContent = (ok ? '✅ ' : '❌ ') + text;
+      el.className = 'stat ' + (ok ? 'ok' : 'err');
+    }
+    fetch('/healthz').then(r => r.ok ? setChk('chkServer', true, 'OK · responding') : setChk('chkServer', false, 'HTTP ' + r.status))
+      .catch(() => setChk('chkServer', false, 'unreachable'));
+    fetch('/api/scripts?doc=ours').then(r => r.json()).then(d => {
+      const v = d.versions[d.versions.length - 1];
+      setChk('chkStore', true, `OK · ${d.versions.length} versions, latest: ${v.label}`);
+    }).catch(() => setChk('chkStore', false, 'unavailable'));
+    fetch('/media/onboarding-walkthrough.mp4', { method: 'HEAD' })
+      .then(r => r.ok ? setChk('chkMedia', true, 'OK · walkthrough copy present') : setChk('chkMedia', false, 'HTTP ' + r.status))
+      .catch(() => setChk('chkMedia', false, 'unavailable'));
+    fetch('/api/prereq-status').then(r => r.json()).then(d => {
+      setChk('chkDocker', d.docker.ok, d.docker.ok ? 'OK · ' + d.docker.detail : d.docker.detail);
+      setChk('chkKokoro', d.kokoro.ok, d.kokoro.ok ? 'OK · ' + d.kokoro.detail : d.kokoro.detail);
+    }).catch(() => { setChk('chkDocker', false, 'check unavailable'); setChk('chkKokoro', false, 'check unavailable'); });
+  </script>
+</body>
+</html>

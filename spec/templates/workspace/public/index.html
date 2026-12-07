@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="index">
+  <div id="nav"></div>
+  <main>
+    <h1>🧠 {{VIDEO_TITLE}}</h1>
+    <p class="lead">A comedy video about running AI in a storage unit while my friend Apo makes money with cloud models and laughs at me. The structure is reverse engineered from a video that performed well (<a href="https://youtu.be/E4OfA1fs22A" target="_blank" rel="noopener">Project Local AI, Klein Projects</a>). The story, the claims and the jokes are ours. Built with the reusable <a href="/spec">skool-intro-video spec kit</a>.</p>
+
+    <div class="grid cols-3">
+      <a class="card" href="/inspiration" style="text-decoration:none;color:inherit">💡 <b>Script inspiration</b><p class="stat">The original's script and mine, side by side, beat by beat. Start here.</p></a>
+      <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Script workshop</b><p class="stat">Edit scene by scene, teleprompter view, save and restore versions.</p></a>
+      <a class="card" href="/videos" style="text-decoration:none;color:inherit">🎬 <b>Videos</b><p class="stat">The reference and our render v1 (2:18).</p></a>
+      <a class="card" href="/competitor" style="text-decoration:none;color:inherit">🆚 <b>Reference beat sheet</b><p class="stat">15 beats of the original: timing, on-screen text, visuals.</p></a>
+      <a class="card" href="/storyboard" style="text-decoration:none;color:inherit">🎞️ <b>Storyboard</b><p class="stat">Timeline and reference frames.</p></a>
+      <a class="card" href="/player" style="text-decoration:none;color:inherit">▶️ <b>Player</b><p class="stat">The HyperFrames composition, seekable in the browser.</p></a>
+    </div>
+
+    <h2>🎭 The premise</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <span class="pill gold">Me</span>
+        <h3>The hangar builder</h3>
+        <p>MacBook Pro with 64 GB → a Threadripper with a 12-GPU rig → Mac minis on a switch, running vLLM. In a cold storage unit I already pay for, because heat is the enemy of every server, like a jet engine's turbine blades. Rule: learn now, prioritise later.</p>
+      </div>
+      <div class="card">
+        <span class="pill blue">Apo</span>
+        <h3>The rocket pilot</h3>
+        <p>Sells on Amazon (FBA), runs most of it with AI on OpenClaw and cloud models, and is very successful at it. Spend 20, then 100, then 200: treat it as a business. Flies his own plane. Hates analogies.</p>
+      </div>
+    </div>
+
+    <h2>🧭 How we work: stages</h2>
+    <div class="card">
+      <ol style="margin:0;padding-left:20px;line-height:1.9">
+        <li><b>Script</b>: iterate on <a href="/inspiration">/inspiration</a> until it's funny and every <code>[CONFIRM]</code>/<code>[PROOF]</code> is resolved. <span class="pill gold">now</span></li>
+        <li><b>Storyboard and gags</b>: running gags (APO LAUGH COUNTER, ANALOGY COUNTER), shot list, B-roll in the storage unit.</li>
+        <li><b>Previs render v2</b>: Kokoro voice and line-art, for timing.</li>
+        <li><b>Shoot</b>: your face, your voice, Apo's reactions (with his consent), screen captures.</li>
+        <li><b>Final cut and publish.</b></li>
+      </ol>
+    </div>
+
+    <h2>⚖️ Honesty rules (from the spec)</h2>
+    <div class="card">
+      <ul style="margin:0;padding-left:18px;line-height:1.8">
+        <li>Every claim traces to <a href="/skills/skool-intro-video/example/draft-initial.md">your initial draft</a> or a source you can point to.</li>
+        <li>Apo is a real person: get his OK before publishing, and let the jokes land on me more than on him.</li>
+        <li>Borrow the reference's structure, never its lines, numbers or personal stories.</li>
+      </ul>
+    </div>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="index">
+  <div id="nav"></div>
+  <main>
+    <h1>🎬 {{VIDEO_TITLE}}</h1>
+    <p class="lead">{{PREMISE}}</p>
+    <p class="stat">Workspace created from the reusable video kit ({{KIT_VERSION}}). Follow <a href="/workflow">🔄 Workflow</a> and the 🔔 bell: they tell you where the video is and what to do next.</p>
+
+    <div class="grid cols-3">
+      <a class="card" href="/workflow" style="text-decoration:none;color:inherit">🔄 <b>Workflow</b><p class="stat">Where we are now, what to do next. Start here.</p></a>
+      <a class="card" href="/prerequisites" style="text-decoration:none;color:inherit">✅ <b>Prerequisites</b><p class="stat">Node, ffmpeg, Docker and Kokoro, checked live.</p></a>
+      <a class="card" href="/inspiration" style="text-decoration:none;color:inherit">💡 <b>Script inspiration</b><p class="stat">Reference beats and your script side by side, with autosave.</p></a>
+      <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Script workshop</b><p class="stat">Edit scene by scene, teleprompter view, versions.</p></a>
+      <a class="card" href="/storyboard" style="text-decoration:none;color:inherit">🎞️ <b>Storyboard</b><p class="stat">Timeline and reference frames.</p></a>
+      <a class="card" href="/player" style="text-decoration:none;color:inherit">▶️ <b>Player</b><p class="stat">The HyperFrames composition, once rendered.</p></a>
+    </div>
+
+    <h2>🧭 How we work: stages</h2>
+    <div class="card">
+      <p class="stat" style="margin-top:0">Defined in <code>spec/workflow.json</code> and tracked on <a href="/workflow">/workflow</a>. Edit the file to change the stages for this video.</p>
+      <ol id="stages" style="margin:0;padding-left:20px;line-height:1.9"><li class="stat">loading…</li></ol>
+    </div>
+
+    <h2>⚖️ Honesty rules (from the spec)</h2>
+    <div class="card">
+      <ul style="margin:0;padding-left:18px;line-height:1.8">
+        <li>Every claim traces to <a href="/skills/skool-intro-video/example/draft-initial.md">your initial draft</a> or a source you can point to. Mark unknowns <code>[CONFIRM: …]</code> or <code>[PROOF: …]</code>.</li>
+        <li>Anyone real who appears on camera agrees before publishing.</li>
+        <li>Borrow a reference's structure, never its lines, numbers or personal stories.</li>
+      </ul>
+    </div>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    fetch('/api/workflow').then((r) => r.json()).then((d) => {
+      document.getElementById('stages').innerHTML = d.stages.map((s) =>
+        `<li>${s.emoji} <b>${s.name}</b>: ${s.goal} ${s.status === 'now' ? '<span class="pill gold">now</span>' : s.status === 'done' ? '<span class="pill green">done</span>' : ''}</li>`).join('');
+    }).catch(() => {});
+  </script>
+</body>
+</html>

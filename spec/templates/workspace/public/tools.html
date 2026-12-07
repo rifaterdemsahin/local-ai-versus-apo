@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tools · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="tools">
+  <div id="nav"></div>
+  <main>
+    <h1>🧰 Tools</h1>
+    <p class="lead">Set-up notes for the tools this project uses on this machine. Commands are in <code>tools/kokoro/</code> in the repo, so you can run them again.</p>
+
+    <h2>Kokoro: text-to-speech voice</h2>
+    <p>Kokoro is an open-source text-to-speech model. It turns a script into a voice, so you can test how a line sounds before you record it. It runs in Docker on this machine and answers requests on <code>http://localhost:8880</code>.</p>
+
+    <div class="card">
+      <h3 style="margin-top:0">Where everything is installed</h3>
+      <p>The internal disk has little space left, so the large items live on the external Samsung drive (<code>/Volumes/Samsung/Kokoro-TTS</code>).</p>
+      <table>
+        <thead><tr><th>Item</th><th>Location</th></tr></thead>
+        <tbody>
+          <tr><td>Python environment and Kokoro package</td><td><code>/Volumes/Samsung/Kokoro-TTS/venv</code></td></tr>
+          <tr><td>Kokoro voice model (about 330 MB)</td><td><code>/Volumes/Samsung/Kokoro-TTS/hf-cache</code></td></tr>
+          <tr><td>Docker VM disk and all images and containers</td><td><code>/Volumes/Samsung/Kokoro-TTS/lima</code></td></tr>
+          <tr><td>Docker sockets</td><td><code>/Volumes/Samsung/Kokoro-TTS/colima</code></td></tr>
+          <tr><td>Test audio files</td><td><code>/Volumes/Samsung/Kokoro-TTS/test-output</code></td></tr>
+          <tr><td>Command-line tools (Colima, Docker, Lima)</td><td>Homebrew, <code>/opt/homebrew</code> (small, on the internal disk)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Turn Docker on and off</h2>
+    <p>This machine uses <strong>Colima</strong> to run Docker. Colima starts a small Linux virtual machine, and Docker runs inside it. It needs no admin password and no Docker Desktop app.</p>
+    <div class="card">
+      <h3 style="margin-top:0">Start (Docker and Kokoro)</h3>
+      <pre><code>cd ~/Projects/skool-intro-video
+bash tools/kokoro/start.sh</code></pre>
+      <h3>Stop</h3>
+      <pre><code>bash tools/kokoro/stop.sh</code></pre>
+      <p class="stat">Start them again after a restart. Colima does not start by itself.</p>
+    </div>
+
+    <h2>Test Kokoro</h2>
+    <div class="card">
+      <pre><code>bash tools/kokoro/test.sh
+# → OK: /Volumes/Samsung/Kokoro-TTS/test-output/api_test.mp3</code></pre>
+      <p>Open the MP3 to hear the test line. You can also open <a href="http://localhost:8880/docs" target="_blank" rel="noopener">http://localhost:8880/docs</a> while Kokoro is running, to see the API and try voices.</p>
+    </div>
+
+    <h2>How the set-up was done</h2>
+    <div class="card">
+      <ol>
+        <li><strong>Checked the drives.</strong> The internal disk had about 2 GB free. The Samsung drive had about 459 GB, so Kokoro and Docker's data went there.</li>
+        <li><strong>Python environment for Kokoro.</strong> Python 3.10 from Homebrew, because Python 3.14 has no build yet for one of Kokoro's dependencies (spaCy). Installed <code>kokoro</code> and <code>soundfile</code> into the Samsung folder.</li>
+        <li><strong>Speech test (no Docker).</strong> Generated a 4.8-second WAV with the Python package. It was checked to contain sound.</li>
+        <li><strong>Docker.</strong> Installed Colima, the Docker command-line tool and Lima with Homebrew. The VM disk is on Samsung (<code>LIMA_HOME</code>, <code>COLIMA_HOME</code>).</li>
+        <li><strong>Docker login helper.</strong> Docker looked for Docker Desktop's login helper and failed. A separate config folder on Samsung with no helper fixed it (<code>DOCKER_CONFIG</code>).</li>
+        <li><strong>Kokoro container.</strong> Ran <code>ghcr.io/remsky/kokoro-fastapi-cpu</code> on port 8880. The speech endpoint returned a valid MP3.</li>
+        <li><strong>Full cycle test.</strong> Stopped everything, started it again with <code>start.sh</code>, and ran <code>test.sh</code>. It passed.</li>
+      </ol>
+    </div>
+
+    <h2>Troubleshooting</h2>
+    <div class="card">
+      <ul>
+        <li><strong>“Cannot connect to the Docker daemon”:</strong> Colima is off. Run <code>bash tools/kokoro/start.sh</code>.</li>
+        <li><strong>“docker-credential-desktop not found”:</strong> the scripts set <code>DOCKER_CONFIG</code> to avoid this. Run commands through the scripts, or export the variables from <code>tools/kokoro/env.sh</code>.</li>
+        <li><strong>Samsung drive not mounted:</strong> connect the drive first. Without it, the Docker VM and Kokoro cannot start.</li>
+        <li><strong>Port 8880 in use:</strong> run <code>bash tools/kokoro/stop.sh</code> and start again.</li>
+      </ul>
+    </div>
+
+    <h2>Docker Desktop (optional)</h2>
+    <p>Docker Desktop is the standard Docker app. It needs an admin password and installs into <code>/Applications</code>, so it cannot be set up silently from here. The Colima set-up above does the same job on the command line. If you install Docker Desktop later, use its settings to move the disk image to the Samsung drive, and stop Colima first so the two do not clash.</p>
+  </main>
+  <footer>Tools for this project. Scripts are in <code>tools/kokoro/</code>.</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

@@ -41,7 +41,7 @@ Requirements: Node 20+ and ffmpeg. For voiceover you also need Docker (Colima) a
 
 ```bash
 npm start                    # http://localhost:8080  (PORT=8091 npm start for another port)
-npm run check                # syntax check + seed script JSON validation
+npm run check                # syntax + seed JSON + templates up to date
 curl -s localhost:8080/healthz
 ```
 
@@ -82,6 +82,14 @@ research/             Reference material (git-ignored, local only)
 | `/api/current-page` | GET, POST | "📍 Here" workflow pointer |
 | `/api/frame-feedback` | GET, POST | Per-frame review notes |
 | `/api/shotlist` | GET, POST | Shot list |
+
+## 🧩 Start a new video from the templates
+
+```bash
+npm run new-video -- ../my-next-video --title "My Next Video" --premise "What it's about."
+```
+
+This creates a ready-to-run workspace from the **latest** version of this workflow, validates it (the server boots and every page answers), and writes `TODO-new-video.md`. After improving this workspace, run `npm run templates:update` (`npm run check` fails while the templates are stale). See [`spec/templates/README.md`](spec/templates/README.md).
 
 ## 🔁 Local ↔ Fly.io sync
 

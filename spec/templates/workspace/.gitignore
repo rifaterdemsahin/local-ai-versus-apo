@@ -1,0 +1,13 @@
+node_modules/
+/data/
+.venv/
+venv/
+.env*
+*.log
+.DS_Store
+.fly/
+
+# research material from the reference video: local only
+research/
+public/video/.hyperframes/
+public/video/assets/audio/.tmp/

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>💸 Cost · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .capbar { height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); margin-top: 10px; overflow: hidden; }
+    .capbar span { display: block; height: 100%; background: var(--ok); border-radius: 5px; }
+    .bar-track { height: 16px; background: rgba(255,255,255,.06); border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--brand); border-radius: 6px; }
+    td.num, th.num { text-align: right; font-family: ui-monospace, monospace; white-space: nowrap; }
+  </style>
+</head>
+<body data-page="cost">
+  <div id="nav"></div>
+  <main>
+    <h1>💸 Video Cost: Time &amp; Money</h1>
+    <p class="lead">Transparent breakdown of what this intro video cost to design, voice, previsualise, render, and host. Phase 1 uses local Kokoro TTS and local <code>mflux</code> so script iterations cost $0.</p>
+
+    <div class="grid cols-3" style="margin-bottom:18px">
+      <div class="card">
+        <div class="stat">SPENT / BUDGET CAP</div>
+        <div style="font-size:32px;font-weight:800;margin-top:4px;color:var(--ok)">$0.06</div>
+        <div class="stat">of $2.00 cap · 3% used · $1.94 left</div>
+        <div class="capbar"><span style="width:3%"></span></div>
+      </div>
+      <div class="card">
+        <div class="stat">LOCAL GENERATION</div>
+        <div style="font-size:32px;font-weight:800;margin-top:4px">$0.00</div>
+        <div class="stat">Kokoro TTS (11 MP3s) + local mflux (S2, S7)</div>
+      </div>
+      <div class="card">
+        <div class="stat">HOSTING (FLY.IO)</div>
+        <div style="font-size:32px;font-weight:800;margin-top:4px">~$0 / mo</div>
+        <div class="stat">Auto-stops when idle · 1 GB volume</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Time &amp; Money per Stage</h2>
+      <table>
+        <thead>
+          <tr><th>Stage</th><th>Tools Used</th><th class="num">Machine Time</th><th class="num">Money</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>1. Strategy, OKRs &amp; Script</b><small>About copy, competitor beat sheet, script-ours.json v1–v14</small></td><td>Node 20 workspace (<code>/script</code>)</td><td class="num">0 min</td><td class="num">$0.00</td></tr>
+          <tr><td><b>2. Initial Previs Stills (6 scenes)</b><small>S1, S3, S4, S5, S6, S9 via FLUX-1-schnell</small></td><td>DeepInfra API (<code>previs.py</code>)</td><td class="num">~1 min</td><td class="num">$0.06</td></tr>
+          <tr><td><b>3. Local Flux Stills (S2, S7 + S2 v2)</b><small>1280×720 mood boards on Apple Silicon GPU</small></td><td><code>mflux-generate-flux2</code> (<code>flux2-klein-4b</code>)</td><td class="num">~1.5 min</td><td class="num">$0.00</td></tr>
+          <tr><td><b>4. Kokoro Voiceover (11 scenes + re-voices)</b><small>S1–S11 MP3s with voice <code>bm_daniel</code></small></td><td>Kokoro Docker (<code>:8880</code>)</td><td class="num">~2.5 min</td><td class="num">$0.00</td></tr>
+          <tr><td><b>5. HyperFrames Composition &amp; Render</b><small><code>local-ai-vs-api-v1.mp4</code> (1920×1080, 30fps, 4m 22s)</small></td><td>HyperFrames CLI + Chromium + FFmpeg</td><td class="num">~1 min</td><td class="num">$0.00</td></tr>
+          <tr><td><b>6. Workspace &amp; Fly.io Deploy</b><small>Docker image build &amp; rolling machine update</small></td><td><code>fly deploy -a {{APP_NAME}}</code></td><td class="num">~2.5 min</td><td class="num">$0.00</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2"><b>Total (Phase 1 + Previs Render)</b></td><td class="num"><b>~8.5 min</b></td><td class="num"><b>$0.06</b></td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <h2>Where the Money Went</h2>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <div class="toolbar" style="margin:0 0 4px;justify-content:space-between"><b>DeepInfra FLUX-1-schnell (6 stills @ ~$0.01)</b><span>$0.06</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+      </div>
+      <div>
+        <div class="toolbar" style="margin:0 0 4px;justify-content:space-between"><b>Local mflux FLUX.2-klein-4B (S2, S7 stills)</b><span>$0.00</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:4%;background:var(--ok)"></div></div>
+      </div>
+      <div>
+        <div class="toolbar" style="margin:0 0 4px;justify-content:space-between"><b>Local Kokoro TTS (Docker :8880, voice bm_daniel)</b><span>$0.00</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:4%;background:var(--ok)"></div></div>
+      </div>
+    </div>
+  </main>
+  <footer>Cost ledger for {{VIDEO_TITLE}} video (v3.24.0).</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

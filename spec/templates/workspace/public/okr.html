@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OKRs · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="okr">
+  <div id="nav"></div>
+  <main>
+    <h1>🎯 Objectives and key results</h1>
+    <p class="stat" style="margin-top:-8px">OKR page <b>v1.3</b> · app <b data-app-version>…</b> · <a href="/docs/CHANGELOG.md" target="_blank" rel="noopener">changelog</a></p>
+    <p class="lead">What this project is for, what I understood from your messages, and the measurable results behind it. Give feedback on any item. <b>Collect feedback</b> copies everything into one block for me, then clears the notes once the copy succeeds.</p>
+
+    <h2>🧭 What I understood</h2>
+    <div class="card">
+      <ul>
+        <li><b>Project:</b> the intro video for the Delivery Pilot Skool community (<a href="{{SKOOL_URL}}" target="_blank" rel="noopener">skool.com/delivery-pilot-8938</a>), shot with <b>your own face and voice</b>. No text-to-speech.</li>
+        <li><b>Format:</b> landscape 1920×1080, about 100 seconds, with two cuts: Path A and Path B.</li>
+        <li><b>Path A, Delivery Pilots:</b> business owners who want to scope, ship and run AI systems for their own business. Roadmap for Delivery Pilots.</li>
+        <li><b>Path B, Forward Deployed Engineers:</b> one of several new AI-era roles, with more expected. Day rates vary by location (UK rates change by locale). Goals: contract rate, business, or employee role.</li>
+        <li><b>Classroom:</b> build AI agents to frontier-lab standards; Claude Certified Associate, Developer and Architect courses with assignments; business and enterprise challenges. Free courses for all students, to help close the gap for juniors not getting hired.</li>
+        <li><b>Community and onsite:</b> weekly onsite training on Eventbrite, mostly Wednesdays, dates can change. Meetings in Cambridge (first), London, Reading and Oxford, with plans to grow beyond with community members as partners.</li>
+        <li><b>Difference:</b> we collect real-life feedback and mix it with the online audience. Sunday live stays.</li>
+        <li><b>Pricing:</b> free content for students and professionals; onsite $25 to support the event and partners; online $1 entry for accountability and platform costs.</li>
+        <li><b>Mission:</b> build AI systems and fix them, so communities can adapt in a simplified way. <b>Vision:</b> be part of the future and be ready for the change.</li>
+        <li><b>Rules I follow:</b> no invented member results, reviews, guarantees or scarcity; every rate and outcome claim needs a source or a confirm flag.</li>
+      </ul>
+    </div>
+
+    <h2>❓ Still open</h2>
+    <div class="card">
+      <ul>
+        <li>Permission: may Sude and Marianna be named in the video (scene S7)?</li>
+        <li>Rates by locale: which UK figures go on screen, or do we say “varies by location”?</li>
+        <li>Publish channels: Skool, X, and cambridgeaiacademy.co.uk, confirmed.</li>
+        <li>Notifications for O3.KR3: do you want a reminder email, or is “Blocked” status enough for now?</li>
+      </ul>
+    </div>
+
+    <h2>📊 Objectives</h2>
+    <div id="okrs"></div>
+
+    <h2>📝 Feedback notes</h2>
+    <div class="card">
+      <label class="stat" style="display:block"><b>General feedback</b> (direction, priorities, anything missing)</label>
+      <textarea id="generalNote" placeholder="e.g. Objective 2 should come first. Add a KR for the Eventbrite signup count."></textarea>
+      <div class="toolbar">
+        <button class="btn primary" id="copyFeedback">📋 Collect feedback (copy, then clear)</button>
+        <button class="btn" id="clearNotes">Clear all notes</button>
+        <span class="status" id="noteStatus"></span>
+        <span class="stat" id="noteCount"></span>
+      </div>
+    </div>
+  </main>
+  <footer>Saved in this browser. Progress values are yours to update.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const OBJECTIVES = [
+      {
+        id: 'O1', title: 'Ship the two-path intro video',
+        krs: [
+          { id: 'O1.KR1', text: 'Script v3 locked: 0 bracketed placeholders, every rate and outcome claim sourced or flagged. Delivery Pilot covers business owners and new AI roles (FDE and more); build, fix and manage bots', target: '0 placeholders' },
+          { id: 'O1.KR2', text: 'All 11 scenes recorded: your face on some scenes, your recorded voiceover over B-roll on the others', target: '11 / 11 scenes' },
+          { id: 'O1.KR3', text: 'Path A and Path B cuts exported at 1920×1080, 30 fps, about -14 LUFS', target: '2 cuts' },
+          { id: 'O1.KR4', text: 'Video posted to Skool, X, and cambridgeaiacademy.co.uk, and linked from the About page', target: '3 channels' },
+        ],
+      },
+      {
+        id: 'O2', title: 'Explain the mission, the paths and the community clearly',
+        krs: [
+          { id: 'O2.KR1', text: 'Mission and vision stated in the video and on About', target: '2 places' },
+          { id: 'O2.KR2', text: 'Onsite cities shown with Cambridge first (Cambridge, London, Reading, Oxford), weekly Eventbrite training, mostly Wednesdays', target: '4 cities + link' },
+          { id: 'O2.KR3', text: 'Community partner interest collected from members', target: '3+ names' },
+        ],
+      },
+      {
+        id: 'O3', title: 'Keep the workspace reliable and fast to iterate',
+        krs: [
+          { id: 'O3.KR1', text: 'Workspace used to build the video in HyperFrames, and every page returns 200 on {{APP_NAME}}.fly.dev', target: '11 / 11 pages' },
+          { id: 'O3.KR2', text: 'Each script change saved as a version, with feedback collected and iterated with Rifat', target: 'one version per review' },
+          { id: 'O3.KR3', text: 'Feedback loop: each review is saved with status, and blocked items raise a follow-up', target: '0 unanswered items' },
+        ],
+      },
+      {
+        id: 'O4', title: 'Prepare for the AI-era future we believe in',
+        krs: [
+          { id: 'O4.KR1', text: 'Roadmap for Delivery Pilots published and linked from the video', target: '1 roadmap link' },
+          { id: 'O4.KR2', text: 'Free content for students; onsite $25, online $1 entry, shown on About and the video', target: '1 page' },
+        ],
+      },
+    ];
+
+    // v1.2: round 1 notes were applied to the script (v3), so the old v1 notes are removed.
+    localStorage.removeItem('dp-okr-notes-v1');
+    localStorage.removeItem('dp-okr-status-v2');
+    const STATUS_KEY = 'dp-okr-status-v3';
+    const NOTE_KEY = 'dp-okr-notes-v2';
+    const ROUNDS_KEY = 'dp-okr-rounds-v2';
+    // Seeded statuses from the script v3 content: it covers building and fixing AI systems (mission),
+    // Cambridge and the onsite cities, the roadmap and free courses, and versioned script work.
+    const DEFAULT_STATUS = {
+      'O1.KR1': 'In progress', // script v3 locked draft, placeholders remain
+      'O2.KR1': 'In progress', // mission and vision are in the script (S3)
+      'O2.KR2': 'In progress', // onsite cities in the script (S9)
+      'O3.KR2': 'In progress', // script versions saved
+      'O4.KR1': 'In progress', // roadmap in the script (S10)
+      'O4.KR2': 'In progress', // free courses in the script (S8, S10)
+    };
+    let status = JSON.parse(localStorage.getItem(STATUS_KEY) || JSON.stringify(DEFAULT_STATUS));
+    let rounds = Number(localStorage.getItem(ROUNDS_KEY) || 0);
+    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","items":{}}');
+    notes.items = notes.items || {};
+    notes.general = notes.general || '';
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function render() {
+      document.getElementById('okrs').innerHTML = OBJECTIVES.map(o => `
+        <div class="card" style="margin-bottom:14px">
+          <h3>${esc(o.id)} · ${esc(o.title)}</h3>
+          ${o.krs.map(k => `
+            <div style="border-top:1px solid var(--line);padding:12px 0">
+              <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+                <span class="pill gold">${esc(k.id)}</span>
+                <span style="flex:1;min-width:240px">${esc(k.text)} <span data-check="${esc(k.id)}" class="ok" style="font-weight:800"></span></span>
+                <span class="stat">target: <b>${esc(k.target)}</b></span>
+                <select data-status="${esc(k.id)}" style="width:auto">
+                  ${['Not started', 'In progress', 'Done', 'Blocked'].map(v => `<option ${(status[k.id] || 'Not started') === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              <textarea data-note="${esc(k.id)}" placeholder="Feedback on ${esc(k.id)}…" style="margin-top:8px;min-height:48px">${esc(notes.items[k.id] || '')}</textarea>
+            </div>`).join('')}
+        </div>`).join('');
+      updateCount();
+    }
+
+    function updateCount() {
+      const n = Object.values(notes.items).filter(v => v && v.trim()).length + (notes.general.trim() ? 1 : 0);
+      document.getElementById('noteCount').textContent = n + ' note(s) waiting · ' + rounds + ' round(s) collected';
+      document.querySelectorAll('[data-check]').forEach(el => {
+        const has = (notes.items[el.dataset.check] || '').trim().length > 0;
+        el.textContent = has ? '✓ feedback collected' : '';
+        el.className = has ? 'ok' : '';
+      });
+      if (window.refreshNavBadge) window.refreshNavBadge();
+    }
+    const saveNotes = () => { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); updateCount(); };
+    const noteStatus = (msg, cls = '') => { const el = document.getElementById('noteStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+
+    document.getElementById('okrs').addEventListener('input', (e) => {
+      if (e.target.dataset.note) { notes.items[e.target.dataset.note] = e.target.value; saveNotes(); }
+    });
+    document.getElementById('okrs').addEventListener('change', (e) => {
+      if (e.target.dataset.status) {
+        status[e.target.dataset.status] = e.target.value;
+        localStorage.setItem(STATUS_KEY, JSON.stringify(status));
+      }
+    });
+    const general = document.getElementById('generalNote');
+    general.value = notes.general;
+    general.addEventListener('input', (e) => { notes.general = e.target.value; saveNotes(); });
+
+    document.getElementById('copyFeedback').onclick = async () => {
+      const lines = ['# OKR feedback', ''];
+      if (notes.general.trim()) lines.push('## General', notes.general.trim(), '');
+      const items = OBJECTIVES.flatMap(o => o.krs.map(k => ({ o, k })));
+      const withNotes = items.filter(({ k }) => (notes.items[k.id] || '').trim());
+      if (withNotes.length) {
+        lines.push('## Key results');
+        for (const { o, k } of withNotes) {
+          lines.push(`- **${k.id}** (${o.title}) [${status[k.id] || 'Not started'}]: ${notes.items[k.id].trim()}`);
+        }
+      }
+      if (!notes.general.trim() && !withNotes.length) { noteStatus('No notes to collect yet.', 'err'); return; }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+      } catch {
+        // Copy failed: keep the notes so nothing is lost.
+        noteStatus('Clipboard blocked. Notes kept, nothing cleared.', 'err');
+        return;
+      }
+      rounds += 1;
+      localStorage.setItem(ROUNDS_KEY, String(rounds));
+      notes = { general: '', items: {} };
+      general.value = '';
+      saveNotes();
+      document.querySelectorAll('textarea[data-note]').forEach(t => t.value = '');
+      render();
+      noteStatus(`Round ${rounds} collected and copied. Notes cleared. Paste it to Claude.`, 'ok');
+    };
+    document.getElementById('clearNotes').onclick = () => {
+      if (!confirm('Clear all OKR notes in this browser?')) return;
+      notes = { general: '', items: {} };
+      general.value = '';
+      saveNotes();
+      document.querySelectorAll('textarea[data-note]').forEach(t => t.value = '');
+      noteStatus('Cleared.', 'ok');
+    };
+
+    render();
+  </script>
+</body>
+</html>

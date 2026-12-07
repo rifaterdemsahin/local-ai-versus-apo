@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Script · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="script">
+  <div id="nav"></div>
+  <main>
+    <h1>✍️ Script workshop</h1>
+    <p class="lead">Edit our script on the left. The competitor reference sits on the right for comparison. Save a version at each checkpoint, restore any version, and copy feedback for review.</p>
+
+    <div class="toolbar">
+      <label class="stat">Version
+        <select id="versionSelect" style="width:auto;min-width:260px"></select>
+      </label>
+      <button class="btn" id="addScene">＋ Add scene</button>
+      <button class="btn" id="copyText">📋 Copy script text</button>
+      <button class="btn" id="downloadScreenplay" title="Plain-text screenplay for review: scene headings, dialogue, on-screen text and your notes">⬇ Download screenplay</button>
+      <button class="btn primary" id="copyFeedback">📝 Copy feedback</button>
+      <button class="btn" id="teleprompt">🎤 Teleprompter</button>
+      <a class="btn" id="screenplayToggle" href="/script?view=play" style="text-decoration:none">🎞️ Screenplay view</a>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="stat"><b id="docTitle"></b></div>
+      <div class="stat" id="docFormat" style="margin-top:4px"></div>
+      <div class="toolbar">
+        <span class="stat">Scenes: <b id="sceneCount">0</b></span>
+        <span class="stat">Words: <b id="wordCount">0</b></span>
+        <span class="stat">Runtime @150 wpm: <b id="runtime">0s</b></span>
+        <span class="stat flag" id="flags"></span>
+        <span class="stat" id="notesCount"></span>
+      </div>
+      <label class="stat" style="display:block"><b>General feedback</b></label>
+      <textarea id="generalNote" placeholder="Direction, tone, pacing, anything missing…" style="min-height:48px"></textarea>
+    </div>
+
+    <div id="screenplayView" class="card" style="display:none;margin-bottom:18px"></div>
+    <div class="split">
+      <section>
+        <h2 style="margin-top:0">Ours · editable</h2>
+        <div class="card" id="sanity" style="margin-bottom:14px"><b>🔍 Sanity check</b> <span class="stat">runs on the script in the editor</span><div id="sanityList" style="margin-top:8px"></div></div>
+        <div id="scenes"></div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>Save a version</h3>
+          <div class="grid cols-2">
+            <div><label class="stat">Label</label><input type="text" id="label" placeholder="e.g. v4 — shorter hook"></div>
+            <div><label class="stat">What changed / notes</label><input type="text" id="notes" placeholder="e.g. cut S4, added proof"></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="save">💾 Save version</button>
+            <button class="btn" id="reset">↺ Discard edits (reload selected version)</button>
+          </div>
+        </div>
+
+        <h2>🕘 Version history</h2>
+        <div id="versions" class="grid"></div>
+
+        <h2>🧾 Your updates on this page</h2>
+        <p class="stat">Every edit, note, copy and version you make here is logged to the server, newest first.</p>
+        <div class="card" id="activity"><p class="stat">Loading…</p></div>
+      </section>
+
+      <aside class="sticky">
+        <h2 style="margin-top:0">AI Systems Society · reference (read only)</h2>
+        <div class="toolbar">
+          <label class="stat">Version
+            <select id="compVersion" style="width:auto;min-width:200px"></select>
+          </label>
+        </div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="stat"><b id="compTitle"></b></div>
+          <div class="stat" id="compFormat" style="margin-top:4px"></div>
+        </div>
+        <div id="compScenes"></div>
+
+        <h2>🧠 AI review and ideas · vs AI Systems Society</h2>
+        <div class="card md" id="review"><p class="stat">Loading review…</p></div>
+      </aside>
+    </div>
+  </main>
+  <footer>Versions are stored on the server (Fly.io volume). Notes are saved in this browser.</footer>
+
+  <div id="tp" style="display:none;position:fixed;inset:0;background:#05080f;z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center">
+    <div class="stat" id="tpScene" style="font-size:20px"></div>
+    <div id="tpText" style="font-size:44px;line-height:1.35;font-weight:700;margin:28px 0;max-width:1100px"></div>
+    <div class="stat" id="tpFraming" style="font-size:18px"></div>
+    <div class="toolbar" style="margin-top:28px">
+      <button class="btn" id="tpPrev">← Prev</button>
+      <span class="stat" id="tpCount"></span>
+      <button class="btn" id="tpNext">Next →</button>
+      <button class="btn danger" id="tpClose">Close (Esc)</button>
+    </div>
+  </div>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (function () {
+      const isPlay = new URLSearchParams(location.search).get('view') === 'play';
+      const btn = document.getElementById('screenplayToggle');
+      const box = document.getElementById('screenplayView');
+      const split = document.querySelector('.split');
+      if (!isPlay || !box || !split) return;
+      btn.textContent = '✍️ Editor view';
+      btn.href = '/script';
+      split.style.display = 'none';
+      box.style.display = 'block';
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      fetch('/previs/manifest.json').then(r => r.json()).then(m => {
+        box.innerHTML = `<h2 style="margin-top:0">🎞️ Screenplay View</h2>` + (m.frames || []).map(f => `
+          <div style="padding:14px 0;border-bottom:1px solid var(--line)">
+            <div style="font:700 14px ui-monospace,monospace;color:var(--brand)">${esc(f.id)} · ${esc(f.time)} · ${esc(f.name)} (${esc(f.framing || '')})</div>
+            <p style="font-size:18px;line-height:1.55;margin:8px 0">${esc(f.vo)}</p>
+            <div class="stat"><b>On screen:</b> ${esc(f.title || '')}</div>
+            <div class="stat"><b>Visual:</b> ${esc(f.visual || '')}</div>
+          </div>`).join('');
+      });
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="/assets/script.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

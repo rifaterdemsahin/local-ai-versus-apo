@@ -2,6 +2,12 @@
 
 All notable changes to the Delivery Pilot intro video workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 1.5.0 · Templates in spec/: new video in one command, captured from the latest workflow
+
+- **`spec/templates/`:** `templates.mjs` with `update` (capture the workspace as tokenized templates), `check` (drift guard, now part of `npm run check`), `new` (scaffold and validate a new video repo) and `test` (scaffold in a temp dir and validate). It also has `tokens.json`, a generated `workspace/` and `manifest.json`, and `starter/` (generic home page, `_blank.html` new-page template, generic workflow).
+- **`npm run new-video -- <dir> --title "…"`:** fills tokens, writes starter data with tracked `[CONFIRM]`/`[PROOF]` gaps, gives the repo its own token map and templates, then validates by booting the server and requesting every page and API. It writes `TODO-new-video.md` listing story-specific lines to rewrite, plus the ship commands.
+- **Spec reconciled:** §0 feature index, §3.1 API reference, §3.2 environment variables, a full §5 navigation, the ☁️ sync step in §9, the seed-normalisation and raw-push rules in §13, and a "reconcile, don't just append" rule in §11. New §15. `spec/workflow.json` after-every-change now includes `templates:update`.
+
 ## 1.4.0 · Local ↔ Fly.io sync: both show the latest version
 
 - **Sync:** a local server pulls the shared copy on Fly.io when scripts are read and pushes to it on every save. Merge is by version id, newest edit wins, and seeds are de-duplicated. New `POST /api/sync`. `GET` and `POST /api/scripts` return `sync` status. `SYNC_URL` configures it (off on Fly).

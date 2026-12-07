@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎨 Design · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .swatch { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .swatch-top { height: 54px; }
+    .swatch-body { padding: 10px 12px; font-size: 13px; }
+    .zone-map {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #070b16;
+      border: 1px solid var(--line); border-radius: 14px; overflow: hidden; padding: 3%;
+      display: grid; grid-template-columns: 22% 1fr; grid-template-rows: 11% 14% 1fr 14%; gap: 10px;
+    }
+    .zbox { border-radius: 10px; padding: 8px 12px; font-size: 13px; display: flex; flex-direction: column; justify-content: center; border: 1px dashed var(--accent); background: rgba(16, 26, 51, 0.85); }
+    .z-stage { grid-column: 1 / -1; border-color: var(--brand); }
+    .z-head { grid-column: 1 / -1; }
+    .z-pres { border-color: var(--brand); }
+    .z-over { border-color: var(--accent); }
+    .z-sub { grid-column: 1 / -1; border-color: var(--bad); text-align: center; }
+  </style>
+</head>
+<body data-page="design">
+  <div id="nav"></div>
+  <main>
+    <h1>🎨 Video Design System</h1>
+    <p class="lead">How the Delivery Pilot Skool intro video is designed visually: dark-cockpit palette, 1920×1080 spatial zones, typography, motion timing, and anti-hype storytelling.</p>
+    <div class="card" style="border-left:4px solid var(--brand,#f59e0b);margin-bottom:18px">
+      <h3 style="margin-top:0">🎤 Render v6 · Keynote style</h3>
+      <ul style="line-height:1.8;padding-left:18px;font-size:14px">
+        <li><b>One idea per screen:</b> each scene is split into <i>beats</i> (79 in total). A beat starts on the spoken phrase it illustrates and clears before the next one, so there is never more than one thing to read.</li>
+        <li><b>Big type, simple shapes:</b> 96–200px words and flat vector icons (planes, boxes, gems, crown, F1 car, Ikigai circles) on a clean dark stage. No background photos, no stacked cards.</li>
+        <li><b>Motion on the word:</b> every element animates when its keyword is spoken, using real Kokoro word timestamps (<code>assets/audio/&lt;ID&gt;.words.json</code>).</li>
+        <li><b>Quiet chrome:</b> a small chapter label, a thin progress bar and 40px captions with the active word in amber.</li>
+        <li><b>v7 · A-roll on the left:</b> the presenter fills a 560×860 window at the left (left: 96px, top: 110px). The beat stage is scaled to 70% and sits on the right (left: 704px); captions run under it. See <a href="/shotlist">🎥 Shotlist</a> for how to frame the shoot.</li>
+        <li><b>Source:</b> <code>tools/hyperframes/build-composition.mjs</code> (beats) + <code>keynote-runtime.js</code> (animation classes such as <code>a-pop</code>, <code>a-draw</code>, <code>a-motion</code>, <code>a-strike</code>) + <code>keynote.css</code>.</li>
+      </ul>
+    </div>
+
+    <h2>1. Color Palette (Dark Cockpit)</h2>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-top" style="background:#0b1020"></div><div class="swatch-body"><b>#0b1020</b><div class="stat">Deep Navy Ground</div></div></div>
+      <div class="swatch"><div class="swatch-top" style="background:#101a33"></div><div class="swatch-body"><b>#101a33</b><div class="stat">Cockpit Panel</div></div></div>
+      <div class="swatch"><div class="swatch-top" style="background:#f59e0b"></div><div class="swatch-body"><b>#f59e0b</b><div class="stat">Amber Brand · Presenter</div></div></div>
+      <div class="swatch"><div class="swatch-top" style="background:#38bdf8"></div><div class="swatch-body"><b>#38bdf8</b><div class="stat">Cyan Accent · Overlays</div></div></div>
+      <div class="swatch"><div class="swatch-top" style="background:#34d399"></div><div class="swatch-body"><b>#34d399</b><div class="stat">Emerald · Ready / Done</div></div></div>
+      <div class="swatch"><div class="swatch-top" style="background:#f87171"></div><div class="swatch-body"><b>#f87171</b><div class="stat">Red · Strikes &amp; Risks</div></div></div>
+    </div>
+
+    <h2>2. 1920×1080 Spatial Architecture (Safe Zones)</h2>
+    <p class="stat" style="margin-bottom:10px">v7 layout: everything sits inside the 90% action-safe margin. A-roll presenter window on the left, the graphics stage on the right.</p>
+    <div class="zone-map">
+      <div class="zbox z-stage"><b>1 · Chapter label + progress (top: 0–80px)</b><span class="stat">6px amber progress bar · 28px uppercase chapter name at left: 96px</span></div>
+      <div class="zbox z-over">
+        <b>2 · Beat stage (right: left 704px, top 150px, 1600×760 at 70%)</b>
+        <span class="stat">One beat at a time: big word or simple animated graphic (F1 car with sponsor stickers, laps counter, J-curve with a flying plane, packages opening into gems, Ikigai circles, struck-out promises, QR end card)</span>
+      </div>
+      <div class="zbox z-pres">
+        <b>3 · A-roll presenter (left)</b>
+        <span class="stat">left: 96px, top: 110px · 560×860 window with an amber frame and a slow push-in</span>
+      </div>
+      <div class="zbox z-sub"><b>4 · Word-synced captions (under the stage, bottom: 84px)</b><span class="stat">42px white, no box, up to 7 words a line · the spoken word turns <span style="color:#f59e0b;font-weight:800">amber</span> on its real timestamp</span></div>
+    </div>
+
+    <h2>3. Motion, Typography &amp; Storytelling Rules</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3 style="margin-top:0">⚡ GSAP Timeline &amp; Pacing</h3>
+        <ul style="line-height:1.8;padding-left:18px;font-size:14px">
+          <li><b>Deterministic rendering:</b> Every visual is driven by <code>window.__timelines["main"]</code> in HyperFrames (no random timers).</li>
+          <li><b>Continuous motion:</b> each beat drifts from <code>0.985 → 1.02</code> scale while it is on screen, so nothing is ever frozen.</li>
+          <li><b>Voice-synced beats:</b> elements enter on <code>data-at="@w:word"</code>, resolved to the real Kokoro word time when the composition is built.</li>
+          <li><b>Zero text clipping:</b> Verified via <code>hyperframes check --json</code> (0 layout, contrast, or overlap errors).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">🧭 Editorial &amp; Visual Hierarchy</h3>
+        <ul style="line-height:1.8;padding-left:18px;font-size:14px">
+          <li><b>Real captures over stock:</b> Show actual GitHub (600+ repos), Skool Community, Skool Roadmap, and <code>gateway.deliverypilot.net</code>.</li>
+          <li><b>Concept lower-thirds:</b> Explain key terms (<i>Delivery Pilot</i>, <i>Ikigai</i>, <i>Forward Deployed Engineer</i>) visually as they're spoken.</li>
+          <li><b>Anti-hype clarity:</b> Calm, high-contrast cards reinforce honesty (<i>"No $10,000/month promise"</i>, <i>"Students always free"</i>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>4. Inspired by <code>junior-dev-pilots</code> &amp; Current Design Gaps</h2>
+    <p class="stat" style="margin-bottom:12px">Reference: <a href="https://github.com/{{GITHUB_OWNER}}/junior-dev-pilots" target="_blank" rel="noopener">github.com/{{GITHUB_OWNER}}/junior-dev-pilots ↗</a> · Live Player: <a href="https://junior-dev-pilots.fly.dev/" target="_blank" rel="noopener">junior-dev-pilots.fly.dev ↗</a></p>
+    <div class="grid cols-2" style="margin-bottom:18px">
+      <div class="card" style="border-left:4px solid var(--accent)">
+        <h3 style="margin-top:0">✈️ What <code>junior-dev-pilots</code> Does Well</h3>
+        <ul style="line-height:1.8;padding-left:18px;font-size:14px">
+          <li><b>Dual Grid-Paper + Dark Cockpit:</b> Alternates warm <code>#F3F0E8</code> 96px grid paper for data/story with <code>#0A1020</code> cyan-grid cockpit for turning points.</li>
+          <li><b>Broadcast Typography:</b> Pairs <code>Archivo Black</code> (120–300px hero numbers), <code>Outfit</code> 800 headlines, <code>Inter</code> body, and <code>JetBrains Mono</code> kickers.</li>
+          <li><b>SVG <code>pathLength="1"</code> Draw-On:</b> J-curves and arrows animate their stroke (<code>stroke-dashoffset: 1 → 0</code>) in sync with voice.</li>
+          <li><b>Reusable <code>&lt;symbol&gt;</code> Metaphors:</b> Clean vector icons (<code>#ic-bike</code>, <code>#ic-car</code>, <code>#ic-plane</code>) for Rider → Driver → Pilot progression.</li>
+        </ul>
+      </div>
+      <div class="card" style="border-left:4px solid var(--bad);background:rgba(248,113,113,0.06)">
+        <h3 style="margin-top:0;color:var(--bad)">🔴 Current Design &amp; Animation Gaps in This Video</h3>
+        <ul style="line-height:1.8;padding-left:18px;font-size:14px">
+          <li><b style="color:var(--good,#34d399)">✅ GAP 1 closed in v6:</b> J-curve, routes, arrows and strikes draw on with <code>pathLength="1"</code>; planes fly along paths with MotionPath.</li>
+          <li><b style="color:var(--bad)">GAP 2 · No Chart-Paper Contrast:</b> All 11 scenes use dark navy <code>#0b1020</code>; adding light <code>#F3F0E8</code> grid-paper scenes (e.g. <code>S4</code>, <code>S8</code>) would sharpen visual pacing.</li>
+          <li><b style="color:var(--bad)">GAP 3 · System Fonts Only:</b> Needs <code>Archivo Black</code> + <code>Outfit</code> + <code>JetBrains Mono</code> for giant hero stats (<code>600+</code>, <code>30,000+</code>, <code>40+</code>, <code>1%</code>).</li>
+          <li><b style="color:var(--good,#34d399)">✅ GAP 4 closed in v6:</b> stacked cards replaced by one big callout or animated icon per beat.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>5. Related Design Pages</h2>
+    <div class="grid cols-3">
+      <a class="card" href="/format" style="text-decoration:none;color:inherit">🖼️ <b>Format</b><p class="stat">16:9 zone spec &amp; layout reference.</p></a>
+      <a class="card" href="/player" style="text-decoration:none;color:inherit">▶️ <b>HyperFrames Player</b><p class="stat">Inspect the live 1920×1080 composition.</p></a>
+      <a class="card" href="/spec" style="text-decoration:none;color:inherit">📐 <b>Master Spec</b><p class="stat">Full reusable architecture &amp; rules.</p></a>
+    </div>
+  </main>
+  <footer>Design system for {{VIDEO_TITLE}} video.</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

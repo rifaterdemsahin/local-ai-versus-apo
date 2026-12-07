@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🖼️ Frames · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main { max-width: 1320px; }
+    .vtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .vtab { background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .vtab.active { background: var(--brand); color: #111; border-color: var(--brand); }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .stat-chip { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 13px; }
+    .stat-chip b { font-size: 16px; margin-right: 4px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 16px; }
+    .bar select, .bar button, .bar label { width: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .bar button.primary { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 800; }
+    .player { position: sticky; top: 58px; z-index: 5; background: rgba(11,16,32,.96); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: none; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .player.show { display: flex; }
+    .player video { width: 420px; max-width: 45vw; border-radius: 8px; background: #000; }
+    .player .pinfo { font-size: 13px; color: var(--muted); flex: 1; }
+    .player .pinfo b { color: var(--text); display: block; font-size: 15px; margin-bottom: 4px; }
+    .scene-head { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 14px; padding: 14px 16px; margin: 26px 0 12px; }
+    .scene-head h2 { margin: 0 0 4px; font-size: 19px; }
+    .scene-head .tc { font: 700 12px ui-monospace, monospace; color: var(--accent); }
+    .scene-head details { margin-top: 8px; font-size: 14px; }
+    .scene-head summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+    .scene-head .vo { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 6px; line-height: 1.6; }
+    .frame { display: grid; grid-template-columns: minmax(320px, 520px) 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .frame.has-fb { border-color: rgba(245,158,11,.6); }
+    .frame.focus { box-shadow: 0 0 0 2px var(--accent); }
+    textarea.fb:focus { outline: none; border-color: var(--accent); }
+    .frame.P0 { border-left: 5px solid var(--bad); }
+    .frame.P1 { border-left: 5px solid var(--brand); }
+    .frame.P2 { border-left: 5px solid var(--accent); }
+    .frame.done { opacity: .55; }
+    .frame img { width: 100%; border-radius: 10px; display: block; cursor: zoom-in; border: 1px solid var(--line); }
+    .fmeta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .tcode { font: 800 14px ui-monospace, monospace; color: var(--accent); }
+    .kind { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+    .spoken { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin: 6px 0; }
+    .spoken .lbl { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .spoken .now { font-size: 16px; font-weight: 700; margin: 3px 0; }
+    .spoken .ctx { font-size: 12.5px; color: var(--muted); }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 6px; }
+    .tag { border: 1px solid var(--line); background: #0d1426; color: var(--muted); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer; user-select: none; }
+    .tag.on { background: rgba(245,158,11,.18); color: var(--brand); border-color: rgba(245,158,11,.6); }
+    .fb-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .fb-row select { width: auto; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px; font: inherit; font-size: 13px; }
+    textarea.fb { width: 100%; min-height: 70px; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; margin-top: 6px; resize: vertical; }
+    .saved { font-size: 12px; color: var(--ok); min-width: 60px; }
+    .btn-sm { background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+    .btn-sm:hover { border-color: var(--accent); }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; }
+    .lightbox.show { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 80vh; border-radius: 8px; }
+    .lightbox .lcap { color: var(--text); font-size: 15px; text-align: center; max-width: 1000px; }
+    .lightbox .lnav { display: flex; gap: 8px; }
+    textarea.prompt { width: 100%; min-height: 180px; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 12.5px ui-monospace, monospace; }
+    @media (max-width: 820px) { .frame { grid-template-columns: 1fr; } .player video { width: 100%; max-width: none; } .player.show { flex-direction: column; } }
+  </style>
+</head>
+<body data-page="frames">
+  <div id="nav"></div>
+  <main>
+    <h1>🖼️ Frames · storyboard review</h1>
+    <p class="lead">Every scene of the rendered video, image by image. Each frame shows its exact timecode and the voice-over line being spoken at that moment. Leave feedback on any frame or scene: it saves to the server as you type, and you can copy it all as one prompt for the next render. In a feedback box, <b>Tab</b> or <b>↓</b> jumps to the next frame's box and <b>Shift+Tab</b> or <b>↑</b> goes back.</p>
+
+    <div class="vtabs" id="vtabs"></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="bar">
+      <select id="fScene"><option value="">All scenes</option></select>
+      <select id="fShow">
+        <option value="">All frames</option>
+        <option value="fb">With feedback</option>
+        <option value="open">Open feedback</option>
+        <option value="none">No feedback yet</option>
+      </select>
+      <label><input type="checkbox" id="fScenesOnly"> Scene starts only</label>
+      <span style="flex:1"></span>
+      <a class="btn-sm" id="watchLink" href="/player" style="text-decoration:none">▶ Full render</a>
+    </div>
+
+    <div class="player" id="player">
+      <video id="vid" controls preload="metadata"></video>
+      <div class="pinfo"><b id="pTitle">—</b><span id="pLine"></span><div style="margin-top:8px;display:flex;gap:6px"><button class="btn-sm" id="pReplay">↺ Replay line</button><button class="btn-sm" id="pClose">✕ Close</button></div></div>
+    </div>
+
+    <div id="board"><p class="stat">Loading frames…</p></div>
+
+    <h2>Copy all feedback as a prompt</h2>
+    <p class="lead" style="margin-bottom:8px">All frame and scene feedback for this render, in time order, ready to paste to an agent. Items marked done or won't-do are left out.</p>
+    <div class="bar" style="margin-top:0">
+      <button class="primary" id="copyPrompt">📋 Copy prompt</button>
+      <button id="dlJson">⬇ Download JSON</button>
+      <span class="stat" id="copyMsg"></span>
+    </div>
+    <textarea class="prompt" id="prompt" readonly></textarea>
+  </main>
+
+  <div class="lightbox" id="lb">
+    <img id="lbImg" alt="">
+    <div class="lcap" id="lbCap"></div>
+    <div class="lnav"><button class="btn-sm" id="lbPrev">◀ Prev (←)</button><button class="btn-sm" id="lbPlay">▶ Play line</button><button class="btn-sm" id="lbNext">Next (→) ▶</button><button class="btn-sm" id="lbClose">✕ Close (Esc)</button></div>
+  </div>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const TAGS = [['visual', '🎨 Visual'], ['text', '🔤 On-screen text'], ['timing', '⏱️ Timing'], ['voice', '🎙️ Voice-over'], ['captions', '💬 Captions'], ['audio', '🎵 Audio'], ['keep', '✅ Keep']];
+    const FPS = 30;
+    const tc = (t) => { const m = Math.floor(t / 60), s = Math.floor(t % 60), f = Math.round((t % 1) * FPS) % FPS; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`; };
+    let versions = [], data = null, fb = {}, visible = [], lbIdx = -1, stopAt = null;
+
+    async function loadVersion(v) {
+      data = await fetch(`/video/frames/${v}/frames.json?ts=${Date.now()}`).then((r) => r.json());
+      const r = await fetch(`/api/frame-feedback?render=${v}`).then((x) => x.json()).catch(() => ({ items: {} }));
+      fb = r.items || {};
+      history.replaceState(null, '', '?v=' + v);
+      $('vtabs').innerHTML = versions.map((x) => `<button class="vtab ${x.version === v ? 'active' : ''}" data-v="${x.version}">Render ${x.version} · ${x.frames} frames</button>`).join('');
+      $('vtabs').querySelectorAll('.vtab').forEach((b) => b.onclick = () => loadVersion(b.dataset.v));
+      $('fScene').innerHTML = '<option value="">All scenes</option>' + data.scenes.map((s) => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+      $('watchLink').href = data.render;
+      $('vid').src = data.render;
+      render();
+    }
+
+    function entryFor(key) { return fb[key] || { text: '', tags: [], severity: '', status: 'open' }; }
+    const hasFb = (e) => e && (e.text?.trim() || e.tags?.length || e.severity);
+
+    function stats() {
+      const vals = Object.values(fb).filter(hasFb);
+      const open = vals.filter((e) => e.status === 'open');
+      const p0 = open.filter((e) => e.severity === 'P0').length;
+      $('stats').innerHTML = [
+        ['🖼️', data.frames.length, 'frames'], ['🎬', data.scenes.length, 'scenes'], ['⏱️', `${Math.floor(data.totalDuration / 60)}:${String(Math.round(data.totalDuration % 60)).padStart(2, '0')}`, 'runtime'],
+        ['💬', vals.length, 'with feedback'], ['🟠', open.length, 'open'], ['🔴', p0, 'open P0'],
+      ].map(([i, n, l]) => `<span class="stat-chip">${i} <b>${n}</b>${l}</span>`).join('');
+      buildPrompt();
+    }
+
+    function fbBlock(key, meta) {
+      const e = entryFor(key);
+      return `<div class="fbbox" data-key="${key}" data-t="${meta.t}" data-scene="${esc(meta.scene)}">
+        <div class="tags">${TAGS.map(([k, l]) => `<span class="tag ${e.tags.includes(k) ? 'on' : ''}" data-tag="${k}">${l}</span>`).join('')}</div>
+        <div class="fb-row">
+          <select data-f="severity"><option value="">Priority…</option>${['P0', 'P1', 'P2'].map((p) => `<option ${e.severity === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+          <select data-f="status">${[['open', 'Open'], ['done', 'Done'], ['wont', "Won't do"]].map(([k, l]) => `<option value="${k}" ${e.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <span class="saved"></span>
+        </div>
+        <textarea class="fb" placeholder="${esc(meta.placeholder)}">${esc(e.text)}</textarea>
+      </div>`;
+    }
+
+    function render() {
+      const fs = $('fScene').value, show = $('fShow').value, startsOnly = $('fScenesOnly').checked;
+      visible = data.frames.filter((f) => {
+        if (fs && f.sceneId !== fs) return false;
+        if (startsOnly && f.kind !== 'scene-start') return false;
+        const e = fb[f.key];
+        if (show === 'fb' && !hasFb(e)) return false;
+        if (show === 'open' && !(hasFb(e) && e.status === 'open')) return false;
+        if (show === 'none' && hasFb(e)) return false;
+        return true;
+      });
+      let html = '', lastScene = null;
+      visible.forEach((f, i) => {
+        if (f.sceneId !== lastScene) {
+          lastScene = f.sceneId;
+          const s = data.scenes.find((x) => x.id === f.sceneId);
+          const n = data.frames.filter((x) => x.sceneId === s.id).length;
+          html += `<div class="scene-head" id="scene-${s.id}">
+            <h2>${esc(s.label)}</h2>
+            <div><span class="tc">${tc(s.start)} → ${tc(s.end)}</span> <span class="stat">· ${(s.end - s.start).toFixed(1)} s · ${n} frames</span></div>
+            <div style="margin-top:4px;font-weight:700">${esc(s.title)}</div>
+            <details><summary>Full scene voice-over (${s.vo.split(/\s+/).length} words)</summary><div class="vo">${esc(s.vo)}</div></details>
+            <details><summary>Scene-level feedback${hasFb(fb['scene-' + s.id]) ? ' 💬' : ''}</summary>${fbBlock('scene-' + s.id, { t: s.start, scene: s.label, placeholder: 'Feedback on the whole scene: pacing, story, voice-over, layout…' })}</details>
+          </div>`;
+        }
+        const e = fb[f.key];
+        const sceneFrames = data.frames.filter((x) => x.sceneId === f.sceneId && x.kind === 'line');
+        const li = sceneFrames.findIndex((x) => x.key === f.key);
+        const prev = li > 0 ? sceneFrames[li - 1].line : '';
+        const next = li >= 0 && li < sceneFrames.length - 1 ? sceneFrames[li + 1].line : '';
+        const kindLbl = { 'scene-start': '🎬 Scene start', line: '💬 Caption line', end: '🏁 Final frame' }[f.kind];
+        html += `<div class="frame ${hasFb(e) ? 'has-fb ' + (e.severity || '') : ''} ${e && e.status !== 'open' && hasFb(e) ? 'done' : ''}" id="f-${f.key}">
+          <div><img loading="lazy" src="${f.img}" alt="Frame at ${tc(f.t)}" data-i="${i}"></div>
+          <div>
+            <div class="fmeta"><span class="tcode">${tc(f.t)}</span><span>${f.t.toFixed(2)} s · frame ${Math.round(f.t * FPS)}</span><span class="kind">${kindLbl}</span>
+              <span style="flex:1"></span><button class="btn-sm" data-play="${i}">▶ Play line</button></div>
+            ${f.line ? `<div class="spoken"><div class="lbl">🎙️ Spoken now · ${tc(f.lineStart)} → ${tc(f.lineEnd)} (${(f.lineEnd - f.lineStart).toFixed(1)} s)</div>
+              <div class="now">“${esc(f.line)}”</div>
+              ${prev || next ? `<div class="ctx">${prev ? '… ' + esc(prev) : ''}${prev && next ? '<br>' : ''}${next ? '→ ' + esc(next) : ''}</div>` : ''}</div>` : '<div class="spoken"><div class="lbl">🎙️ No voice-over here</div></div>'}
+            ${fbBlock(f.key, { t: f.t, scene: f.sceneLabel, placeholder: 'What do you see at this exact moment? Visual, text, timing, voice-over…' })}
+          </div>
+        </div>`;
+      });
+      $('board').innerHTML = html || '<p class="stat">No frames match the filters.</p>';
+      wire();
+      stats();
+    }
+
+    const timers = {};
+    function wire() {
+      document.querySelectorAll('.fbbox').forEach((box) => {
+        const key = box.dataset.key;
+        const save = () => {
+          clearTimeout(timers[key]);
+          timers[key] = setTimeout(async () => {
+            const body = {
+              render: data.version, key, t: Number(box.dataset.t), scene: box.dataset.scene,
+              text: box.querySelector('textarea').value,
+              tags: [...box.querySelectorAll('.tag.on')].map((x) => x.dataset.tag),
+              severity: box.querySelector('[data-f=severity]').value,
+              status: box.querySelector('[data-f=status]').value,
+            };
+            const lbl = box.querySelector('.saved');
+            lbl.textContent = 'Saving…';
+            try {
+              const r = await fetch('/api/frame-feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json());
+              if (r.entry) fb[key] = r.entry; else delete fb[key];
+              lbl.textContent = 'Saved ✓';
+              const card = box.closest('.frame');
+              if (card) {
+                card.className = 'frame' + (hasFb(fb[key]) ? ' has-fb ' + (fb[key].severity || '') : '') + (hasFb(fb[key]) && fb[key].status !== 'open' ? ' done' : '');
+              }
+              stats();
+            } catch { lbl.textContent = '⚠ Not saved'; }
+          }, 500);
+        };
+        box.querySelectorAll('.tag').forEach((tg) => tg.onclick = () => { tg.classList.toggle('on'); save(); });
+        box.querySelectorAll('select').forEach((s) => s.onchange = save);
+        box.querySelector('textarea').oninput = save;
+      });
+      document.querySelectorAll('.frame img').forEach((img) => img.onclick = () => openLb(Number(img.dataset.i)));
+      document.querySelectorAll('[data-play]').forEach((b) => b.onclick = () => playFrame(visible[Number(b.dataset.play)]));
+    }
+
+    // ---- playback of the spoken line ----
+    function playFrame(f) {
+      if (!f) return;
+      const v = $('vid');
+      $('player').classList.add('show');
+      $('pTitle').textContent = `${f.sceneLabel} · ${tc(f.lineStart)} → ${tc(f.lineEnd)}`;
+      $('pLine').textContent = f.line ? `“${f.line}”` : '';
+      const start = f.line ? f.lineStart : Math.max(0, f.t - 1.5);
+      stopAt = f.line ? f.lineEnd + 0.15 : f.t + 1.5;
+      v.currentTime = start;
+      v.play().catch(() => {});
+      $('pReplay').onclick = () => playFrame(f);
+    }
+    $('vid').addEventListener('timeupdate', () => { if (stopAt && $('vid').currentTime >= stopAt) { $('vid').pause(); stopAt = null; } });
+    $('pClose').onclick = () => { $('vid').pause(); $('player').classList.remove('show'); };
+
+    // ---- keyboard: move between feedback boxes ----
+    // Tab / ↓ = next box, Shift+Tab / ↑ = previous box. ↓ and ↑ only jump when the caret is already
+    // on the last / first line, so they still move between lines inside a longer note.
+    // Skip boxes in collapsed scene sections (Chrome still lays out closed <details> content).
+    function boxes() { return [...document.querySelectorAll('textarea.fb')].filter((t) => t.offsetParent !== null && !t.closest('details:not([open])')); }
+    function jump(from, dir) {
+      const list = boxes();
+      const next = list[list.indexOf(from) + dir];
+      if (!next) return false;
+      next.focus();
+      const end = next.value.length;
+      next.setSelectionRange(end, end);
+      (next.closest('.frame') || next.closest('.scene-head')).scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return true;
+    }
+    document.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLTextAreaElement) || !t.classList.contains('fb')) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      let dir = 0;
+      if (e.key === 'Tab') dir = e.shiftKey ? -1 : 1;
+      else if (e.key === 'ArrowDown' && !e.shiftKey && !t.value.slice(t.selectionEnd).includes('\n')) dir = 1;
+      else if (e.key === 'ArrowUp' && !e.shiftKey && !t.value.slice(0, t.selectionStart).includes('\n')) dir = -1;
+      if (dir && jump(t, dir)) e.preventDefault();
+    });
+    document.addEventListener('focusin', (e) => {
+      document.querySelectorAll('.frame.focus').forEach((f) => f.classList.remove('focus'));
+      if (e.target.classList?.contains('fb')) e.target.closest('.frame')?.classList.add('focus');
+    });
+
+    // ---- lightbox ----
+    function openLb(i) {
+      lbIdx = Math.max(0, Math.min(visible.length - 1, i));
+      const f = visible[lbIdx];
+      $('lbImg').src = f.img;
+      $('lbCap').innerHTML = `<b>${tc(f.t)}</b> · ${esc(f.sceneLabel)}${f.line ? `<br>“${esc(f.line)}”` : ''}`;
+      $('lb').classList.add('show');
+    }
+    const closeLb = () => $('lb').classList.remove('show');
+    $('lbPrev').onclick = () => openLb(lbIdx - 1);
+    $('lbNext').onclick = () => openLb(lbIdx + 1);
+    $('lbClose').onclick = closeLb;
+    $('lbPlay').onclick = () => { const f = visible[lbIdx]; closeLb(); playFrame(f); document.getElementById('f-' + f.key)?.scrollIntoView({ block: 'center' }); };
+    $('lb').onclick = (e) => { if (e.target === $('lb')) closeLb(); };
+    document.addEventListener('keydown', (e) => {
+      if (!$('lb').classList.contains('show')) return;
+      if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
+      if (e.key === 'ArrowRight') openLb(lbIdx + 1);
+      if (e.key === 'Escape') closeLb();
+    });
+
+    // ---- prompt export ----
+    function buildPrompt() {
+      const items = Object.entries(fb).filter(([, e]) => hasFb(e) && e.status === 'open').sort((a, b) => a[1].t - b[1].t);
+      const lines = items.map(([k, e]) => {
+        const f = data.frames.find((x) => x.key === k);
+        const where = k.startsWith('scene-') ? `Scene ${e.scene} (whole scene)` : `${tc(e.t)} · ${e.scene}`;
+        const said = f && f.line ? `\n  Spoken: "${f.line}"` : '';
+        const tags = e.tags.length ? ` [${e.tags.join(', ')}]` : '';
+        return `- ${e.severity ? '[' + e.severity + '] ' : ''}${where}${tags}${said}\n  Feedback: ${e.text.trim() || '(tags only)'}`;
+      });
+      $('prompt').value = lines.length ? [
+        `Apply this frame-by-frame review feedback to the {{VIDEO_TITLE}} video (render ${data.version}, ${data.render}).`,
+        'Sources: tools/hyperframes/build-composition.mjs (layout, cards, captions), public/previs/manifest.json (titles, voice-over), tools/hyperframes/build-audio.mjs (audio).',
+        'Rebuild, re-render as the next version, and re-extract frames with tools/hyperframes/extract-frames.mjs.',
+        '',
+        ...lines,
+      ].join('\n') : '(No open feedback yet: write some on the frames above.)';
+    }
+    $('copyPrompt').onclick = async () => {
+      try { await navigator.clipboard.writeText($('prompt').value); $('copyMsg').textContent = 'Copied ✓'; }
+      catch { $('prompt').select(); $('copyMsg').textContent = 'Press ⌘C to copy'; }
+      setTimeout(() => { $('copyMsg').textContent = ''; }, 2500);
+    };
+    $('dlJson').onclick = () => {
+      const blob = new Blob([JSON.stringify({ render: data.version, feedback: fb }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `frame-feedback-${data.version}.json`; a.click();
+    };
+
+    $('fScene').onchange = render; $('fShow').onchange = render; $('fScenesOnly').onchange = render;
+
+    fetch('/video/frames/index.json?ts=' + Date.now()).then((r) => r.json()).then((idx) => {
+      versions = idx.versions || [];
+      if (!versions.length) { $('board').innerHTML = '<p class="stat">No frames extracted yet. Run <code>node tools/hyperframes/extract-frames.mjs v5</code>.</p>'; return; }
+      const want = new URLSearchParams(location.search).get('v');
+      loadVersion(versions.some((v) => v.version === want) ? want : versions[versions.length - 1].version);
+    }).catch(() => { $('board').innerHTML = '<p class="stat">No frames extracted yet. Run <code>node tools/hyperframes/extract-frames.mjs v5</code>.</p>'; });
+  })();
+  </script>
+</body>
+</html>

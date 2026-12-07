@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🧑‍🎤 Avatar · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main { max-width: 1240px; }
+    .top { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
+    .portrait img { width: 100%; border-radius: 14px; border: 3px solid var(--brand); display: block; }
+    .portrait .stat { margin-top: 6px; }
+    .box { position: relative; background: #0b1020; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+    .box pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); padding-right: 86px; }
+    .copy { position: absolute; top: 10px; right: 10px; width: auto; background: var(--brand); color: #111; border: 0; border-radius: 8px; padding: 5px 10px; font: 800 12px system-ui; cursor: pointer; }
+    .copy.ok { background: #34d399; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+    .bar select, .bar button, .bar label { width: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .bar button.primary { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 800; }
+    .scene { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin: 14px 0; overflow: hidden; }
+    .scene-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 10px 16px; background: #0d1426; border-bottom: 1px solid var(--line); }
+    .scene-h h2 { margin: 0; font-size: 17px; }
+    .clip { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+    .clip:last-child { border-bottom: 0; }
+    .clip-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .clip-h b { color: var(--text); font-size: 14px; }
+    .clip-h label { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; cursor: pointer; }
+    .clip-h input { width: auto; }
+    .clip.done { opacity: .55; }
+    .line { font-size: 15px; margin: 6px 0 2px; }
+    .warn { border-left: 4px solid var(--bad, #f87171); background: rgba(248,113,113,.06); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .chip { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 6px 11px; font-size: 13px; }
+    .chip b { font-size: 16px; margin-right: 4px; }
+    ol.steps li { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+  </style>
+</head>
+<body data-page="avatar">
+  <div id="nav"></div>
+  <main>
+    <h1>🧑‍🎤 Avatar</h1>
+    <p class="lead">Turn the anime portrait into a talking presenter for the A-roll window, one short clip at a time, using the current voice-over. Every prompt below has a copy button; paste them into Google Flow with the portrait as the start frame.</p>
+
+    <div class="top">
+      <div class="portrait">
+        <img src="/video/assets/images/avatar-anime.jpg?v={{APP_VERSION}}" alt="Anime portrait of {{AUTHOR}} in a dark blazer and white shirt">
+        <div class="bar"><a class="btn" href="/video/assets/images/avatar-anime.jpg" download="avatar-anime.jpg">⬇ Portrait (2048 px)</a><a class="btn" href="/video/assets/audio/vo-full.mp3" download="vo-full.mp3">⬇ Full voice-over</a></div>
+        <p class="stat">Source: the latest downloaded image (Gemini, 2048×2048). Saved as <code>public/video/assets/images/avatar-anime.jpg</code>.</p>
+      </div>
+      <div>
+        <div class="card warn" style="margin-bottom:12px">
+          <h3 style="margin-top:0">Lip sync in ChatCut: needs Pro</h3>
+          <p style="font-size:14px;margin:0">I prepared a ChatCut project <b>"Delivery Pilot intro · anime avatar"</b> with the portrait, the full 4:43 voice-over and a saved character <b>"Rifat · anime presenter"</b>. Pricing the talking-head video was refused: <i>custom avatars require ChatCut Pro</i>. Nothing was generated or charged. After upgrading, the same project can make one lip-synced video from the real voice-over in a single pass.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Google Flow: how to use these prompts</h3>
+          <ol class="steps">
+            <li>Open Google Flow → new project → <b>Frames to Video</b> (Veo 3.1).</li>
+            <li>Aspect ratio <b>9:16</b> (it crops cleanly into the tall A-roll window); 1 output per prompt.</li>
+            <li>Upload the portrait as the <b>first frame</b> for every clip, so the face stays the same.</li>
+            <li>Copy the clip prompt, paste, generate. Each clip is up to 8 s; lines are cut to fit.</li>
+            <li>Tick the clip here when you have a good take. Download each clip as <code>S1-01.mp4</code>, <code>S1-02.mp4</code>… and drop them in <code>public/video/assets/aroll/</code>.</li>
+            <li>Flow invents its own voice. To keep the Kokoro voice instead, mute the clip audio when editing (mouth shapes will be close, not exact), or use a lip-sync tool on the downloaded clips with <code>vo-full.mp3</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:22px">1 · Character prompt (paste once, or keep in front of every clip)</h2>
+    <div class="box"><pre id="charPrompt"></pre><button class="copy" data-copy="#charPrompt">Copy</button></div>
+
+    <h2>2 · Clip prompts</h2>
+    <div class="chips" id="stats"></div>
+    <div class="bar">
+      <label>Scene <select id="fScene"><option value="">All scenes</option></select></label>
+      <label>Voice <select id="fVoice"><option value="flow">Flow speaks the line</option><option value="silent">Silent (keep Kokoro voice)</option></select></label>
+      <label>Max clip <select id="fLen"><option value="8">8 s</option><option value="6">6 s</option></select></label>
+      <button class="primary" id="copyAll">Copy all prompts</button>
+      <button id="copyLines">Copy all lines only</button>
+      <span class="stat" id="src"></span>
+    </div>
+    <div id="list"><p class="stat">Loading…</p></div>
+  </main>
+  <footer>Avatar prompts for the {{VIDEO_TITLE}} video · built from <code>/video/scenes.json</code> (latest render).</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const tc = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(1).padStart(4, '0')}`; };
+    const CHARACTER = 'A 2D anime-style illustrated man in his late 30s: short dark buzz-cut hair, light stubble, brown eyes, warm slight smile, white open-collar shirt under a dark navy blazer. Clean line art, soft cel shading, same look as the reference image. Background: soft grey studio blur with faint glowing blue circuit lines. He is the friendly, direct founder of an AI learning community.';
+    document.getElementById('charPrompt').textContent = CHARACTER;
+    const DONE_KEY = 'dp-avatar-done';
+    let done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+    let data = null, clips = [];
+
+    // Group caption lines into clips no longer than maxLen seconds (one Flow generation each).
+    function buildClips(maxLen) {
+      const out = [];
+      data.scenes.forEach((s, si) => {
+        let cur = null, n = 0;
+        const push = () => { if (cur) { n++; out.push({ ...cur, scene: s, id: `${s.id.toUpperCase()}-${String(n).padStart(2, '0')}` }); cur = null; } };
+        s.subs.forEach((u) => {
+          if (cur && (u.end - cur.start) > maxLen) push();
+          if (!cur) cur = { start: u.start, end: u.end, text: u.text };
+          else { cur.end = u.end; cur.text += ' ' + u.text; }
+          if (/[.!?]$/.test(u.text) && (cur.end - cur.start) > maxLen * 0.6) push();
+        });
+        push();
+      });
+      return out;
+    }
+
+    function prompt(c, voice) {
+      const len = Math.min(8, Math.max(3, Math.ceil(c.end - c.start)));
+      const move = ['gentle slow push-in', 'steady medium close-up', 'slight slow push-in', 'steady shot, tiny handheld drift'][c.idx % 4];
+      if (voice === 'silent') {
+        return `${CHARACTER}\n\nShot: vertical 9:16 medium close-up, start from the reference image, ${move}. He talks to camera for about ${len} seconds, mouth moving naturally as if saying: "${c.text}" Natural blinks, small nods, relaxed shoulders. No sound, no music, no subtitles or on-screen text.`;
+      }
+      return `${CHARACTER}\n\nShot: vertical 9:16 medium close-up, start from the reference image, ${move}. Looking straight into the camera, he says in a calm, warm British-English male voice at an unhurried pace:\n"${c.text}"\nLip movements match the words. Natural blinks, small nods, relaxed shoulders, about ${len} seconds. Quiet room, no music, no subtitles or on-screen text.`;
+    }
+
+    function render() {
+      const fScene = document.getElementById('fScene').value, voice = document.getElementById('fVoice').value;
+      clips = buildClips(Number(document.getElementById('fLen').value)).map((c, idx) => ({ ...c, idx }));
+      const byScene = {};
+      clips.forEach((c) => (byScene[c.scene.id] = byScene[c.scene.id] || []).push(c));
+      document.getElementById('list').innerHTML = data.scenes.filter((s) => !fScene || s.id === fScene).map((s) => `
+        <section class="scene"><div class="scene-h"><h2>${esc(s.label)}</h2><span class="stat">${byScene[s.id].length} clips · voice ${s.audioDur.toFixed(1)} s · in video ${tc(s.start)}</span></div>
+        ${byScene[s.id].map((c) => `<div class="clip ${done[c.id] ? 'done' : ''}" data-id="${c.id}">
+          <div class="clip-h"><b>${c.id}</b><span>${tc(c.start)} → ${tc(c.end)} · ${(c.end - c.start).toFixed(1)} s</span>
+            <label><input type="checkbox" ${done[c.id] ? 'checked' : ''} data-done="${c.id}"> good take</label></div>
+          <div class="line">“${esc(c.text)}”</div>
+          <div class="box"><pre id="p-${c.id}">${esc(prompt(c, voice))}</pre><button class="copy" data-copy="#p-${c.id}">Copy</button></div>
+        </div>`).join('')}</section>`).join('');
+      const n = clips.length, d = clips.filter((c) => done[c.id]).length;
+      document.getElementById('stats').innerHTML = `<span class="chip"><b>${n}</b>clips</span><span class="chip"><b>${d}</b>good takes</span><span class="chip"><b>${n - d}</b>to generate</span><span class="chip"><b>${tc(data.totalDuration)}</b>total</span>`;
+    }
+
+    async function copyText(text, btn) {
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      if (btn) { const old = btn.textContent; btn.textContent = 'Copied ✓'; btn.classList.add('ok'); setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1400); }
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-copy]'); if (b) copyText(document.querySelector(b.dataset.copy).textContent, b);
+    });
+    document.addEventListener('change', (e) => {
+      const id = e.target.dataset?.done; if (!id) return;
+      if (e.target.checked) done[id] = true; else delete done[id];
+      localStorage.setItem(DONE_KEY, JSON.stringify(done)); render();
+    });
+    document.getElementById('copyAll').onclick = (e) => {
+      const voice = document.getElementById('fVoice').value;
+      copyText(clips.map((c) => `### ${c.id} (${(c.end - c.start).toFixed(1)} s)\n${prompt(c, voice)}`).join('\n\n'), e.target);
+    };
+    document.getElementById('copyLines').onclick = (e) => copyText(clips.map((c) => `${c.id}: ${c.text}`).join('\n'), e.target);
+    ['fScene', 'fVoice', 'fLen'].forEach((id) => (document.getElementById(id).onchange = render));
+
+    fetch('/video/scenes.json?v={{APP_VERSION}}').then((r) => r.json()).then((d) => {
+      data = d;
+      document.getElementById('fScene').innerHTML += d.scenes.map((s) => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+      document.getElementById('src').textContent = `Lines and timings from the latest render (${tc(d.totalDuration)})`;
+      render();
+    });
+  </script>
+</body>
+</html>

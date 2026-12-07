@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎭 Critic &amp; EDL · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .stage-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stage-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .stage-card.pre { border-top: 4px solid var(--accent); }
+    .stage-card.prod { border-top: 4px solid var(--bad); }
+    .stage-card.post { border-top: 4px solid var(--brand); }
+    .gap-box { background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.45); border-left: 4px solid var(--bad); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .gap-pill { display: inline-block; background: rgba(248, 113, 113, 0.18); color: var(--bad); border: 1px solid rgba(248, 113, 113, 0.5); border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800; }
+    .ok-pill { display: inline-block; background: rgba(52, 211, 153, 0.15); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800; }
+    .edl-tc { font: 700 12px ui-monospace, monospace; color: var(--accent); white-space: nowrap; }
+  </style>
+</head>
+<body data-page="critic">
+  <div id="nav"></div>
+  <main>
+    <h1>🎭 Critic &amp; Edit Decision List (EDL)</h1>
+    <p class="lead">Production critic &amp; actionable EDL advice across <b>Pre-Production</b>, <b>Production</b>, and <b>Post-Production</b> — with every missing asset or unrecorded element flagged in <span style="color:var(--bad);font-weight:700">red</span>.</p>
+
+    <h2>1. Page Readiness Slideshow &amp; Scoreboard</h2>
+    <div class="card" id="pageSlideCard" style="margin-bottom:18px;border-left:4px solid var(--brand)">
+      <div class="toolbar" style="margin:0 0 12px;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0" id="psTitle">Loading pages…</h3>
+          <span id="psBadge" class="ok-pill"></span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn" id="psPrev">◀ Prev</button>
+          <button class="btn primary" id="psAuto">▶ Auto-play</button>
+          <button class="btn" id="psNext">Next ▶</button>
+          <span class="stat" id="psCount"></span>
+        </div>
+      </div>
+      <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-bottom:12px">
+        <div id="psBar" style="height:100%;width:0%;background:var(--ok);transition:width 0.25s"></div>
+      </div>
+      <div class="grid cols-2" style="gap:12px">
+        <div style="background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:12px">
+          <div class="stat" style="font-size:11px;text-transform:uppercase">✅ Strengths &amp; Next Step</div>
+          <p id="psStrength" style="margin:6px 0 4px;font-size:14px"></p>
+          <p class="stat" id="psNext" style="margin:0;font-size:13px"></p>
+        </div>
+        <div id="psGapBox" style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.45);border-radius:10px;padding:12px">
+          <div id="psGapLabel" style="font-size:11px;text-transform:uppercase;color:var(--bad);font-weight:800">🔴 Gaps</div>
+          <div id="psGaps" style="margin-top:6px;font-size:13px"></div>
+        </div>
+      </div>
+      <div class="toolbar" style="margin:12px 0 0;justify-content:space-between">
+        <div id="psDots" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+        <a class="btn" id="psOpen" href="/" style="text-decoration:none">Open Page →</a>
+      </div>
+    </div>
+
+    <details class="card" style="margin-bottom:22px">
+      <summary style="cursor:pointer;font-weight:700">📊 All 20 Pages Scoreboard</summary>
+      <div style="overflow-x:auto;margin-top:10px">
+        <table>
+          <thead><tr><th>Page</th><th>Score</th><th>Readiness</th><th>Gaps</th><th>Next Action</th></tr></thead>
+          <tbody id="scoreTable"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <h2>2. Stage-by-Stage Critic &amp; Gaps <span class="ok-pill" style="margin-left:8px">🟡 Render v1 (initial)</span></h2>
+    <div class="stage-cols">
+      <div class="stage-card pre">
+        <div class="toolbar" style="margin:0;justify-content:space-between">
+          <h3 style="margin:0">📐 Pre-Production</h3>
+          <span class="ok-pill">✓ 95% READY</span>
+        </div>
+        <p class="stat">Script v1 starter, reference beat sheet, storyboard and HyperFrames timings are in place. Your own story still has to replace the starter lines.</p>
+        <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7">
+          <li>✅ <b>Script v1</b> mirrors the reference structure (hook → why ×3 → machine → paths → tests → catch → verdict → ask).</li>
+          <li>✅ <b>12/12 Previs Stills</b> + <b>Kokoro MP3s</b> synced (`~138s`).</li>
+          <li>✅ <b>EDL Advice:</b> The reference spends 2:25 before the first reason; we reach it at 0:48. Keep that pace.</li>
+        </ul>
+        <div class="gap-box">
+          <b>🔴 Pre-Prod Gap:</b> Resolve every [CONFIRM] (S2 pause moment, S7 machine · memory · price, S11 scores) and [PROOF] (S9, S10) with your real numbers before filming.
+        </div>
+      </div>
+
+      <div class="stage-card prod">
+        <div class="toolbar" style="margin:0;justify-content:space-between">
+          <h3 style="margin:0">🎥 Production (Shoot)</h3>
+          <span class="gap-pill">🔴 GAPS OPEN</span>
+        </div>
+        <p class="stat">Phase 1 uses synthetic Kokoro VO + line-art previs. Final cut needs your face, voice and screen captures.</p>
+        <div class="gap-box">
+          <b>🔴 GAP 1 · Voiceover Needed (12/12):</b> Replace Kokoro <code>bm_daniel</code> with your own voice, recorded in a quiet room.
+        </div>
+        <div class="gap-box">
+          <b>🔴 GAP 2 · A-Roll Needed:</b> Face-cam for S1, S2, S6, S11, S12 (full frame on S1 and S11, like the reference verdict).
+        </div>
+        <div class="gap-box">
+          <b>🔴 GAP 3 · Real Captures &amp; Footage:</b> Desk B-roll (S1), send-button capture (S2), specs screen (S7), LM Studio + Ollama (S8), research run + traffic monitor (S9), redacted private-doc run (S10), side-by-side timing (S11).
+        </div>
+      </div>
+
+      <div class="stage-card post">
+        <div class="toolbar" style="margin:0;justify-content:space-between">
+          <h3 style="margin:0">✂️ Post-Production (Edit)</h3>
+          <span class="ok-pill">⚡ HYPERFRAMES · line-art</span>
+        </div>
+        <p class="stat">HyperFrames handles animated subtitles, lower-thirds, and SVG motion graphics.</p>
+        <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7">
+          <li>✅ <b>Word-level Subtitles:</b> grey → white as each word is spoken, mono, bottom safe zone.</li>
+          <li>✅ <b>Line-art graphics:</b> amber mono headings with underline, icons drawn on at spoken-word cues (reference grammar).</li>
+          <li>⚠️ <b>EDL Advice:</b> Intercut real A-roll and screen captures every 10–20 s like the reference; line-art alone gets monotonous past 2 minutes.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:22px;border-left:4px solid var(--brand)">
+      <div class="toolbar" style="margin:0 0 8px;justify-content:space-between">
+        <h3 style="margin:0">📋 Copy Fixes as Prompt</h3>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn" id="resetPromptBtn">↺ Reset from Gaps</button>
+          <button type="button" class="btn primary" id="copyPromptBtn">📋 Copy as Prompt</button>
+        </div>
+      </div>
+      <p class="stat" style="margin:0 0 8px">Edit the prompt below and paste it into your agent chat to fix the remaining gaps.</p>
+      <textarea id="fixPrompt" rows="7" style="width:100%;font-family:ui-monospace,monospace;font-size:13px"></textarea>
+    </div>
+
+    <h2>3. Scene-by-Scene Edit Decision List (EDL)</h2>
+    <div class="card" style="margin-bottom:14px;border-left:4px solid var(--accent)">
+      <div class="toolbar" style="margin:0 0 8px;justify-content:space-between">
+        <h3 style="margin:0">📋 Copy EDL as Prompt <span class="pill blue" id="edlVerBadge">v{{APP_VERSION}} → next</span></h3>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn" id="resetEdlPromptBtn">↺ Reset EDL</button>
+          <button type="button" class="btn primary" id="copyEdlPromptBtn">📋 Copy EDL Prompt</button>
+        </div>
+      </div>
+      <textarea id="edlPrompt" rows="7" style="width:100%;font-family:ui-monospace,monospace;font-size:13px"></textarea>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>TC / Scene</th>
+            <th>Pre-Prod (Script &amp; Mood)</th>
+            <th>Prod Gaps (A-Roll / VO / Captures)</th>
+            <th>Post-Prod Cut &amp; Motion Advice</th>
+          </tr>
+        </thead>
+        <tbody id="edlRows">
+          <tr><td colspan="4" class="stat">Loading EDL from manifest…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <footer>Critic &amp; EDL generated from live <code>/previs/manifest.json</code> and <code>/video/scenes.json</code>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/critic.js?v={{APP_VERSION}}"></script>
+  <script>
+    (function initPageSlideshow() {
+      const pages = window.DP_CRITIC_PAGES || [];
+      if (!pages.length) return;
+      let idx = 0;
+      let timer = null;
+
+      function showSlide(k) {
+        idx = (k + pages.length) % pages.length;
+        const p = pages[idx];
+        const color = p.score >= 90 ? 'var(--ok)' : p.score >= 80 ? 'var(--brand)' : 'var(--bad)';
+        document.getElementById('psTitle').textContent = p.title;
+        const badge = document.getElementById('psBadge');
+        badge.textContent = `${p.score}/100 · ${p.readiness}`;
+        badge.style.background = color;
+        badge.style.color = '#111';
+        badge.style.borderColor = color;
+        const bar = document.getElementById('psBar');
+        bar.style.width = `${p.score}%`;
+        bar.style.background = color;
+        document.getElementById('psStrength').textContent = p.strengths;
+        document.getElementById('psNext').textContent = `Next: ${p.next}`;
+        document.getElementById('psCount').textContent = `${idx + 1} / ${pages.length}`;
+        document.getElementById('psOpen').href = p.href;
+
+        const gBox = document.getElementById('psGapBox');
+        const gLabel = document.getElementById('psGapLabel');
+        const gBody = document.getElementById('psGaps');
+        if (p.gaps.length) {
+          gBox.style.background = 'rgba(248,113,113,0.08)';
+          gBox.style.borderColor = 'rgba(248,113,113,0.45)';
+          gLabel.style.color = 'var(--bad)';
+          gLabel.textContent = `🔴 ${p.gaps.length} Gap(s)`;
+          gBody.innerHTML = p.gaps.map(g => `<div style="color:var(--bad)">• ${g}</div>`).join('');
+        } else {
+          gBox.style.background = '#0d1426';
+          gBox.style.borderColor = 'var(--line)';
+          gLabel.style.color = 'var(--ok)';
+          gLabel.textContent = '✓ No Blocking Gaps';
+          gBody.innerHTML = '<span class="stat">Ready for current phase.</span>';
+        }
+
+        document.getElementById('psDots').innerHTML = pages.map((pg, i) =>
+          `<button type="button" class="btn" data-i="${i}" style="padding:3px 8px;font-size:11px;${i === idx ? 'background:var(--brand);color:#111;border-color:var(--brand);' : ''}">${i + 1}</button>`
+        ).join('');
+      }
+
+      document.getElementById('psPrev').onclick = () => showSlide(idx - 1);
+      document.getElementById('psNext').onclick = () => showSlide(idx + 1);
+      document.getElementById('psDots').addEventListener('click', (e) => {
+        if (e.target.dataset.i !== undefined) showSlide(Number(e.target.dataset.i));
+        function buildEdlPromptText(frames, startMap, appVer, nextVer) {
+        const lines = [
+          `# Edit Decision List (EDL) Recommendations`,
+          `Current App: v${appVer} (Render v3) -> Recommended Next Version: v${nextVer} (Render v2)`,
+          '',
+          '## Scene-by-Scene EDL & Gaps',
+        ];
+        frames.forEach(f => {
+          const tc = startMap[f.id] != null ? fmt(startMap[f.id]) : f.time;
+          const allItems = PROD_GAPS[f.id] || ['🔴 Own VO needed'];
+          const openGaps = allItems.filter(g => !g.startsWith('✓') && !g.startsWith('✅'));
+          const doneItems = allItems.filter(g => g.startsWith('✓') || g.startsWith('✅'));
+          const doneNote = doneItems.length ? ` | Implemented: [${doneItems.join(', ')}]` : '';
+          lines.push(`- [${tc}] ${f.id} · ${f.name} (${f.framing || ''}): OpenGaps=[${openGaps.join(', ')}]${doneNote} | Motion: ${f.motion || ''} | Audio: ${f.audio || ''}`);
+        });
+        lines.push('', `Deliverables for v${nextVer} (Render v2): resolve the red gaps above, run hyperframes check --json (0 errors), render local-ai-vs-api-v4.mp4, update /player and /review, commit, push, and deploy.`);
+        return lines.join('\n');
+      }
+
+      const appVer = document.querySelector('meta[name="app-version"]')?.content || '3.27.0';
+      const parts = appVer.split('.').map(Number);
+      const nextVer = parts.length === 3 && !parts.some(Number.isNaN) ? `${parts[0]}.${parts[1] + 1}.0` : `${appVer}-next`;
+      document.getElementById('edlVerBadge').textContent = `v${appVer} (Render v7) → v${nextVer} (Render v8)`;
+
+      const edlBox = document.getElementById('edlPrompt');
+      edlBox.value = buildEdlPromptText(mf.frames || [], startMap, appVer, nextVer);
+      document.getElementById('resetEdlPromptBtn').onclick = () => {
+        edlBox.value = buildEdlPromptText(mf.frames || [], startMap, appVer, nextVer);
+      };
+      document.getElementById('copyEdlPromptBtn').onclick = async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(edlBox.value);
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = '📋 Copy EDL Prompt'; }, 1600);
+        } catch {}
+      };
+    });
+      document.getElementById('psAuto').onclick = (e) => {
+        if (timer) {
+          clearInterval(timer); timer = null;
+          e.currentTarget.textContent = '▶ Auto-play';
+        } else {
+          e.currentTarget.textContent = '⏸ Pause';
+          timer = setInterval(() => showSlide(idx + 1), 3500);
+        }
+      };
+
+      document.getElementById('scoreTable').innerHTML = pages.map(p => {
+        const cls = p.gaps.length ? 'gap-pill' : 'ok-pill';
+        return `<tr>
+          <td><a href="${p.href}"><b>${p.title}</b></a></td>
+          <td style="font-weight:800">${p.score}/100</td>
+          <td><span class="${cls}">${p.readiness}</span></td>
+          <td>${p.gaps.length ? `<span style="color:var(--bad)">${p.gaps.join(' · ')}</span>` : '<span class="stat">None</span>'}</td>
+          <td class="stat">${p.next}</td>
+        </tr>`;
+      }).join('');
+
+      showSlide(0);
+
+      function buildPromptText() {
+        const appVer = document.querySelector('meta[name="app-version"]')?.content || '3.26.0';
+        const parts = appVer.split('.').map(Number);
+        const nextVer = parts.length === 3 && !parts.some(Number.isNaN) ? `${parts[0]}.${parts[1] + 1}.0` : `${appVer}-next`;
+        const pageGaps = pages.filter(p => p.gaps.length).map(p => `- ${p.title} (${p.score}/100): ${p.gaps.join('; ')}`);
+        return [
+          `Fix the following production & page readiness gaps (Current: v${appVer} / Render v1 -> Recommended Target: v${nextVer} / Render v2):`,
+          '',
+          '## Production Gaps (EDL)',
+          '- Replace Kokoro bm_daniel VO (12/12 scenes) with recorded voiceover',
+          '- Record face-cam A-Roll for S1, S2, S6, S11, S12',
+          '- Resolve [CONFIRM]/[PROOF] gaps (S2, S7, S9, S10, S11) and capture: desk B-roll, send-button, specs screen, LM Studio + Ollama, research run + traffic monitor, private-doc run, side-by-side timing',
+          '',
+          '## Page Readiness Gaps',
+          ...pageGaps,
+          '',
+          'After fixing, re-run hyperframes check --json, render the next MP4, update /player and /review, commit, push, and deploy to Fly.io.'
+        ].join('\n');
+      }
+
+      const promptBox = document.getElementById('fixPrompt');
+      promptBox.value = buildPromptText();
+      document.getElementById('resetPromptBtn').onclick = () => { promptBox.value = buildPromptText(); };
+      document.getElementById('copyPromptBtn').onclick = async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(promptBox.value);
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = '📋 Copy as Prompt'; }, 1600);
+        } catch {}
+      };
+    })();
+  </script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+    const PROD_GAPS = {
+      "S1": [
+            "🔴 Own VO needed",
+            "🔴 Face-cam A-roll",
+            "🔴 Desk B-roll"
+      ],
+      "S2": [
+            "🔴 Own VO needed",
+            "🔴 [CONFIRM] the real pause moment",
+            "🔴 Send-button screen capture"
+      ],
+      "S3": [
+            "🔴 Own VO needed"
+      ],
+      "S4": [
+            "🔴 Own VO needed"
+      ],
+      "S5": [
+            "🔴 Own VO needed"
+      ],
+      "S6": [
+            "🔴 Own VO needed",
+            "🔴 Face-cam PiP"
+      ],
+      "S7": [
+            "🔴 Own VO needed",
+            "🔴 [CONFIRM] machine · memory · price",
+            "🔴 Specs screen + macro B-roll"
+      ],
+      "S8": [
+            "🔴 Own VO needed",
+            "🔴 LM Studio + Ollama captures"
+      ],
+      "S9": [
+            "🔴 Own VO needed",
+            "🔴 [PROOF] research run capture"
+      ],
+      "S10": [
+            "🔴 Own VO needed",
+            "🔴 [PROOF] docs · minutes · accuracy"
+      ],
+      "S11": [
+            "🔴 Own VO needed",
+            "🔴 [CONFIRM] scorecard values"
+      ],
+      "S12": [
+            "🔴 Own VO needed",
+            "🔴 Face-cam A-roll"
+      ]
+    };
+
+    Promise.all([
+      fetch('/previs/manifest.json').then(r => r.json()),
+      fetch('/video/scenes.json').then(r => r.json()).catch(() => ({ scenes: [] }))
+    ]).then(([mf, sc]) => {
+      const startMap = {};
+      (sc.scenes || []).forEach(x => { startMap[x.id.toUpperCase()] = x.start; });
+      document.getElementById('edlRows').innerHTML = (mf.frames || []).map(f => {
+        const items = PROD_GAPS[f.id] || ['🔴 Own VO needed'];
+        const gaps = items.map(g => {
+          const isDone = g.startsWith('✓') || g.startsWith('✅');
+          return `<span class="${isDone ? 'ok-pill' : 'gap-pill'}" style="margin:2px 4px 2px 0">${esc(g)}</span>`;
+        }).join('');
+        const tc = startMap[f.id] != null ? fmt(startMap[f.id]) : f.time;
+        return `<tr>
+          <td><div class="edl-tc">${esc(tc)}</div><b><a href="/review">${esc(f.id)} · ${esc(f.name)}</a></b><div class="stat">${esc(f.framing || '')}</div></td>
+          <td><b>${esc(f.feel || '')}</b><div class="stat" style="margin-top:4px">${esc((f.vo || '').slice(0, 110))}…</div></td>
+          <td>${gaps}</td>
+          <td class="stat"><b>Motion:</b> ${esc(f.motion || '')}<br><b>Audio:</b> ${esc(f.audio || '')}<br><b>Cut:</b> Word-synced subtitles + lower-third</td>
+        </tr>`;
+      }).join('');
+      function buildEdlPromptText(frames, startMap, appVer, nextVer) {
+        const lines = [
+          `# Edit Decision List (EDL) Recommendations`,
+          `Current App: v${appVer} (Render v3) -> Recommended Next Version: v${nextVer} (Render v2)`,
+          '',
+          '## Scene-by-Scene EDL & Gaps',
+        ];
+        frames.forEach(f => {
+          const tc = startMap[f.id] != null ? fmt(startMap[f.id]) : f.time;
+          const allItems = PROD_GAPS[f.id] || ['🔴 Own VO needed'];
+          const openGaps = allItems.filter(g => !g.startsWith('✓') && !g.startsWith('✅'));
+          const doneItems = allItems.filter(g => g.startsWith('✓') || g.startsWith('✅'));
+          const doneNote = doneItems.length ? ` | Implemented: [${doneItems.join(', ')}]` : '';
+          lines.push(`- [${tc}] ${f.id} · ${f.name} (${f.framing || ''}): OpenGaps=[${openGaps.join(', ')}]${doneNote} | Motion: ${f.motion || ''} | Audio: ${f.audio || ''}`);
+        });
+        lines.push('', `Deliverables for v${nextVer} (Render v2): resolve the red gaps above, run hyperframes check --json (0 errors), render local-ai-vs-api-v4.mp4, update /player and /review, commit, push, and deploy.`);
+        return lines.join('\n');
+      }
+
+      const appVer = document.querySelector('meta[name="app-version"]')?.content || '3.27.0';
+      const parts = appVer.split('.').map(Number);
+      const nextVer = parts.length === 3 && !parts.some(Number.isNaN) ? `${parts[0]}.${parts[1] + 1}.0` : `${appVer}-next`;
+      document.getElementById('edlVerBadge').textContent = `v${appVer} (Render v7) → v${nextVer} (Render v8)`;
+
+      const edlBox = document.getElementById('edlPrompt');
+      edlBox.value = buildEdlPromptText(mf.frames || [], startMap, appVer, nextVer);
+      document.getElementById('resetEdlPromptBtn').onclick = () => {
+        edlBox.value = buildEdlPromptText(mf.frames || [], startMap, appVer, nextVer);
+      };
+      document.getElementById('copyEdlPromptBtn').onclick = async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(edlBox.value);
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = '📋 Copy EDL Prompt'; }, 1600);
+        } catch {}
+      };
+    });
+  </script>
+</body>
+</html>

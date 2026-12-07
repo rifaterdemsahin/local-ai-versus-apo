@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Previs · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #070b16; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .zone { position: absolute; }
+    .stage { left: 0; right: 0; top: 0; height: 14%; display: flex; align-items: center; gap: 12px; padding: 0 3%; background: #101a33; border-bottom: 1px solid var(--line); }
+    .stage .tag { font-weight: 800; color: #111; background: var(--brand); border-radius: 999px; padding: 2px 10px; font-size: clamp(10px, 1.1vw, 16px); }
+    .stage .name { font-weight: 700; color: var(--muted); font-size: clamp(10px, 1.2vw, 17px); }
+    .title { left: 3%; top: 21%; width: 83%; height: 13%; display: flex; align-items: center; }
+    .title h3 { margin: 0; font-size: clamp(16px, 3vw, 44px); line-height: 1.15; }
+    .visual { left: 28%; top: 37%; width: 67%; height: 52%; border-radius: 12px; overflow: hidden; background: #0d1426; border: 1px dashed #2a3a62; display: flex; align-items: center; justify-content: center; }
+    .visual img { width: 100%; height: 100%; object-fit: cover; }
+    .visual .ph { color: var(--muted); padding: 3%; text-align: center; font-size: clamp(10px, 1.3vw, 18px); }
+    .presenter { left: 2%; top: 43%; width: 23%; height: 54%; border-radius: 12px; overflow: hidden; border: 2px solid var(--brand); background: #0d1426; display: flex; align-items: center; justify-content: center; }
+    .presenter img { width: 100%; height: 100%; object-fit: cover; }
+    .presenter .ph { color: var(--muted); font-size: clamp(9px, 1vw, 14px); text-align: center; padding: 6px; }
+    .caption { left: 28%; top: 90%; width: 67%; height: 8%; display: flex; align-items: center; padding: 0 1%; gap: 12px; background: #0b1224; border-radius: 8px; }
+    .caption span { font-size: clamp(9px, 1.2vw, 16px); }
+    .chip { border: 1px solid var(--line); background: #131a30; color: var(--muted); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .chip.on { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 800; }
+    .strip { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; }
+    .src { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .copied { animation: pop .5s ease; background: var(--ok) !important; color: #111 !important; border-color: var(--ok) !important; }
+    @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    #fsNotes { display: none; flex-direction: column; gap: 8px; width: 300px; min-width: 240px; height: 100%; }
+    #fsNotes h3 { margin: 0; font-size: 15px; }
+    #fsNotes textarea { width: 100%; flex: 1; min-height: 120px; resize: none; }
+    #fsNotes #fsGeneral { flex: 0.5; }
+    #player:fullscreen { background: #070b16; padding: 20px; display: flex; gap: 18px; align-items: center; height: 100vh; box-sizing: border-box; }
+    #player:fullscreen #fsNotes { display: flex; height: 92vh; }
+    #player:fullscreen .frame { flex: 1; min-width: 0; aspect-ratio: 16 / 9; }
+    #printView { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      #nav, main, footer, .nav { display: none !important; }
+      #printView { display: block !important; color: #000; background: #fff; font-family: system-ui, sans-serif; }
+      .sheet { height: 186mm; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 4mm; break-after: page; page-break-after: always; }
+      .sheet:last-child { break-after: auto; page-break-after: auto; }
+      .sheet .head { grid-column: 1 / -1; border-bottom: 2px solid #000; padding-bottom: 2mm; }
+      .sheet .head h2 { margin: 0; font-size: 16pt; }
+      .sheet .head p { margin: 1mm 0 0; font-size: 10pt; color: #333; }
+      .sheet .box { border: 1px solid #777; border-radius: 3mm; padding: 3mm; overflow: hidden; }
+      .sheet .box h4 { margin: 0 0 2mm; font-size: 10pt; text-transform: uppercase; letter-spacing: .05em; }
+      .sheet .box p { margin: 0 0 1.5mm; font-size: 10pt; line-height: 1.35; }
+      .sheet .box img { width: 100%; height: 100%; object-fit: contain; }
+      .sheet .pic { grid-row: 2 / 4; display: flex; align-items: center; justify-content: center; }
+      .sheet .ph { color: #666; font-size: 10pt; text-align: center; }
+    }
+  </style>
+</head>
+<body data-page="previs">
+  <div id="nav"></div>
+  <main>
+    <h1>🎬 Previs</h1>
+    <p class="lead">A frame for every scene, in the format layout, with its script line. Step through with the buttons or the arrow keys. Frames come from existing footage where it works, and are generated only for the rest.</p>
+
+    <div class="toolbar">
+      <button class="btn" id="first">⏮ First</button>
+      <button class="btn" id="prev">◀ Back</button>
+      <button class="btn primary" id="play">▶ Play</button>
+      <button class="btn" id="next">Forward ▶</button>
+      <button class="btn" id="last">Last ⏭</button>
+      <button class="btn" id="full">⛶ Full screen</button>
+      <button class="btn" id="copyLink">🔗 Copy link to this frame</button>
+      <button class="btn" id="pdfOne">⬇ PDF: this frame</button>
+      <button class="btn" id="pdfAll">⬇ PDF: all frames</button>
+      <label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="autoAudio" checked> 🔊 Auto-play VO</label>
+      <span class="stat" id="counter"></span>
+      <span class="stat" id="clock"></span>
+    </div>
+    <div class="strip" id="strip"></div>
+
+    <div id="player">
+    <aside id="fsNotes">
+      <h3>📝 Notes · <span id="fsId"></span></h3>
+      <textarea id="fsNote" placeholder="Feedback on this frame: feeling, visual, sound, words"></textarea>
+      <h3>General</h3>
+      <textarea id="fsGeneral" placeholder="Overall feeling, pacing, music"></textarea>
+      <button class="btn primary" id="fsCopy">📋 Copy all feedback</button>
+      <span class="status" id="fsStatus"></span>
+    </aside>
+    <div class="frame" id="frame">
+      <div class="stage zone"><span class="tag" id="stageTag">S1</span><span class="name" id="stageName"></span></div>
+      <div class="title zone"><h3 id="titleText"></h3></div>
+      <div class="visual zone" id="visual"></div>
+      <div class="caption zone"><span id="captionText"></span></div>
+      <div class="presenter zone" id="presenter"><img src="/assets/presenter-1.png?v={{APP_VERSION}}" alt="Presenter"></div>
+    </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="toolbar">
+        <span class="src" id="srcBadge"></span>
+        <span class="stat" id="shotText"></span>
+      </div>
+      <div class="grid cols-3" style="margin:10px 0">
+        <div class="card"><span class="pill gold">Feeling</span><p id="feelText" style="margin:6px 0"></p></div>
+        <div class="card"><span class="pill blue">Audio</span><p id="audioText" style="margin:6px 0"></p></div>
+        <div class="card"><span class="pill green">Motion</span><p id="motionText" style="margin:6px 0"></p></div>
+      </div>
+      <p style="font-size:18px;line-height:1.5;margin:8px 0" id="voText"></p>
+      <div class="toolbar" style="margin:8px 0;gap:10px;align-items:center">
+        <audio id="voAudio" controls preload="auto" style="height:36px;max-width:100%"></audio>
+        <span class="stat" id="voStatus"></span>
+      </div>
+      <div class="stat" id="promptText" style="font-size:13px"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">🎵 Music for this scene</h3>
+      <p class="stat" id="musicMood"></p>
+      <p class="stat" id="musicHelp"></p>
+      <p class="stat">Inspiration only: listen on these sites and note what fits this frame. Nothing is played or saved here. Check the licence before you use any track.</p>
+      <p class="stat">Free libraries to browse:
+        <a href="https://www.youtube.com/audiolibrary" target="_blank" rel="noopener">YouTube Audio Library</a> ·
+        <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">Incompetech</a> ·
+        <a href="https://pixabay.com/music/" target="_blank" rel="noopener">Pixabay Music</a> ·
+        <a href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener">Mixkit</a> ·
+        <a href="https://freemusicarchive.org/" target="_blank" rel="noopener">Free Music Archive</a> ·
+        <a href="https://freesound.org/" target="_blank" rel="noopener">Freesound</a>
+      </p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">📝 Feedback on this scene</h3>
+      <textarea id="sceneNote" rows="3" style="width:100%" placeholder="What should change in this frame, its feeling, or its sound?"></textarea>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn primary" id="copyAll">📋 Copy all feedback</button>
+        <span class="status" id="fbStatus"></span>
+      </div>
+    </div>
+
+    <h2>General feedback</h2>
+    <textarea id="generalNote" rows="3" style="width:100%" placeholder="Overall feeling, pacing, music direction, anything else"></textarea>
+
+    <h2>How to read a frame</h2>
+    <div class="card"><p class="stat">Each frame is a mood board, not a final shot. It shows the feeling the viewer should leave with, the audio and motion that carry it, and the script line. Change any of those in <code>spec/skills/skool-intro-video/src/previs.py</code>, then regenerate.</p></div>
+
+    <h2>Keys</h2>
+    <p class="stat">← Back · → Forward · Space Play or pause · Home First · End Last</p>
+  </main>
+  <div id="printView"></div>
+  <footer>Frames come from <code>public/previs/manifest.json</code>. Generate pending frames with <code>spec/skills/skool-intro-video/src/previs.py</code>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let frames = [];
+    let i = 0;
+    let timer = null;
+    let playing = false;
+    const voAudio = document.getElementById('voAudio');
+    const autoAudio = document.getElementById('autoAudio');
+    const voStatus = document.getElementById('voStatus');
+    const SRC = { footage: ['Existing footage', 'var(--ok)'], generated: ['Generated', 'var(--accent)'], pending: ['Pending: not generated yet', 'var(--brand)'], presenter: ['Your footage needed', 'var(--bad)'], placeholder: ['Placeholder', 'var(--muted)'] };
+
+    function playVo() {
+      const f = frames[i];
+      if (!f || !f.vo_audio) return;
+      voStatus.textContent = '';
+      const p = voAudio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          voStatus.textContent = 'Browser blocked autoplay — click anywhere or press ▶ Play to hear Kokoro VO.';
+          const resume = () => {
+            if (autoAudio.checked || playing) {
+              voAudio.play().then(() => { voStatus.textContent = ''; }).catch(() => {});
+            }
+            document.removeEventListener('pointerdown', resume);
+            document.removeEventListener('keydown', resume);
+          };
+          document.addEventListener('pointerdown', resume, { once: true });
+          document.addEventListener('keydown', resume, { once: true });
+        });
+      }
+    }
+
+    // seconds from a "m:ss-m:ss" label
+    function dur(t) {
+      const [a, b] = String(t).split('-');
+      const p = (x) => { const [m, s] = (x || '0:0').split(':').map(Number); return m * 60 + s; };
+      return Math.max(3, p(b) - p(a));
+    }
+    function clock(n) { return `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}`; }
+    function elapsedAt(k) { return frames.slice(0, k).reduce((n, f) => n + dur(f.time), 0); }
+
+    function show(k) {
+      if (!frames.length) return;
+      i = Math.max(0, Math.min(frames.length - 1, k));
+      const f = frames[i];
+      document.getElementById('stageTag').textContent = f.id;
+      document.getElementById('stageName').textContent = f.stage.replace(/^S\d+ · /, '');
+      document.getElementById('titleText').textContent = f.title || f.name;
+      document.getElementById('captionText').textContent = f.path || '';
+      const v = document.getElementById('visual');
+      v.innerHTML = f.image
+        ? `<img src="/previs/${esc(f.image)}?v={{APP_VERSION}}" alt="${esc(f.id)} frame">`
+        : `<div class="ph">${esc(f.visual || 'No visual yet')}<br><br><b>${f.source === 'presenter' ? 'Record this on your camera' : 'Not generated yet'}</b></div>`;
+      const p = document.getElementById('presenter');
+      p.style.display = /end card/i.test(f.framing || '') ? 'none' : 'flex';
+      const [label, color] = SRC[f.source] || SRC.placeholder;
+      const b = document.getElementById('srcBadge');
+      b.textContent = label; b.style.background = color; b.style.color = '#111';
+      document.getElementById('shotText').textContent = `${f.id} · ${f.time} · ${f.name} · ${f.framing || ''}`;
+      document.getElementById('voText').textContent = f.vo;
+      document.getElementById('feelText').textContent = f.feel || '';
+      document.getElementById('audioText').textContent = f.audio || '';
+      document.getElementById('motionText').textContent = f.motion || '';
+      document.getElementById('promptText').textContent = f.prompt ? `Prompt: ${f.prompt}` : '';
+      document.getElementById('sceneNote').value = notes.scenes[f.id] || '';
+      document.getElementById('fsNote').value = notes.scenes[f.id] || '';
+      document.getElementById('fsId').textContent = `${f.id} · ${f.name}`;
+      const mood = (f.audio || '').split(',')[0].trim();
+      const q = encodeURIComponent(mood || 'calm');
+      document.getElementById('musicMood').innerHTML = `Mood: <b>${esc(f.feel || '')}</b> · Sound: ${esc(f.audio || '')}`;
+      const tag = esc(mood || 'calm');
+      document.getElementById('musicHelp').innerHTML = `Inspiration for "${tag}": <a href="https://pixabay.com/music/search/${q}/" target="_blank" rel="noopener">Pixabay</a> · <a href="https://mixkit.co/free-stock-music/" target="_blank" rel="noopener">Mixkit</a> · <a href="https://freemusicarchive.org/search?quicksearch=${q}" target="_blank" rel="noopener">Free Music Archive</a> · <a href="https://freesound.org/search/?q=${q}" target="_blank" rel="noopener">Freesound</a>`;
+      document.getElementById('counter').textContent = `Frame ${i + 1} / ${frames.length}`;
+      history.replaceState(null, '', '#' + f.id);
+      document.getElementById('clock').textContent = `At ${clock(elapsedAt(i))} of ${clock(elapsedAt(frames.length))}`;
+      document.querySelectorAll('#strip .chip').forEach((c, k) => c.classList.toggle('on', k === i));
+      document.querySelector('#strip .chip.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
+      clearTimeout(timer);
+      timer = null;
+      if (f.vo_audio) {
+        voAudio.style.display = '';
+        voAudio.src = `/previs/${encodeURI(f.vo_audio)}?v={{APP_VERSION}}`;
+        voAudio.currentTime = 0;
+        if (autoAudio.checked || playing) playVo();
+      } else {
+        voAudio.pause();
+        voAudio.removeAttribute('src');
+        voAudio.load();
+        voAudio.style.display = 'none';
+        voStatus.textContent = 'No Kokoro audio for this frame.';
+      }
+      if (playing && !f.vo_audio) {
+        timer = setTimeout(advance, dur(f.time) * 1000);
+      }
+    }
+
+    function advance() {
+      if (!playing) return;
+      if (i >= frames.length - 1) { stop(); return; }
+      show(i + 1);
+    }
+    voAudio.addEventListener('ended', () => {
+      if (playing) advance();
+    });
+    voAudio.addEventListener('error', () => {
+      if (playing) {
+        clearTimeout(timer);
+        timer = setTimeout(advance, dur(frames[i].time) * 1000);
+      }
+    });
+
+    function stop() {
+      playing = false;
+      clearTimeout(timer);
+      timer = null;
+      voAudio.pause();
+      document.getElementById('play').textContent = '▶ Play';
+    }
+    function play() {
+      playing = true;
+      document.getElementById('play').textContent = '⏸ Pause';
+      const f = frames[i];
+      if (f && f.vo_audio) {
+        playVo();
+      } else if (f) {
+        timer = setTimeout(advance, dur(f.time) * 1000);
+      }
+    }
+    document.getElementById('play').onclick = () => (playing ? stop() : play());
+    document.getElementById('prev').onclick = () => { stop(); show(i - 1); };
+    document.getElementById('next').onclick = () => { stop(); show(i + 1); };
+    document.getElementById('first').onclick = () => { stop(); show(0); };
+    document.getElementById('last').onclick = () => { stop(); show(frames.length - 1); };
+    document.addEventListener('keydown', (e) => {
+      if (e.target.closest('input, textarea, select')) return;
+      if (e.key === 'ArrowLeft') { stop(); show(i - 1); }
+      if (e.key === 'ArrowRight') { stop(); show(i + 1); }
+      if (e.key === 'Home') { stop(); show(0); }
+      if (e.key === 'End') { stop(); show(frames.length - 1); }
+      if (e.key === ' ') { e.preventDefault(); document.getElementById('play').click(); }
+    });
+
+    // ----- feedback notes (local, copied as one block) -----
+    const NOTE_KEY = 'dp-previs-notes-v1';
+    const notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","scenes":{}}');
+    notes.scenes = notes.scenes || {};
+    notes.general = notes.general || '';
+    const saveNotes = () => localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+    document.getElementById('sceneNote').addEventListener('input', (e) => {
+      if (!frames[i]) return;
+      notes.scenes[frames[i].id] = e.target.value;
+      saveNotes();
+    });
+    document.getElementById('generalNote').value = notes.general;
+    const fsNote = document.getElementById('fsNote');
+    const fsGeneral = document.getElementById('fsGeneral');
+    fsGeneral.value = notes.general;
+    document.getElementById('sceneNote').addEventListener('input', (e) => { fsNote.value = e.target.value; });
+    fsNote.addEventListener('input', (e) => {
+      if (!frames[i]) return;
+      notes.scenes[frames[i].id] = e.target.value;
+      document.getElementById('sceneNote').value = e.target.value;
+      saveNotes();
+    });
+    fsGeneral.addEventListener('input', (e) => {
+      notes.general = e.target.value;
+      document.getElementById('generalNote').value = e.target.value;
+      saveNotes();
+    });
+    document.getElementById('generalNote').addEventListener('input', (e) => { fsGeneral.value = e.target.value; });
+    document.getElementById('fsCopy').onclick = () => {
+      document.getElementById('copyAll').click();
+      document.getElementById('fsStatus').textContent = document.getElementById('fbStatus').textContent;
+    };
+    document.getElementById('generalNote').addEventListener('input', (e) => { notes.general = e.target.value; saveNotes(); });
+    document.getElementById('copyAll').onclick = async () => {
+      const lines = ['# Previs feedback', `Frames: ${frames.length}`, ''];
+      for (const f of frames) {
+        const t = (notes.scenes[f.id] || '').trim();
+        if (t) lines.push(`## ${f.id} · ${f.time} · ${f.name}`, `Feeling: ${f.feel || ''}`, `Audio: ${f.audio || ''}`, `Feedback: ${t}`, '');
+      }
+      if (notes.general.trim()) lines.push('## General', notes.general.trim(), '');
+      const st = document.getElementById('fbStatus');
+      if (lines.length <= 4) { st.textContent = 'No feedback written yet.'; return; }
+      try { await navigator.clipboard.writeText(lines.join('\n')); st.textContent = 'Copied all feedback.'; flash(document.getElementById('copyAll'), '✓ Copied!'); }
+      catch { st.textContent = 'Clipboard blocked by the browser.'; }
+    };
+    // ----- PDF: one landscape page per frame, four sections (print dialog → Save as PDF) -----
+    function sheetHTML(f) {
+      const n = notes.scenes[f.id] || '';
+      const pic = f.image
+        ? `<img src="/previs/${esc(f.image)}" alt="${esc(f.id)}">`
+        : `<div class="ph">${esc(f.visual || 'No picture yet')}<br>${f.source === 'presenter' ? 'Record this on camera' : ''}</div>`;
+      return `<section class="sheet">
+        <div class="head"><h2>${esc(f.id)} · ${esc(f.name)} · ${esc(f.time)}</h2><p>${esc(f.framing || '')} · Path: ${esc(f.path || 'Core')}</p></div>
+        <div class="box pic"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">${pic}</div></div>
+        <div class="box"><h4>2 · Script</h4><p><b>Voice-over:</b> ${esc(f.vo)}</p><p><b>On screen:</b> ${esc(f.title || '')}</p></div>
+        <div class="box"><h4>3 · Look and feel</h4><p><b>Feeling:</b> ${esc(f.feel || '')}</p><p><b>Sound:</b> ${esc(f.audio || '')}</p><p><b>Motion:</b> ${esc(f.motion || '')}</p><p><b>Visual:</b> ${esc(f.visual || '')}</p></div>
+        <div class="box"><h4>4 · Feedback</h4><p>${n.trim() ? esc(n) : '<i>No notes yet.</i>'}</p>${notes.general.trim() ? `<p><b>General:</b> ${esc(notes.general)}</p>` : ''}</div>
+      </section>`;
+    }
+    function printFrames(list) {
+      if (!list.length) return;
+      document.getElementById('printView').innerHTML = list.map(sheetHTML).join('');
+      window.print();
+    }
+    document.getElementById('pdfOne').onclick = () => printFrames(frames[i] ? [frames[i]] : []);
+    document.getElementById('pdfAll').onclick = () => printFrames(frames);
+
+    function flash(btn, msg) {
+      const old = btn.dataset.label || btn.textContent;
+      btn.dataset.label = old;
+      btn.textContent = msg;
+      btn.classList.remove('copied');
+      void btn.offsetWidth;
+      btn.classList.add('copied');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1800);
+    }
+    document.getElementById('copyLink').onclick = async (e) => {
+      try { await navigator.clipboard.writeText(location.href); flash(e.currentTarget, '✓ Link copied'); }
+      catch { flash(e.currentTarget, 'Copy failed'); }
+    };
+    document.getElementById('full').onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.getElementById('player').requestFullscreen?.();
+    };
+
+    fetch('/previs/manifest.json')
+      .then(r => r.json())
+      .then(m => {
+        frames = m.frames;
+        document.getElementById('strip').innerHTML = frames.map((f, k) => `<button class="chip" data-k="${k}">${esc(f.id)} ${esc(f.name)}</button>`).join('');
+        document.getElementById('strip').addEventListener('click', (e) => {
+          const k = e.target.dataset.k;
+          if (k !== undefined) { stop(); show(Number(k)); }
+        });
+        const startIdx = frames.findIndex(f => '#' + f.id === location.hash);
+        show(startIdx >= 0 ? startIdx : 0);
+      })
+      .catch(err => { document.getElementById('voText').textContent = 'Could not load previs: ' + err.message; });
+  </script>
+</body>
+</html>
