@@ -1,0 +1,59 @@
+      :root { --bg: #06080f; --ink: #e7ecf7; --mute: #5b6788; --brand: #f59e0b; --accent: #38bdf8; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #111a33 0%, #06080f 62%); }
+      .scene { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+      .scene-inner { position: relative; width: 100%; height: 100%; }
+      .chapter { position: absolute; left: 96px; top: 44px; font-size: 28px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); opacity: 0; }
+      /* v7: A-roll presenter fills the left third; the 1600×760 beat stage is scaled to 70% on the right. */
+      .stage { position: absolute; left: 704px; top: 150px; width: 1600px; height: 760px; transform: scale(0.7); transform-origin: 0 0; z-index: 5; }
+      .beat { position: absolute; left: 0; top: 0; width: 1600px; height: 760px; opacity: 0; }
+      .aroll { position: absolute; left: 96px; top: 110px; width: 560px; height: 860px; border-radius: 26px; overflow: hidden; border: 3px solid var(--brand); box-shadow: 0 30px 80px rgba(0,0,0,.6); background: #0d1426; z-index: 20; }
+      .aroll .cam { width: 100%; height: 100%; }
+      .aroll img { width: 100%; height: 100%; object-fit: cover; object-position: 51% 22%; display: block; }
+      .vis { position: absolute; left: 0; top: 20px; width: 1600px; height: 720px; overflow: visible; }
+      .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+      .big { font-weight: 900; line-height: 1.02; letter-spacing: -0.02em; }
+      .sub { font-size: 56px; font-weight: 700; }
+      .underline { width: 620px; height: 14px; border-radius: 7px; background: var(--brand); transform-origin: 0 50%; }
+      .strike-wrap { position: relative; display: inline-block; font-weight: 900; padding: 0 20px; }
+      .strike { position: absolute; left: 0; right: 0; top: 52%; height: 14px; border-radius: 7px; background: #f87171; transform-origin: 0 50%; }
+      .a-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+      .shot { position: absolute; left: 60px; top: 10px; width: 1480px; height: 740px; border-radius: 22px; overflow: hidden; border: 3px solid var(--brand); box-shadow: 0 40px 100px rgba(0,0,0,.7); background: #0d1426; }
+      .shot.portrait { left: 520px; width: 560px; }
+      .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+      .shot-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 28px; background: rgba(6,8,15,.88); font-size: 44px; font-weight: 800; color: var(--brand); }
+      .feed { position: absolute; left: 420px; top: -110px; width: 760px; height: 1080px; overflow: hidden; }
+      .feed-col { display: flex; flex-direction: column; gap: 26px; }
+      .feed-card { width: 760px; height: 430px; border-radius: 18px; overflow: hidden; border: 2px solid #22304f; flex: none; }
+      .feed-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+      .feed-shade { position: absolute; left: -160px; top: -110px; width: 1920px; height: 1080px; background: radial-gradient(ellipse at 50% 50%, rgba(6,8,15,.5), rgba(6,8,15,.92) 70%); }
+      .feed-burst { position: absolute; left: 520px; top: 120px; width: 560px; height: 320px; border-radius: 18px; background: url(assets/images/S10-community.jpg) center/cover; opacity: 0; }
+      .triad { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 60px; }
+      .tri { font-size: 170px; font-weight: 900; color: #fff; letter-spacing: -0.03em; }
+      .profile { position: absolute; left: 40px; top: 60px; width: 760px; height: 640px; border-radius: 24px; background: #fff; color: #111; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,.6); }
+      .pf-banner { height: 150px; background: linear-gradient(120deg, #0a66c2, #38bdf8); }
+      .pf-photo { position: absolute; left: 40px; top: 70px; width: 170px; height: 170px; border-radius: 50%; object-fit: cover; object-position: 51% 28%; border: 6px solid #fff; }
+      .pf-name { margin: 110px 40px 0; font-size: 56px; font-weight: 900; }
+      .pf-role { margin: 8px 40px 0; font-size: 40px; color: #333; }
+      .pf-meta { margin: 18px 40px 0; font-size: 40px; color: #555; }
+      .pf-badge { position: absolute; right: 30px; top: 170px; width: 64px; height: 64px; border-radius: 12px; background: #0a66c2; color: #fff; font: 900 40px/64px system-ui; text-align: center; }
+      .cambridge { position: absolute; inset: 0; opacity: 0; }
+      .rec { display: flex; align-items: center; gap: 30px; font-size: 170px; font-weight: 900; color: #fff; }
+      .rec-dot { width: 110px; height: 110px; border-radius: 50%; background: #ef4444; }
+      .steps { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 30px; padding-left: 260px; }
+      .step { font-size: 72px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 36px; }
+      .step b { width: 110px; height: 110px; border-radius: 50%; background: var(--brand); color: #111; display: inline-flex; align-items: center; justify-content: center; font-size: 64px; }
+      .endcard { position: absolute; left: 0; top: 0; width: 1600px; height: 640px; display: flex; align-items: center; justify-content: space-between; gap: 60px; padding: 0 40px; }
+      .ec-kicker { font-size: 42px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; }
+      .ec-title { font-size: 92px; font-weight: 900; color: #fff; line-height: 1.05; margin-top: 12px; }
+      .ec-url { display: inline-block; margin-top: 30px; background: var(--brand); color: #111; font-size: 54px; font-weight: 900; padding: 14px 30px; border-radius: 18px; }
+      .ec-free { margin-top: 28px; font-size: 42px; font-weight: 700; color: var(--ink); }
+      .ec-qr { display: flex; flex-direction: column; align-items: center; gap: 14px; flex: none; }
+      .ec-qr img { width: 380px; height: 380px; border-radius: 18px; border: 8px solid #fff; background: #fff; }
+      .ec-qr span { font-size: 42px; font-weight: 800; color: var(--brand); }
+      .subtitles-zone { position: absolute; left: 704px; right: 96px; bottom: 84px; height: 80px; display: flex; align-items: center; justify-content: center; z-index: 30; }
+      .sub-line { position: absolute; opacity: 0; font-size: 40px; font-weight: 800; color: #fff; white-space: nowrap; text-shadow: 0 3px 14px rgba(0,0,0,.95), 0 0 26px rgba(0,0,0,.8); }
+      .sub-w { display: inline-block; margin: 0 .14em; color: #fff; }
+      #progress { position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 95; background: rgba(255,255,255,0.06); }
+      #progress-fill { width: 100%; height: 100%; background: var(--brand); transform-origin: 0 50%; }

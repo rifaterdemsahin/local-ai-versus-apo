@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎥 Shotlist · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main { max-width: 1240px; }
+    .setup { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; margin-bottom: 18px; }
+    @media (max-width: 900px) { .setup { grid-template-columns: 1fr; } }
+    .frame16 { position: relative; aspect-ratio: 16 / 9; background: #070b16; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .frame16 .ar { position: absolute; left: 5%; top: 10.2%; width: 29.2%; height: 79.6%; border: 2px solid var(--brand); border-radius: 10px; background: rgba(245,158,11,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--brand); text-align: center; padding: 6px; }
+    .frame16 .gfx { position: absolute; left: 36.7%; top: 13.9%; width: 58.3%; height: 49.3%; border: 2px dashed var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--accent); font-weight: 700; }
+    .frame16 .cap { position: absolute; left: 36.7%; right: 5%; bottom: 8%; height: 7%; border: 1px dashed var(--muted); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); }
+    .frame16 .eye { position: absolute; left: 5%; width: 29.2%; top: 33%; border-top: 1px dotted #fff8; font-size: 10px; color: #fffa; text-align: right; }
+    .tips li { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0 14px; }
+    .bar select, .bar button { width: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .bar button.on { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 800; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 6px 11px; font-size: 13px; }
+    .chip b { font-size: 16px; margin-right: 4px; }
+    .scene { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin: 14px 0; overflow: hidden; }
+    .scene-h { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #0d1426; }
+    .scene-h h2 { margin: 0; font-size: 18px; }
+    .scene-h .meta { font-size: 13px; color: var(--muted); }
+    .shot { display: grid; grid-template-columns: 150px 1fr 230px; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .shot:last-child { border-bottom: 0; }
+    @media (max-width: 900px) { .shot { grid-template-columns: 1fr; } }
+    .shot.st-good { background: rgba(52,211,153,.06); }
+    .shot.st-redo { background: rgba(248,113,113,.07); }
+    .kind { font-weight: 800; font-size: 14px; }
+    .kind small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 1.4; }
+    .k-aroll { color: var(--brand); } .k-vo { color: var(--accent); } .k-broll { color: #34d399; }
+    .lines { margin: 0; padding-left: 0; list-style: none; counter-reset: ln; }
+    .lines li { counter-increment: ln; position: relative; padding: 3px 0 3px 64px; font-size: 15px; line-height: 1.45; }
+    .lines li::before { content: attr(data-tc); position: absolute; left: 0; top: 5px; font: 12px ui-monospace, monospace; color: var(--muted); }
+    .desc { font-size: 14px; line-height: 1.5; }
+    .desc .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .ctl { display: flex; flex-direction: column; gap: 6px; }
+    .ctl .row { display: flex; gap: 6px; align-items: center; }
+    .ctl select, .ctl input, .ctl textarea { width: 100%; background: #0b1020; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 13px; }
+    .ctl input[type=number] { width: 70px; }
+    .ctl textarea { min-height: 44px; resize: vertical; }
+    .saved { font-size: 11px; color: var(--muted); min-height: 14px; }
+    body.prompter .setup, body.prompter .shot:not(.is-aroll), body.prompter .ctl, body.prompter .kind small, body.prompter .bar .nonprompt { display: none; }
+    body.prompter .shot { grid-template-columns: 110px 1fr; }
+    body.prompter .lines li { font-size: 30px; line-height: 1.5; padding-left: 0; }
+    body.prompter .lines li::before { display: none; }
+    @media print { #nav, .bar, .ctl, footer { display: none !important; } .scene { break-inside: avoid; } .shot { grid-template-columns: 130px 1fr; } }
+  </style>
+</head>
+<body data-page="shotlist">
+  <div id="nav"></div>
+  <main>
+    <h1>🎥 Shotlist</h1>
+    <p class="lead">What to shoot for the intro video: one <b>A-roll</b> take per scene (you on camera, left of frame), a clean <b>voice-over</b> read as a fallback, and a few real <b>B-roll</b> shots. Lines and timings come from the latest render, so each take lands exactly where the animation expects it. Status, takes and notes are saved for everyone.</p>
+
+    <div class="setup">
+      <div>
+        <div class="frame16">
+          <div class="ar">A-ROLL · YOU<br><span style="font-weight:500;color:var(--text);font-size:11px">left 96 px · 560×860 window</span></div>
+          <div class="eye">eye line ⅓ ↑</div>
+          <div class="gfx">Animated graphics stage (keep clear)</div>
+          <div class="cap">captions</div>
+        </div>
+        <p class="stat" style="margin-top:8px">1920×1080 frame: the video crops a tall 560×860 window on the left from your shot. Stand in the <b>left third</b> of the camera frame and keep the right side free of clutter; the graphics sit there.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Camera &amp; sound setup</h3>
+        <ul class="tips">
+          <li><b>Camera:</b> 4K landscape, 30 fps (the video is 30 fps), shutter 1/60. Lens at eye height.</li>
+          <li><b>Framing:</b> you in the left third, head and shoulders to mid-chest, eyes on the top-third line, a hand's width of headroom. Same spot for every take so cuts match.</li>
+          <li><b>Eyes:</b> into the lens (put the teleprompter or notes just under it).</li>
+          <li><b>Light:</b> soft key 45° from camera-right (so the face turns toward the graphics), gentle fill, dark plain background.</li>
+          <li><b>Wardrobe:</b> plain dark top; no small stripes or logos.</li>
+          <li><b>Sound:</b> lav or shotgun mic close, room quiet. Record 10 s of silent room tone at the start of the day.</li>
+          <li><b>Pace:</b> the current voice is Kokoro at 0.95 speed (about 140 words/min). Speak at that pace or slower; edits follow your takes.</li>
+          <li><b>Slate:</b> say the shot ID (e.g. "S3 A-roll take 2") before each take.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="chips" id="stats"></div>
+    <div class="bar">
+      <label class="nonprompt">Show
+        <select id="fKind"><option value="">All shots</option><option value="aroll">A-roll</option><option value="vo">Voice-over</option><option value="broll">B-roll</option></select>
+      </label>
+      <label class="nonprompt">Status
+        <select id="fStatus"><option value="">Any</option><option value="todo">To shoot</option><option value="shot">Shot</option><option value="good">Good take</option><option value="redo">Redo</option></select>
+      </label>
+      <button id="prompter" title="Big lines only, for reading on set">📜 Teleprompter view</button>
+      <button id="csv" class="nonprompt">⬇ CSV</button>
+      <button id="print" class="nonprompt">🖨 Print</button>
+      <span class="stat" id="src"></span>
+    </div>
+    <div id="list"><p class="stat">Loading…</p></div>
+  </main>
+  <footer>Shotlist for the Local AI vs API video · built from <code>/video/scenes.json</code> and the previs manifest.</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const tc = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(1).padStart(4, '0')}`; };
+
+    // Per-scene A-roll direction (framing alternates so the cut has variety).
+    const DIRECTION = {
+      s1: ['Medium close-up', 'Curious, a little provocative. First line straight to lens; half-smile on "expensive mistake".'],
+      s2: ['Medium shot', 'Matter-of-fact about the FDE work; slow down and pause on "I paused before pressing send".'],
+      s3: ['Medium close-up', 'Plain and simple. Count the three plan items on fingers.'],
+      s4: ['Medium shot', 'Calm, protective. Tap the desk on "my own desk".'],
+      s5: ['Medium close-up', 'Wry on "a line on the bill"; relaxed on "loop as much as I want".'],
+      s6: ['Medium shot', 'Honest admission. Mime the light switch on "I press it, it works".'],
+      s7: ['Insert + medium', 'Hands on the machine, then face. Read the real specs and price from your notes.'],
+      s8: ['Screen + medium', 'Teacher energy. Point left then right for the two paths.'],
+      s9: ['Medium close-up', 'Lean in on "here is the catch". Beat of silence before "Local does not mean offline".'],
+      s10: ['Screen + medium', 'Confident. Let the real run play; one line to camera at the end.'],
+      s11: ['Medium close-up', 'Balanced, no spin. Say the real scores.'],
+      s12: ['Medium close-up', 'Humble ask. Smile on "what I got wrong"; gesture down to the link.'],
+    };
+    // Real footage worth capturing; these replace or support the drawn graphics.
+    const BROLL = [
+      { scene: 's1', id: 'b-desk', title: 'Machine on the desk', desc: '5–8 s slow push-in on your local-AI machine on the desk, warm light; optional unboxing hands.' },
+      { scene: 's2', id: 'b-send', title: 'Cursor over send (screen recording)', desc: 'A real API chat or code call about to send a (redacted) client document; cursor hovers, stops.' },
+      { scene: 's7', id: 'b-specs', title: 'About-this-machine screen + ports close-up', desc: 'System info showing memory, then a macro shot of the machine. Values must match the [CONFIRM] card.' },
+      { scene: 's8', id: 'b-paths', title: 'LM Studio model browser and Ollama terminal', desc: 'Browse and download a model in LM Studio; run `ollama run <model>`; show the base_url swap in your code.' },
+      { scene: 's9', id: 'b-research', title: 'Research run + traffic monitor', desc: 'The research prompt running with web access, plus a network monitor showing outbound requests.' },
+      { scene: 's10', id: 'b-docs', title: 'Private-document run (redacted)', desc: 'Your private-document job running locally. Blur or use dummy documents; no client data on screen.' },
+      { scene: 's11', id: 'b-score', title: 'Side-by-side timing', desc: 'Same prompt to the API and to the local model, timers visible, for the speed row of the scorecard.' },
+    ];
+
+    let data = null, manifest = null, state = {}, prompter = false;
+
+    async function load() {
+      const [sc, mf, st] = await Promise.all([
+        fetch('/video/scenes.json?v={{APP_VERSION}}').then((r) => r.json()),
+        fetch('/previs/manifest.json?v={{APP_VERSION}}').then((r) => r.json()).catch(() => ({ frames: [] })),
+        fetch('/api/shotlist').then((r) => r.json()).catch(() => ({ items: {} })),
+      ]);
+      data = sc; manifest = mf; state = st.items || {};
+      document.getElementById('src').textContent = `Timings from the latest render · ${tc(sc.totalDuration)} total`;
+      render();
+    }
+
+    function shotsFor(s) {
+      const id = s.id;
+      const mf = (manifest.frames || []).find((f) => f.id.toLowerCase() === id) || {};
+      const [framing, direction] = DIRECTION[id] || ['Medium shot', ''];
+      const words = (s.vo || '').split(/\s+/).filter(Boolean).length;
+      const wpm = s.audioDur ? Math.round(words / (s.audioDur / 60)) : 0;
+      const out = [
+        { key: `${id}-aroll`, kind: 'aroll', label: 'A-roll', sub: `${framing} · left third`, desc: direction, feel: mf.feel, lines: s.subs, words, wpm, dur: s.audioDur },
+        { key: `${id}-vo`, kind: 'vo', label: 'Voice-over', sub: 'Clean read, same mic · fallback if the A-roll audio is unusable', desc: 'Read the same lines off camera, steady distance from the mic. Leave 1 s of silence before and after.', lines: s.subs, words, wpm, dur: s.audioDur },
+      ];
+      BROLL.filter((b) => b.scene === id).forEach((b) => out.push({ key: `${id}-${b.id}`, kind: 'broll', label: 'B-roll', sub: b.title, desc: b.desc }));
+      return out;
+    }
+
+    function render() {
+      const fKind = document.getElementById('fKind').value, fStatus = document.getElementById('fStatus').value;
+      const html = data.scenes.map((s) => {
+        const shots = shotsFor(s);
+        const vis = shots.filter((x) => (!fKind || x.kind === fKind) && (!fStatus || (state[x.key]?.status || 'todo') === fStatus) && (!prompter || x.kind === 'aroll'));
+        if (!vis.length) return '';
+        return `<section class="scene">
+          <div class="scene-h"><h2>${esc(s.label)}</h2><span class="meta">${esc(s.title || '')}</span><span class="meta" style="margin-left:auto">in video ${tc(s.start)} → ${tc(s.start + s.duration)} · voice ${s.audioDur.toFixed(1)} s</span></div>
+          ${vis.map((x) => shotRow(x)).join('')}
+        </section>`;
+      }).join('');
+      document.getElementById('list').innerHTML = html || '<p class="stat">No shots match the filter.</p>';
+      stats();
+    }
+
+    function stats() {
+      let total = 0; const n = { good: 0, shot: 0, redo: 0 };
+      data.scenes.forEach((s) => shotsFor(s).forEach((x) => { total++; const st = state[x.key]?.status || 'todo'; if (st in n) n[st]++; }));
+      document.getElementById('stats').innerHTML = `<span class="chip"><b>${total}</b>shots</span><span class="chip"><b>${n.good}</b>good takes</span><span class="chip"><b>${n.shot}</b>shot, to review</span><span class="chip"><b>${n.redo}</b>redo</span><span class="chip"><b>${total - n.good - n.shot - n.redo}</b>to shoot</span>`;
+    }
+
+    function shotRow(x) {
+      const st = state[x.key] || { status: 'todo', takes: 0, note: '' };
+      const lines = x.lines ? `<ol class="lines">${x.lines.map((l) => `<li data-tc="${tc(l.start)}">${esc(l.text)}</li>`).join('')}</ol>` : '';
+      const pace = x.wpm ? `<div class="hint">${x.words} words · target ≈ ${x.dur.toFixed(0)} s (${x.wpm} wpm)${x.feel ? ` · feel: ${esc(x.feel)}` : ''}</div>` : '';
+      return `<div class="shot st-${st.status} ${x.kind === 'aroll' ? 'is-aroll' : ''}" data-key="${x.key}">
+        <div class="kind k-${x.kind}">${x.label}<small>${esc(x.sub)}</small><small style="font-family:ui-monospace,monospace">${x.key}</small></div>
+        <div class="desc">${x.desc ? `<div>${esc(x.desc)}</div>` : ''}${lines}${pace}</div>
+        <div class="ctl">
+          <div class="row"><select data-f="status">${[['todo', 'To shoot'], ['shot', 'Shot'], ['good', 'Good take ✓'], ['redo', 'Redo']].map(([v, l]) => `<option value="${v}"${st.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <input type="number" min="0" max="99" data-f="takes" value="${st.takes || 0}" title="Takes"></div>
+          <textarea data-f="note" placeholder="Note: best take, issues, file name…">${esc(st.note || '')}</textarea>
+          <div class="saved"></div>
+        </div>
+      </div>`;
+    }
+
+    const timers = {};
+    document.getElementById('list').addEventListener('input', (e) => {
+      const row = e.target.closest('.shot'); if (!row || !e.target.dataset.f) return;
+      const key = row.dataset.key;
+      clearTimeout(timers[key]);
+      timers[key] = setTimeout(() => save(row), e.target.tagName === 'TEXTAREA' ? 600 : 0);
+    });
+    async function save(row) {
+      const key = row.dataset.key, get = (f) => row.querySelector(`[data-f="${f}"]`).value;
+      const body = { key, status: get('status'), takes: Number(get('takes')), note: get('note') };
+      const out = row.querySelector('.saved'); out.textContent = 'Saving…';
+      try {
+        const r = await fetch('/api/shotlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(r.status);
+        state[key] = body;
+        row.className = `shot st-${body.status}${row.classList.contains('is-aroll') ? ' is-aroll' : ''}`;
+        out.textContent = 'Saved ' + new Date().toLocaleTimeString();
+        stats();
+      } catch (err) { out.textContent = 'Not saved: ' + err.message; }
+    }
+
+    document.getElementById('fKind').onchange = render;
+    document.getElementById('fStatus').onchange = render;
+    document.getElementById('prompter').onclick = (e) => { prompter = !prompter; document.body.classList.toggle('prompter', prompter); e.target.classList.toggle('on', prompter); render(); };
+    document.getElementById('print').onclick = () => window.print();
+    document.getElementById('csv').onclick = () => {
+      const rows = [['shot', 'scene', 'kind', 'framing', 'in video', 'voice seconds', 'status', 'takes', 'note', 'lines']];
+      data.scenes.forEach((s) => shotsFor(s).forEach((x) => { const st = state[x.key] || {}; rows.push([x.key, s.label, x.label, x.sub, tc(s.start), x.dur ? x.dur.toFixed(1) : '', st.status || 'todo', st.takes || 0, st.note || '', x.lines ? x.lines.map((l) => l.text).join(' ') : x.desc]); }));
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'shotlist.csv'; a.click();
+    };
+    load();
+  </script>
+</body>
+</html>

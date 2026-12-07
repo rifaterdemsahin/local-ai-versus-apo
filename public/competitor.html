@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Competitor · AI Systems Society</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="competitor">
+  <div id="nav"></div>
+  <main>
+    <h1>🆚 Competitor: AI Systems Society</h1>
+    <p class="lead">Their pitch, written out as a spoken script you can read, with what we would do differently. The script is in our own words, reconstructed from their public About page. It is not their wording and not a transcript of a video.</p>
+
+    <h2>🔗 Their links</h2>
+    <div class="grid cols-2" id="links"></div>
+
+    <h2>🎙️ Their pitch, as a script</h2>
+    <div class="toolbar">
+      <button class="btn primary" id="copyScript">📋 Copy script</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div id="scenes"></div>
+
+    <h2>🧭 Where we differ</h2>
+    <div class="card">
+      <ul>
+        <li>We are for two paths: business owners, and people entering the new AI roles.</li>
+        <li>Free courses for students, aimed at the junior hiring gap.</li>
+        <li>Real-life feedback mixed with the online audience.</li>
+        <li>Onsite training weekly on Eventbrite, in Cambridge, London, Reading and Oxford, with community members as partners.</li>
+        <li>We will not invent a guarantee, a “usual” price, scarcity or member results.</li>
+      </ul>
+    </div>
+
+    <h2>ℹ️ About this page</h2>
+    <p class="stat" id="meta"></p>
+  </main>
+  <footer>Read on 2026-12-05. Their offer, prices and counts can change; check the live pages before using any number.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let data = null;
+    fetch('/skills/skool-intro-video/example/script-competitor.json')
+      .then(r => r.json())
+      .then(d => {
+        data = d;
+        document.getElementById('links').innerHTML = d.links.map(l => `
+          <a class="card" href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+            🔗 <b>${esc(l.label)}</b>
+            <div class="stat" style="font-size:13px;word-break:break-all">${esc(l.url)}</div>
+          </a>`).join('');
+        document.getElementById('scenes').innerHTML = d.scenes.map(s => `
+          <div class="card" style="margin-bottom:14px">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <span class="pill">${esc(s.id)}</span><b>${esc(s.name)}</b><span class="stat">${esc(s.time)}</span>
+            </div>
+            <p style="font-size:20px;line-height:1.5;margin:12px 0">${esc(s.vo)}</p>
+            <div class="stat" style="font-size:13px">ON-SCREEN: ${esc(s.onscreen)}</div>
+            <div style="margin-top:10px;padding:10px;border-radius:10px;background:#0d1426;border:1px solid var(--line)">
+              <span class="pill green">Our answer</span>
+              <span style="font-size:14px">${esc(s.visual.replace(/^Our answer:\s*/i, ''))}</span>
+            </div>
+          </div>`).join('');
+        document.getElementById('meta').textContent = `${d.format} Source: ${d.source}`;
+      })
+      .catch(err => { document.getElementById('scenes').innerHTML = `<p class="flag">Could not load: ${esc(err.message)}</p>`; });
+
+    document.getElementById('copyScript').onclick = async () => {
+      if (!data) return;
+      const text = data.scenes.map(s => `${s.id} · ${s.time} · ${s.name}\n${s.vo}`).join('\n\n');
+      try {
+        await navigator.clipboard.writeText(`${data.title}\n\n${text}`);
+        document.getElementById('status').textContent = 'Copied.';
+      } catch (e) {
+        document.getElementById('status').textContent = 'Clipboard blocked.';
+      }
+    };
+  </script>
+</body>
+</html>

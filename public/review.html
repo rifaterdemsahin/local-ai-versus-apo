@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📝 Review · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .rev-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+    .rev-left { display: flex; flex-direction: column; gap: 12px; }
+    .rev-left video { width: 100%; max-width: none; border-radius: 14px; border: 1px solid var(--line); background: #000; }
+    .tl { position: relative; height: 44px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; overflow: hidden; }
+    .tl .seg { position: absolute; top: 0; bottom: 0; border-right: 1px solid rgba(255,255,255,.08); font: 600 10px ui-monospace, monospace; color: var(--muted); padding: 4px 5px; overflow: hidden; white-space: nowrap; }
+    .tl .seg:nth-child(odd) { background: rgba(255,255,255,.025); }
+    .tl .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--brand); pointer-events: none; }
+    .tl .mk { position: absolute; bottom: 4px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; border: 2px solid #070b14; cursor: pointer; }
+    .tc { font: 700 20px ui-monospace, monospace; color: var(--brand); }
+    .stamp { font: 700 13px ui-monospace, monospace; color: #111; background: var(--brand); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+    .stamp.indep { background: #1a2440; color: var(--ink); border: 1px dashed var(--accent); }
+    .note-card { background: #0d1426; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+    .note-card.active { box-shadow: 0 0 0 2px var(--accent); }
+    .note-meta { display: flex; gap: 8px; align-items: center; font: 600 11px ui-monospace, monospace; color: var(--muted); margin-bottom: 5px; }
+    .note-meta .t { color: var(--brand); }
+    .note-meta .x { margin-left: auto; display: flex; gap: 6px; }
+    .note-meta .x button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; }
+    @media (max-width: 960px) { .rev-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="review">
+  <div id="nav"></div>
+  <main>
+    <h1>📝 Video Review Tool</h1>
+    <p class="lead">Watch the rendered HyperFrames v1 draft (<code>local-ai-vs-api-v1.mp4</code>), jump by scene, and leave timecoded feedback notes.</p>
+
+    <div class="toolbar" style="margin:0 0 12px">
+      <label class="stat">Render version
+        <select id="vsel" style="width:auto;min-width:220px">
+          <option value="v1" data-src="/video/renders/local-ai-vs-api-v1.mp4">v1 · Initial render: Kokoro VO + line-art previs (current)</option>
+        </select>
+      </label>
+      <button class="btn" id="implementedBtn" title="Archive current notes as implemented and clear active notes">✅ Mark Implemented &amp; Clear Notes</button>
+    </div>
+
+    <div class="rev-grid">
+      <div class="rev-left">
+        <video id="vid" controls preload="metadata" playsinline src="/video/renders/local-ai-vs-api-v1.mp4?v={{APP_VERSION}}"></video>
+        <div class="toolbar" style="margin:0">
+          <button class="btn" data-k="j">⏪ J −5s</button>
+          <button class="btn primary" data-k="k">⏯ K / Space</button>
+          <button class="btn" data-k="l">L +5s ⏩</button>
+          <button class="btn" data-k=",">◀︎ 1 frame</button>
+          <button class="btn" data-k=".">1 frame ▶︎</button>
+          <span class="tc" id="nowTc" style="margin-left:auto">00:00.0</span>
+        </div>
+        <div class="tl" id="tl" title="Click to seek · dots are your notes"></div>
+        <div class="card">
+          <div style="font-weight:700" id="nowScene">Loading scenes…</div>
+          <p class="stat" id="nowLine" style="margin:6px 0 0"></p>
+        </div>
+        <div class="card" id="expectedCard" style="border-left:4px solid var(--bad)">
+          <div style="font-weight:700;margin-bottom:8px">🎯 Expected for This Scene &amp; Production Gaps</div>
+          <div class="grid cols-2" style="gap:10px">
+            <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.45);border-radius:10px;padding:10px">
+              <div style="font-size:11px;text-transform:uppercase;color:var(--bad);font-weight:800">🔴 GAP · Voiceover Needed</div>
+              <div id="expVo" style="font-size:13px;margin-top:4px"></div>
+            </div>
+            <div id="expArollBox" style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.45);border-radius:10px;padding:10px">
+              <div id="expArollTitle" style="font-size:11px;text-transform:uppercase;color:var(--bad);font-weight:800">🔴 GAP · A-Roll Needed (Face-Cam)</div>
+              <div id="expAroll" style="font-size:13px;margin-top:4px"></div>
+            </div>
+            <div style="background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:10px">
+              <div class="stat" style="font-size:11px;text-transform:uppercase">🎞️ Expected B-Roll / Visual</div>
+              <div id="expBroll" style="font-size:13px;margin-top:4px"></div>
+            </div>
+            <div style="background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:10px">
+              <div class="stat" style="font-size:11px;text-transform:uppercase">✨ Feeling &amp; Audio Bed</div>
+              <div id="expFeel" style="font-size:13px;margin-top:4px"></div>
+            </div>
+          </div>
+        </div>
+        <p class="stat">Shortcuts: <b>N</b> new note · <b>G</b> general note · <b>Space/K</b> play/pause · <b>J/L</b> ±5s · <b>,/.</b> ±1 frame · <b>⌘/Ctrl+Enter</b> save</p>
+        <details class="card" id="histBox">
+          <summary style="cursor:pointer;font-weight:700">🕘 Implemented Review History</summary>
+          <div id="histList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
+        </details>
+      </div>
+
+      <aside class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="toolbar" style="margin:0">
+          <span class="stamp" id="formTc" title="Click to stamp current time">00:00.0</span>
+          <label class="stat" style="cursor:pointer"><input type="checkbox" id="noTc"> 🌐 General note</label>
+        </div>
+        <div class="grid cols-2" style="gap:8px">
+          <select id="cat">
+            <option value="visual">🎨 Visual</option>
+            <option value="voice">🎙️ Voice</option>
+            <option value="script">✍️ Script</option>
+            <option value="timing">⏱️ Timing</option>
+            <option value="other">💬 Other</option>
+          </select>
+          <select id="prio">
+            <option value="must">Must fix</option>
+            <option value="should" selected>Should</option>
+            <option value="nice">Nice to have</option>
+          </select>
+        </div>
+        <textarea id="txt" rows="3" placeholder="What should change at this timestamp?"></textarea>
+        <div class="toolbar" style="margin:0">
+          <button class="btn primary" id="saveBtn">＋ Add note</button>
+          <button class="btn" id="cancelBtn" hidden>Cancel</button>
+          <button class="btn" id="copyBtn" style="margin-left:auto">📋 Copy</button>
+          <button class="btn" id="downloadBtn">⬇ Download</button>
+          <button class="btn danger" id="clearAllBtn">🗑️ Clear all</button>
+        </div>
+        <div class="stat" id="count">0 NOTES</div>
+        <div id="list" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto"></div>
+      </aside>
+    </div>
+  </main>
+  <footer>Notes are saved locally in your browser (<code>dp-review-notes-v1</code>).</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const KEY_PREFIX = 'dp-review-notes-';
+    const HIST_KEY = 'dp-review-history-v1';
+    const vsel = document.getElementById('vsel');
+    let VERSION = vsel.value;
+    const notesKey = () => KEY_PREFIX + VERSION;
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (s) => {
+      const m = Math.floor(s / 60);
+      const r = (s % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${r}`;
+    };
+
+    const vid = document.getElementById('vid');
+    const tl = document.getElementById('tl');
+    let scenes = [];
+    let framesById = {};
+    let lines = {};
+    let total = 262;
+    let stampT = 0;
+    let editingId = null;
+    let notes = JSON.parse(localStorage.getItem(notesKey()) || localStorage.getItem('dp-review-notes-v1') || '[]');
+    let history = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    const save = () => localStorage.setItem(notesKey(), JSON.stringify(notes));
+    const saveHist = () => localStorage.setItem(HIST_KEY, JSON.stringify(history));
+
+    function renderHistory() {
+      const box = document.getElementById('histList');
+      if (!history.length) {
+        box.innerHTML = '<div class="stat">No implemented review rounds archived yet.</div>';
+        return;
+      }
+      box.innerHTML = history.map(h => `
+        <div style="background:#0d1426;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:10px">
+          <div class="stat"><b>${esc(h.version)}</b> · implemented ${new Date(h.at).toLocaleString()} · ${h.count} notes</div>
+          <ul style="margin:6px 0 0 18px;font-size:13px">${(h.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>`).join('');
+    }
+
+    vsel.addEventListener('change', () => {
+      VERSION = vsel.value;
+      const opt = vsel.selectedOptions[0];
+      vid.src = `${opt.dataset.src}?v={{APP_VERSION}}`;
+      notes = JSON.parse(localStorage.getItem(notesKey()) || '[]');
+      renderList();
+      drawTimeline();
+      updateNow();
+    });
+
+    document.getElementById('implementedBtn').addEventListener('click', () => {
+      const items = notes.map(n => `[${n.noTc ? 'GENERAL' : fmt(n.t)}] ${String(n.scene || '').toUpperCase()}: ${n.text}`);
+      history.unshift({ version: VERSION, at: new Date().toISOString(), count: notes.length, items });
+      saveHist();
+      fetch('/api/activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'review implemented', detail: `${VERSION}: ${notes.length} notes implemented & cleared` }),
+      }).catch(() => {});
+      notes = [];
+      localStorage.removeItem('dp-review-notes-v1');
+      save();
+      renderList();
+      drawTimeline();
+      renderHistory();
+    });
+
+    function sceneAt(t) {
+      let cur = scenes[0] || { id: 's1', label: 'S1', start: 0 };
+      for (const s of scenes) if (t >= s.start) cur = s;
+      return cur;
+    }
+    function syncStamp() {
+      const indep = document.getElementById('noTc').checked;
+      const el = document.getElementById('formTc');
+      el.textContent = indep ? '🌐 GENERAL' : fmt(stampT);
+      el.classList.toggle('indep', indep);
+    }
+    function drawTimeline() {
+      tl.innerHTML = '';
+      scenes.forEach((s, i) => {
+        const end = i + 1 < scenes.length ? scenes[i + 1].start : total;
+        const d = document.createElement('div');
+        d.className = 'seg';
+        d.style.left = (s.start / total * 100) + '%';
+        d.style.width = ((end - s.start) / total * 100) + '%';
+        d.textContent = s.id.toUpperCase();
+        d.title = s.label;
+        tl.appendChild(d);
+      });
+      notes.filter(n => !n.noTc && n.t != null).forEach(n => {
+        const m = document.createElement('div');
+        m.className = 'mk';
+        m.style.left = (n.t / total * 100) + '%';
+        m.style.background = '#38bdf8';
+        m.title = `${fmt(n.t)} · ${n.text}`;
+        m.onclick = (e) => { e.stopPropagation(); vid.currentTime = n.t; };
+        tl.appendChild(m);
+      });
+      const h = document.createElement('div');
+      h.className = 'head'; h.id = 'head';
+      tl.appendChild(h);
+      moveHead();
+    }
+    function moveHead() {
+      const h = document.getElementById('head');
+      if (h && total) h.style.left = (vid.currentTime / total * 100) + '%';
+    }
+    function updateNow() {
+      const t = vid.currentTime;
+      const s = sceneAt(t);
+      const id = s.id.toUpperCase();
+      const f = framesById[id] || {};
+      document.getElementById('nowTc').textContent = fmt(t);
+      document.getElementById('nowScene').textContent = s.label || '';
+      document.getElementById('nowLine').textContent = lines[id] || '';
+      const words = (f.vo || '').trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById('expVo').innerHTML = `<b style="color:var(--bad)">Own Voiceover Needed</b> · ${words} words (${esc(f.time || '')})<br><span class="stat">Currently Kokoro draft (<code>bm_daniel</code>)</span>`;
+      const isEnd = /end card/i.test(f.framing || '');
+      const aBox = document.getElementById('expArollBox');
+      const aTitle = document.getElementById('expArollTitle');
+      if (isEnd) {
+        aBox.style.background = '#0d1426';
+        aBox.style.borderColor = 'var(--line)';
+        aTitle.style.color = 'var(--ok)';
+        aTitle.textContent = '✓ A-Roll Not Required (End Card)';
+        document.getElementById('expAroll').innerHTML = `<span class="pill blue">End Card</span><br><span class="stat">Logo + Skool link only</span>`;
+      } else {
+        aBox.style.background = 'rgba(248,113,113,0.08)';
+        aBox.style.borderColor = 'rgba(248,113,113,0.45)';
+        aTitle.style.color = 'var(--bad)';
+        aTitle.textContent = '🔴 GAP · A-Roll Needed (Face-Cam)';
+        document.getElementById('expAroll').innerHTML = `<span class="pill" style="background:rgba(248,113,113,0.2);color:var(--bad)">${esc(f.framing || 'Face cam')}</span> <b style="color:var(--bad)">Face-cam shot missing</b><br><span class="stat">Record real presenter A-roll</span>`;
+      }
+      document.getElementById('expBroll').innerHTML = `${esc(f.visual || '—')}<br><span class="stat">Previs asset: <code>${esc(f.image || 'none')}</code></span>`;
+      document.getElementById('expFeel').innerHTML = `<b>${esc(f.feel || '—')}</b><br><span class="stat">Audio: ${esc(f.audio || '—')}</span>`;
+      if (!editingId && document.activeElement !== document.getElementById('txt')) {
+        stampT = t; syncStamp();
+      }
+      moveHead();
+    }
+    function renderList() {
+      notes.sort((a, b) => (a.noTc ? -1 : a.t) - (b.noTc ? -1 : b.t));
+      document.getElementById('count').textContent = `${notes.length} ${notes.length === 1 ? 'NOTE' : 'NOTES'}`;
+      const list = document.getElementById('list');
+      if (!notes.length) {
+        list.innerHTML = '<div class="stat">No notes yet. Play the video, press <b>N</b>, type, and save.</div>';
+        return;
+      }
+      list.innerHTML = notes.map(n => `
+        <div class="note-card" data-id="${n.id}">
+          <div class="note-meta">
+            <span class="t">${n.noTc ? '🌐 GENERAL' : fmt(n.t)}</span>
+            <span>${esc((n.scene || '').toUpperCase())}</span>
+            <span>${esc(n.cat)} · ${esc(n.prio)}</span>
+            <span class="x"><button data-act="edit">✎</button><button data-act="del">✕</button></span>
+          </div>
+          <div style="font-size:14px;white-space:pre-wrap">${esc(n.text)}</div>
+        </div>`).join('');
+    }
+    function saveNote() {
+      const txt = document.getElementById('txt');
+      const text = txt.value.trim();
+      if (!text) { txt.focus(); return; }
+      const noTc = document.getElementById('noTc').checked;
+      const s = noTc ? { id: 'all', label: 'General' } : sceneAt(stampT);
+      if (editingId) {
+        const n = notes.find(x => x.id === editingId);
+        Object.assign(n, { noTc, t: noTc ? null : +stampT.toFixed(2), scene: s.id, cat: document.getElementById('cat').value, prio: document.getElementById('prio').value, text });
+        editingId = null;
+        document.getElementById('cancelBtn').hidden = true;
+        document.getElementById('saveBtn').textContent = '＋ Add note';
+      } else {
+        notes.push({ id: Date.now().toString(36), noTc, t: noTc ? null : +stampT.toFixed(2), scene: s.id, cat: document.getElementById('cat').value, prio: document.getElementById('prio').value, text });
+      }
+      txt.value = ''; document.getElementById('noTc').checked = false;
+      save(); renderList(); drawTimeline(); syncStamp();
+    }
+
+    tl.addEventListener('click', (e) => {
+      const r = tl.getBoundingClientRect();
+      vid.currentTime = Math.max(0, Math.min(total, ((e.clientX - r.left) / r.width) * total));
+    });
+    vid.addEventListener('timeupdate', updateNow);
+    vid.addEventListener('seeked', updateNow);
+    document.getElementById('noTc').addEventListener('change', syncStamp);
+    document.getElementById('formTc').onclick = () => { document.getElementById('noTc').checked = false; stampT = vid.currentTime; syncStamp(); };
+    document.getElementById('saveBtn').onclick = saveNote;
+    document.getElementById('cancelBtn').onclick = () => { editingId = null; document.getElementById('txt').value = ''; document.getElementById('cancelBtn').hidden = true; document.getElementById('saveBtn').textContent = '＋ Add note'; };
+    document.getElementById('list').addEventListener('click', (e) => {
+      const card = e.target.closest('.note-card'); if (!card) return;
+      const n = notes.find(x => x.id === card.dataset.id); if (!n) return;
+      if (e.target.dataset.act === 'del') { notes = notes.filter(x => x !== n); save(); renderList(); drawTimeline(); return; }
+      if (e.target.dataset.act === 'edit') {
+        editingId = n.id; document.getElementById('noTc').checked = !!n.noTc; stampT = n.t || vid.currentTime; syncStamp();
+        document.getElementById('cat').value = n.cat; document.getElementById('prio').value = n.prio; document.getElementById('txt').value = n.text;
+        document.getElementById('cancelBtn').hidden = false; document.getElementById('saveBtn').textContent = '✔ Update';
+        vid.pause(); document.getElementById('txt').focus(); return;
+      }
+      if (!n.noTc && n.t != null) vid.currentTime = n.t;
+    });
+    function feedbackMarkdown() {
+      return [
+        `# Video Review Feedback (${VERSION})`,
+        '',
+        ...notes.map((n, i) => `${i + 1}. **[${n.noTc ? 'GENERAL' : fmt(n.t)}] ${String(n.scene).toUpperCase()} · ${n.cat} · ${n.prio}**: ${n.text}`)
+      ].join('\n');
+    }
+    document.getElementById('copyBtn').onclick = async () => {
+      if (!notes.length) return;
+      try {
+        await navigator.clipboard.writeText(feedbackMarkdown());
+        document.getElementById('copyBtn').textContent = '✓ Copied!';
+        setTimeout(() => { document.getElementById('copyBtn').textContent = '📋 Copy'; }, 1500);
+      } catch {}
+    };
+    document.getElementById('downloadBtn').onclick = () => {
+      if (!notes.length) return;
+      const blob = new Blob([feedbackMarkdown() + '\n'], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `review-feedback-${VERSION}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    document.getElementById('clearAllBtn').onclick = () => {
+      if (!notes.length) return;
+      notes = [];
+      localStorage.removeItem('dp-review-notes-v1');
+      save();
+      renderList();
+      drawTimeline();
+    };
+    document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === 'k') vid.paused ? vid.play() : vid.pause();
+      if (k === 'j') vid.currentTime = Math.max(0, vid.currentTime - 5);
+      if (k === 'l') vid.currentTime = Math.min(total, vid.currentTime + 5);
+      if (k === ',') vid.currentTime = Math.max(0, vid.currentTime - 1 / 30);
+      if (k === '.') vid.currentTime = Math.min(total, vid.currentTime + 1 / 30);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.target.closest('textarea, input, select')) {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveNote(); }
+        return;
+      }
+      if (e.key === ' ' || e.key === 'k') { e.preventDefault(); vid.paused ? vid.play() : vid.pause(); }
+      else if (e.key === 'j') vid.currentTime = Math.max(0, vid.currentTime - 5);
+      else if (e.key === 'l') vid.currentTime = Math.min(total, vid.currentTime + 5);
+      else if (e.key === 'n') { e.preventDefault(); vid.pause(); document.getElementById('noTc').checked = false; stampT = vid.currentTime; syncStamp(); document.getElementById('txt').focus(); }
+      else if (e.key === 'g') { e.preventDefault(); vid.pause(); document.getElementById('noTc').checked = true; syncStamp(); document.getElementById('txt').focus(); }
+    });
+
+    Promise.all([
+      fetch('/video/scenes.json').then(r => r.json()),
+      fetch('/previs/manifest.json').then(r => r.json())
+    ]).then(([sc, mf]) => {
+      scenes = sc.scenes || [];
+      total = sc.totalDuration || 262;
+      (mf.frames || []).forEach(f => {
+        const key = f.id.toUpperCase();
+        lines[key] = f.vo;
+        framesById[key] = f;
+      });
+      drawTimeline();
+      renderList();
+      renderHistory();
+      updateNow();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Format · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #070b16; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .zone { position: absolute; }
+    .stage { position: absolute; left: 0; right: 0; top: 0; height: 14%; display: flex; align-items: center; gap: 12px; padding: 0 3%; background: #101a33; border-bottom: 1px solid var(--line); }
+    .stage .tag { font-weight: 800; color: #111; background: var(--brand); border-radius: 999px; padding: 2px 10px; font-size: clamp(10px, 1.1vw, 16px); }
+    .stage .name { font-weight: 700; color: var(--muted); font-size: clamp(10px, 1.2vw, 17px); }
+    .title { position: absolute; left: 3%; top: 21%; width: 83%; height: 13%; display: flex; align-items: center; }
+    .title h3 { margin: 0; font-size: clamp(16px, 3vw, 44px); line-height: 1.15; color: var(--text); }
+    .visual { position: absolute; left: 28%; top: 37%; width: 67%; height: 52%; border: 1px dashed #2a3a62; border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2%; color: var(--muted); font-size: clamp(9px, 1.3vw, 18px); }
+    .presenter { position: absolute; left: 2%; top: 43%; width: 23%; height: 54%; border-radius: 12px; overflow: hidden; border: 2px solid var(--brand); background: #0d1426; display: flex; align-items: center; justify-content: center; }
+    .presenter img { width: 100%; height: 100%; object-fit: cover; }
+    .presenter .ph { color: var(--muted); font-size: clamp(9px, 1vw, 14px); text-align: center; padding: 6px; }
+    .caption { position: absolute; left: 28%; top: 90%; width: 67%; height: 8%; display: flex; align-items: center; padding: 0 1%; gap: 12px; background: #0b1224; border-radius: 8px; }
+    .caption .lower { font-size: clamp(9px, 1.2vw, 16px); color: var(--text); }
+    .spec td, .spec th { font-size: 14px; }
+    .guide { position: absolute; right: 2%; top: 2%; font-size: clamp(8px, 0.9vw, 12px); color: #5d6b8f; }
+  </style>
+</head>
+<body data-page="format">
+  <div id="nav"></div>
+  <main>
+    <h1>🖼️ Format</h1>
+    <p class="lead">The layout every scene follows, at 1920×1080. Stage on top, title under it, your picture as a tall column bottom-left, and the visual content beside it. Matches the S1 sketch.</p>
+
+    <div class="toolbar">
+      <label class="stat">Preview scene
+        <select id="sceneSelect" style="width:auto;min-width:320px"></select>
+      </label>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div class="toolbar" id="drawBar">
+      <button class="btn" data-tool="pen">✏️ Pen</button>
+      <button class="btn" data-tool="rect">▭ Box</button>
+      <button class="btn" data-tool="note">📍 Note</button>
+      <button class="btn" data-tool="none">✋ Off</button>
+      <input type="text" id="noteText" placeholder="Text for the next note" style="width:240px">
+      <input type="color" id="color" value="#f59e0b" title="Colour">
+      <button class="btn" id="undo">↶ Undo</button>
+      <button class="btn danger" id="clearScene">Clear this scene</button>
+      <button class="btn primary" id="collect">📋 Collect feedback</button>
+    </div>
+    <div class="stat" id="drawHint" style="margin-bottom:8px">Drawing is off. Pick Pen, Box or Note to mark the frame.</div>
+
+    <div class="frame" id="frame">
+      <div class="stage zone">
+        <span class="tag" id="stageTag">STAGE</span>
+        <span class="name" id="stageName">Stage</span>
+      </div>
+      <div class="title zone"><h3 id="titleText">Title</h3></div>
+      <div class="visual zone" id="visualText">Visual content</div>
+      <div class="caption zone"><span class="lower" id="captionText"></span></div>
+      <canvas id="draw" style="position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;touch-action:none"></canvas>
+      <div class="presenter" id="presenter">
+        <img id="presenterImg" src="/media/presenter.jpg" alt="Presenter" onerror="this.remove(); document.getElementById('presenterPh').style.display='block'">
+        <div class="ph" id="presenterPh" style="display:none">Your photo: add<br>public/media/presenter.jpg</div>
+      </div>
+    </div>
+
+    <h2>📝 Notes on this scene</h2>
+    <div class="card" id="notesList"><p class="stat">Add a note with the Note tool, or draw to mark the frame.</p></div>
+
+    <h2>📐 Layout rules</h2>
+    <div class="card">
+      <table class="spec">
+        <thead><tr><th>Zone</th><th>Position</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Stage</td><td>Top band, full width, 0–14% of height</td><td>Shows the scene's stage name (Hook, Who, Mission, Two paths, Path A, Path B, Proof, Classroom, Onsite, Roadmap, CTA).</td></tr>
+          <tr><td>Title</td><td>Full width under the stage, 21–34% of height, left 3%</td><td>One line. The on-screen text for the scene.</td></tr>
+          <tr><td>Visual content</td><td>Right of the presenter, x 28–95%, y 37–89%</td><td>The shot or slide: B-roll, screen recording, diagram, or card.</td></tr>
+          <tr><td>Presenter picture</td><td>Tall column bottom-left, x 2–25%, y 43–97%</td><td>Your photo, in the frame on face-cam scenes. Leave the corner clear on end-card scenes.</td></tr>
+          <tr><td>Caption</td><td>Under the visual, x 28–95%, y 90–98%</td><td>Lower-third name or caption. Keep to one line.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>🎛️ Spec</h2>
+    <div class="card">
+      <table class="spec">
+        <tbody>
+          <tr><th>Size</th><td>1920×1080, 16:9</td></tr>
+          <tr><th>Frame rate</th><td>30 fps</td></tr>
+          <tr><th>Safe area</th><td>96 px margin on all sides</td></tr>
+          <tr><th>Title text</th><td>At least 40 px at 1920 wide</td></tr>
+          <tr><th>Presenter</th><td>Left column, x 2–25%, y 43–97%. Never covers the title</td></tr>
+          <tr><th>Your photo</th><td>Add <code>public/media/presenter.jpg</code> (square or 4:3, face centred). Until then the frame shows a placeholder.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <footer>Scene content comes from the latest saved script. Change the script on <a href="/script">/script</a>, then reload this page.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const KEY = 'dp-format-draw-v1';
+    let scenes = [];
+    let idx = 0;
+    let drawings = JSON.parse(localStorage.getItem(KEY) || '{}');
+    let tool = 'none';
+    let cur = null;          // item being drawn
+    const frame = document.getElementById('frame');
+    const canvas = document.getElementById('draw');
+    const ctx = canvas.getContext('2d');
+    const showStatus = (m, c = '') => { const el = document.getElementById('status'); el.textContent = m; el.className = 'status ' + c; };
+
+    function data() { const id = scenes[idx] ? scenes[idx].id : 'none'; drawings[id] = drawings[id] || { items: [] }; return drawings[id]; }
+    function save() { localStorage.setItem(KEY, JSON.stringify(drawings)); }
+    const pct = (v) => Math.round(v * 100);
+    const noteCount = (d) => d.items.filter(i => i.t === 'note').length;
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(frame.clientWidth * dpr);
+      canvas.height = Math.round(frame.clientHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+    function render() {
+      const W = frame.clientWidth, H = frame.clientHeight;
+      ctx.clearRect(0, 0, W, H);
+      const d = data();
+      const items = cur ? [...d.items, cur] : d.items;
+      let n = 0;
+      for (const it of items) {
+        ctx.strokeStyle = it.c; ctx.fillStyle = it.c;
+        ctx.lineWidth = Math.max(3, W / 320); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (it.t === 'pen' && it.p.length > 1) {
+          ctx.beginPath(); it.p.forEach(([x, y], i) => i ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)); ctx.stroke();
+        } else if (it.t === 'rect') {
+          ctx.strokeRect(it.x * W, it.y * H, it.w * W, it.h * H);
+        } else if (it.t === 'note') {
+          n += 1;
+          const r = Math.max(14, W / 80);
+          ctx.beginPath(); ctx.arc(it.x * W, it.y * H, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111'; ctx.font = `800 ${Math.round(r)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(n), it.x * W, it.y * H);
+        }
+      }
+    }
+
+    function notesList() {
+      const d = data();
+      let n = 0;
+      const rows = d.items.map((it, i) => {
+        if (it.t !== 'note') return '';
+        n += 1;
+        return `<div style="display:flex;gap:8px;align-items:center;margin:6px 0">
+          <span class="pill gold">${n}</span>
+          <input type="text" data-note-index="${i}" value="${esc(it.text)}" placeholder="What should change here?">
+          <span class="stat">at ${pct(it.x)}%, ${pct(it.y)}%</span>
+          <button class="btn danger" data-del="${i}">✕</button></div>`;
+      }).join('');
+      document.getElementById('notesList').innerHTML = rows || '<p class="stat">No notes on this scene yet.</p>';
+    }
+
+    function setTool(t) {
+      tool = t;
+      document.querySelectorAll('#drawBar [data-tool]').forEach(b => b.classList.toggle('primary', b.dataset.tool === t));
+      canvas.style.pointerEvents = t === 'none' ? 'none' : 'auto';
+      canvas.style.cursor = t === 'note' ? 'crosshair' : t === 'none' ? 'default' : 'crosshair';
+      const hints = { none: 'Drawing is off. Pick Pen, Box or Note to mark the frame.', pen: 'Pen: drag on the frame to draw.', rect: 'Box: drag to frame an area.', note: 'Note: click to drop a numbered note. Type its text first.' };
+      document.getElementById('drawHint').textContent = hints[t];
+    }
+    document.querySelectorAll('#drawBar [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+
+    const pos = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    canvas.addEventListener('pointerdown', (e) => {
+      if (tool === 'none') return;
+      canvas.setPointerCapture(e.pointerId);
+      const [x, y] = pos(e);
+      const c = document.getElementById('color').value;
+      if (tool === 'pen') cur = { t: 'pen', c, p: [[x, y]] };
+      if (tool === 'rect') cur = { t: 'rect', c, x, y, w: 0, h: 0, sx: x, sy: y };
+      if (tool === 'note') {
+        const d = data();
+        const text = document.getElementById('noteText').value.trim() || `Note ${noteCount(d) + 1}`;
+        d.items.push({ t: 'note', c, x, y, text });
+        save(); render(); notesList();
+        document.getElementById('noteText').value = '';
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!cur) return;
+      const [x, y] = pos(e);
+      if (cur.t === 'pen') cur.p.push([x, y]);
+      if (cur.t === 'rect') { cur.x = Math.min(cur.sx, x); cur.y = Math.min(cur.sy, y); cur.w = Math.abs(x - cur.sx); cur.h = Math.abs(y - cur.sy); }
+      render();
+    });
+    const endStroke = () => {
+      if (!cur) return;
+      const d = data();
+      if (cur.t === 'pen' && cur.p.length > 1) d.items.push({ t: 'pen', c: cur.c, p: cur.p.map(([x, y]) => [+x.toFixed(4), +y.toFixed(4)]) });
+      if (cur.t === 'rect' && cur.w > 0.005 && cur.h > 0.005) d.items.push({ t: 'rect', c: cur.c, x: +cur.x.toFixed(4), y: +cur.y.toFixed(4), w: +cur.w.toFixed(4), h: +cur.h.toFixed(4) });
+      cur = null; save(); render(); notesList();
+    };
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+
+    document.getElementById('notesList').addEventListener('input', (e) => {
+      const i = e.target.dataset.noteIndex;
+      if (i === undefined) return;
+      data().items[Number(i)].text = e.target.value; save();
+    });
+    document.getElementById('notesList').addEventListener('click', (e) => {
+      const i = e.target.dataset.del;
+      if (i === undefined) return;
+      data().items.splice(Number(i), 1); save(); render(); notesList();
+    });
+    document.getElementById('undo').onclick = () => { data().items.pop(); save(); render(); notesList(); };
+    document.getElementById('clearScene').onclick = () => { data().items = []; save(); render(); notesList(); showStatus('Cleared this scene.', 'ok'); };
+
+    function describe(it) {
+      if (it.t === 'pen') {
+        const xs = it.p.map(p => p[0]), ys = it.p.map(p => p[1]);
+        return `pen stroke over x ${pct(Math.min(...xs))}–${pct(Math.max(...xs))}%, y ${pct(Math.min(...ys))}–${pct(Math.max(...ys))}%`;
+      }
+      if (it.t === 'rect') return `box x ${pct(it.x)}–${pct(it.x + it.w)}%, y ${pct(it.y)}–${pct(it.y + it.h)}%`;
+      return `note at x ${pct(it.x)}%, y ${pct(it.y)}%: ${it.text}`;
+    }
+    document.getElementById('collect').onclick = async () => {
+      const lines = ['# Format feedback', 'Frame: 1920×1080. Layout: stage on top, title under it, visual content in the middle, presenter bottom-left. Positions are % of the frame, from top-left.', ''];
+      let total = 0;
+      for (const s of scenes) {
+        const d = drawings[s.id];
+        if (!d || !d.items.length) continue;
+        total += d.items.length;
+        lines.push(`## ${s.id} · ${s.name}`);
+        let n = 0;
+        for (const it of d.items) {
+          if (it.t === 'note') { n += 1; lines.push(`- Note ${n}: ${it.text} (${pct(it.x)}%, ${pct(it.y)}%)`); }
+          else lines.push(`- ${describe(it)}`);
+        }
+        lines.push('');
+      }
+      if (!total) { showStatus('Nothing drawn or noted yet.', 'err'); return; }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showStatus(`Copied feedback for ${total} mark(s). Paste it to Claude.`, 'ok');
+      } catch (e) {
+        showStatus('Clipboard blocked by the browser.', 'err');
+      }
+    };
+
+    function show(i) {
+      idx = i;
+      const s = scenes[i];
+      if (!s) return;
+      document.getElementById('stageTag').textContent = s.id;
+      document.getElementById('stageName').textContent = s.name;
+      document.getElementById('titleText').textContent = s.onscreen || s.name;
+      document.getElementById('visualText').textContent = s.visual || 'No visual yet';
+      document.getElementById('captionText').textContent = s.path ? s.path : '';
+      document.getElementById('presenter').style.display = /end card/i.test(s.framing || '') ? 'none' : 'flex';
+      render(); notesList();
+    }
+    fetch('/api/scripts?doc=ours')
+      .then(r => r.json())
+      .then(({ versions }) => {
+        const v = versions[versions.length - 1];
+        scenes = v.scenes;
+        document.getElementById('sceneSelect').innerHTML = scenes.map((s, i) => `<option value="${i}">${esc(s.id)} · ${esc(s.name)}</option>`).join('');
+        showStatus(`From ${v.label}`);
+        show(0);
+      })
+      .catch(err => showStatus('Could not load script: ' + err.message, 'err'));
+    document.getElementById('sceneSelect').addEventListener('change', (e) => show(Number(e.target.value)));
+    window.addEventListener('resize', resize);
+    setTool('none');
+    resize();
+  </script>
+</body>
+</html>

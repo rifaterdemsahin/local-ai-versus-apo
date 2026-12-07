@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎬 AI Studio Feedback · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .fb-card { display: flex; flex-direction: column; gap: 10px; }
+    .fb-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fb-head h3 { margin: 0; }
+    .fb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fb-box { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+    .fb-box.act { border-left: 4px solid var(--ok); }
+    .fb-box.why { border-left: 4px solid var(--brand); }
+    .take { background: rgba(56, 189, 248, 0.08); border: 1px dashed rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+    @media (max-width: 760px) { .fb-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="ai-studio-feedback">
+  <div id="nav"></div>
+  <main>
+    <h1>🎬 AI Studio Feedback</h1>
+    <p class="lead">Editorial &amp; studio critique on the Delivery Pilot Skool intro script (<code>script-ours.json · v14</code>), with applied improvements and open recommendations.</p>
+
+    <div class="grid cols-3" style="margin-bottom:18px">
+      <div class="card"><div class="stat">REVIEWED VERSION</div><div style="font-size:26px;font-weight:800;margin-top:4px">Script v14</div><div class="stat">11 scenes · ~4m 22s Kokoro render</div></div>
+      <div class="card"><div class="stat">APPLIED NOTES</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--ok)">6 Applied</div><div class="stat">S1, S2, S3, S5, S6, S7, S11</div></div>
+      <div class="card"><div class="stat">FINAL POLISH NEEDED</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--brand)">Real Footage</div><div class="stat">S2/S7 face-cam · S5/S6 screen captures</div></div>
+    </div>
+
+    <div class="card" style="border-left:4px solid var(--accent);margin-bottom:18px">
+      <h2 style="margin-top:0">🧾 Overview</h2>
+      <p>The script combines anti-hype honesty (<i>"No hard sales. No promises."</i>, <i>"Students are always free"</i>) with a clear two-path value proposition: <b>Path A</b> for builders &amp; business owners automating workflows, and <b>Path B</b> for Forward Deployed Engineers &amp; enterprise contractors. The v14 update sharpens the Skool hook (S1) and explains why members are called <b>Delivery Pilots</b> (S3).</p>
+    </div>
+
+    <h2>📝 Scene-by-Scene Feedback Log</h2>
+    <div class="grid" style="gap:14px">
+      <div class="card fb-card">
+        <div class="fb-head"><span>🎣</span><h3>Stronger Skool Community Hook</h3><span class="pill blue">S1 · 0:00–0:15</span><span class="pill green" style="margin-left:auto">✅ APPLIED</span></div>
+        <p>Earlier opening read too broadly. Skool visitors decide in the first 5 seconds whether a community fits them.</p>
+        <div class="fb-row">
+          <div class="fb-box act"><b>✅ Action</b><p>Opened S1 with: <i>"Stop scrolling. If you want to build real AI skills, land enterprise work, or automate your business without the hype—welcome to the Delivery Pilot Skool community."</i></p></div>
+          <div class="fb-box why"><b>💡 Why</b><p>Names the platform, the two outcomes, and the anti-hype stance immediately.</p></div>
+        </div>
+      </div>
+
+      <div class="card fb-card">
+        <div class="fb-head"><span>🏫</span><h3>Classroom Digital Board &amp; Skills-Gap Visual</h3><span class="pill blue">S2 · 0:15–1:06</span><span class="pill green" style="margin-left:auto">✅ APPLIED</span></div>
+        <p>Describing real-life feedback and newcomers struggling needed a concrete visual anchor.</p>
+        <div class="fb-row">
+          <div class="fb-box act"><b>✅ Action</b><p>Updated S2 visual plan &amp; regenerated <code>S2.png</code> via local <code>flux2-klein-4b</code> showing a classroom digital board being worked on + skills-gap transformation bridge.</p></div>
+          <div class="fb-box why"><b>💡 Why</b><p>Makes the community's hands-on feedback loop and newcomer transformation tangible.</p></div>
+        </div>
+      </div>
+
+      <div class="card fb-card">
+        <div class="fb-head"><span>✈️</span><h3>Why We Call Them Delivery Pilots</h3><span class="pill blue">S3 · 1:06–1:44</span><span class="pill green" style="margin-left:auto">✅ APPLIED</span></div>
+        <p>Viewers needed the story behind the name "Delivery Pilot" and why taking courage matters.</p>
+        <div class="fb-row">
+          <div class="fb-box act"><b>✅ Action</b><p>Added in S3: as AI takes over continuous integration and routine admin, humans focus on delivering value—bringing resources across vast distances to create abundance, and preventing an autocratic order.</p></div>
+          <div class="fb-box why"><b>💡 Why</b><p>Turns the brand name into a clear philosophy and mission statement.</p></div>
+        </div>
+      </div>
+
+      <div class="card fb-card">
+        <div class="fb-head"><span>🤖</span><h3>Broader Audience &amp; Agents Proof</h3><span class="pill blue">S5, S6, S7, S11</span><span class="pill green" style="margin-left:auto">✅ APPLIED</span></div>
+        <p>Path A sounded business-owner-only; Path B omitted how you built the system with agents; S7 said "10,000 businesses"; S11 needed shared-reality framing.</p>
+        <div class="fb-row">
+          <div class="fb-box act"><b>✅ Action</b><p>S5 broadened to anyone building with AI; S6 mentions using AI agents (humans + automations); S7 says <i>"$10,000-a-month business"</i>; S11 adds <i>"we accept the reality of the change and we are all in this together."</i></p></div>
+          <div class="fb-box why"><b>💡 Why</b><p>Removes friction, proves real agentic workflow usage, and ends with warmth.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>🏷️ Skool Title &amp; Thumbnail Hooks</h2>
+    <div class="card">
+      <ul style="line-height:1.9;padding-left:20px">
+        <li><b>Direct &amp; Clear:</b> Welcome to Delivery Pilot: Build AI Skills or Automate Your Business</li>
+        <li><b>Mission-Led:</b> Why We Become Delivery Pilots in the AI Era (Free for Students)</li>
+        <li><b>Two-Path Hook:</b> One-Person AI Business or Forward Deployed Engineer — Find Your Path</li>
+      </ul>
+    </div>
+  </main>
+  <footer>AI Studio feedback summary for Local AI vs API video (v14).</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

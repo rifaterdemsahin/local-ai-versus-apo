@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"color-ground","type":"color","label":"Background","default":"#121417"},
+  {"id":"color-ink","type":"color","label":"Line and text","default":"#e8e6e1"},
+  {"id":"color-accent","type":"color","label":"Heading accent","default":"#f5b301"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Local AI versus API · line-art previs</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --color-ground: #121417; --color-ink: #e8e6e1; --color-accent: #f5b301; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--color-ground); color: var(--color-ink); font-family: "IBM Plex Mono", monospace; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--color-ground); }
+      #glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(245,179,1,0.06) 0%, rgba(18,20,23,0) 60%); }
+      .scene { position: absolute; inset: 0; }
+      .sc-inner { position: absolute; inset: 0; }
+      .art { position: absolute; left: 0; top: 0; }
+      .art [pathLength] { stroke-dasharray: 1; }
+      .chapter { position: absolute; left: 110px; top: 66px; font-size: 28px; letter-spacing: .18em; color: #8a9099; }
+      .heading { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      .heading span { font-size: 46px; font-weight: 700; letter-spacing: .14em; color: var(--color-accent); }
+      .heading i { display: block; width: 360px; height: 4px; background: var(--color-accent); transform-origin: 50% 50%; }
+      .label { position: absolute; font-weight: 500; letter-spacing: .04em; white-space: nowrap; }
+      .gap { position: absolute; padding: 14px 22px; border: 3px dashed #e5534b; color: #e5534b; font-size: 40px; font-weight: 700; border-radius: 10px; white-space: nowrap; }
+      #captions { position: absolute; left: 192px; right: 192px; bottom: 70px; height: 120px; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 42px; line-height: 1.3; font-weight: 600; color: #8a9099; opacity: 0; }
+      .cap span { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="137.692" data-width="1920" data-height="1080">
+      <div id="glow"></div>
+    <div id="scene-S1" class="clip scene" data-start="0" data-duration="13.82" data-track-index="1" data-track-kind="graphics" style="z-index:1">
+      <div class="sc-inner" id="in-S1">
+        <div class="chapter">S1 · HOOK</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d2" transform="translate(760,560) scale(1)"><rect pathLength="1" x="-90" y="-70" width="180" height="115" rx="8" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M-120 45 L120 45 L105 62 L-105 62 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d3" transform="translate(1200,420) scale(1.3)"><path pathLength="1" d="M-80 30 Q-120 30 -116 -4 Q-112 -34 -78 -32 Q-70 -78 -20 -76 Q24 -74 34 -40 Q80 -52 92 -10 Q120 -6 116 18 Q112 32 90 30 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d4" transform="translate(0,0) scale(1)"><path pathLength="1" d="M860 520 Q980 420 1060 440" fill="none" stroke="#8a9099" stroke-width="3" stroke-dasharray="0.02 0.02" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1130,560) scale(1)"><g id="p5"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(1172,560) scale(1)"><g id="p6"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(1214,560) scale(1)"><g id="p7"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(1256,560) scale(1)"><g id="p8"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(1298,560) scale(1)"><g id="p9"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g id="d10" transform="translate(760,760) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(760,845) scale(1)"><g id="p11"><text x="0" y="0" fill="#5ec8f0" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">ON MY DESK</text></g></g><g transform="translate(1340,740) scale(1)"><g id="p12"><text x="0" y="0" fill="#f5b301" font-size="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">SMART MOVE?</text></g></g><g transform="translate(1340,800) scale(1)"><g id="p13"><text x="0" y="0" fill="#e5534b" font-size="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">EXPENSIVE MISTAKE?</text></g></g></svg>
+        <div id="h1" class="heading" style="top:110px"><span>LOCAL AI  vs  API</span><i></i></div>
+      </div>
+    </div>
+    <div id="scene-S2" class="clip scene" data-start="13.82" data-duration="15.332" data-track-index="1" data-track-kind="graphics" style="z-index:2">
+      <div class="sc-inner" id="in-S2">
+        <div class="chapter">S2 · TRIGGER</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d15" transform="translate(520,470) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(520,570) scale(1)"><g id="p16"><text x="0" y="0" fill="#f5b301" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">FORWARD DEPLOYED ENGINEER</text></g></g><g id="d17" transform="translate(1400,430) scale(1.2)"><path pathLength="1" d="M-80 30 Q-120 30 -116 -4 Q-112 -34 -78 -32 Q-70 -78 -20 -76 Q24 -74 34 -40 Q80 -52 92 -10 Q120 -6 116 18 Q112 32 90 30 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d18" transform="translate(0,0) scale(1)"><path pathLength="1" d="M640 470 L1270 450" fill="none" stroke="#8a9099" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d19" transform="translate(820,640) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d20" transform="translate(910,640) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d21" transform="translate(1000,640) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d22" transform="translate(1150,640) scale(1)"><circle pathLength="1" cx="0" cy="0" r="30" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M0 14 L0 -14 M-10 -4 L0 -14 L10 -4" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d23" transform="translate(1162,652) scale(1)"><path pathLength="1" d="M0 0 L0 38 L10 28 L18 46 L26 42 L18 24 L32 24 Z" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1150,760) scale(1)"><g id="p24"><rect pathLength="1" x="-26" y="-36" width="18" height="72" rx="3" fill="none" stroke="#f5b301" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect pathLength="1" x="8" y="-36" width="18" height="72" rx="3" fill="none" stroke="#f5b301" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+        <div id="h14" class="heading" style="top:110px"><span>THE FIRST TIME I PAUSED</span><i></i></div>
+      </div>
+    </div>
+    <div id="scene-S3" class="clip scene" data-start="29.152" data-duration="13.868" data-track-index="1" data-track-kind="graphics" style="z-index:3">
+      <div class="sc-inner" id="in-S3">
+        <div class="chapter">S3 · THE PLAN</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d26" transform="translate(620,600) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d27" transform="translate(620,400) scale(1)"><path pathLength="1" d="M-80 30 Q-120 30 -116 -4 Q-112 -34 -78 -32 Q-70 -78 -20 -76 Q24 -74 34 -40 Q80 -52 92 -10 Q120 -6 116 18 Q112 32 90 30 Z" fill="none" stroke="#8a9099" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d28" transform="translate(620,400) scale(1)"><line pathLength="1" x1="-30" y1="-30" x2="30" y2="30" fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="30" y1="-30" x2="-30" y2="30" fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(620,500) scale(1)"><g id="p29"><text x="0" y="0" fill="#e5534b" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">NO CLOUD</text></g></g><g id="d30" transform="translate(1000,430) scale(1)"><rect pathLength="1" x="-16" y="-16" width="32" height="32" rx="4" fill="none" stroke="#f5b301" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d31" transform="translate(1000,430) scale(1)"><path pathLength="1" d="M-10 0 L-3 8 L12 -10" fill="none" stroke="#f5b301" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d33" transform="translate(1000,540) scale(1)"><rect pathLength="1" x="-16" y="-16" width="32" height="32" rx="4" fill="none" stroke="#f5b301" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d34" transform="translate(1000,540) scale(1)"><path pathLength="1" d="M-10 0 L-3 8 L12 -10" fill="none" stroke="#f5b301" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d36" transform="translate(1000,650) scale(1)"><rect pathLength="1" x="-16" y="-16" width="32" height="32" rx="4" fill="none" stroke="#f5b301" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d37" transform="translate(1000,650) scale(1)"><path pathLength="1" d="M-10 0 L-3 8 L12 -10" fill="none" stroke="#f5b301" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <div id="h25" class="heading" style="top:110px"><span>THE PLAN</span><i></i></div><div id="t32" class="label" style="left:1040px;top:405px;color:#e8e6e1;font-size:40px">Run a model locally</div><div id="t35" class="label" style="left:1040px;top:515px;color:#e8e6e1;font-size:40px">Use it in real work</div><div id="t38" class="label" style="left:1040px;top:625px;color:#e8e6e1;font-size:40px">Replace API calls?</div>
+      </div>
+    </div>
+    <div id="scene-S4" class="clip scene" data-start="43.02" data-duration="9.764" data-track-index="1" data-track-kind="graphics" style="z-index:4">
+      <div class="sc-inner" id="in-S4">
+        <div class="chapter">S4 · WHY 1: PRIVACY</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d40" transform="translate(560,560) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d41" transform="translate(670,560) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d42" transform="translate(780,560) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(670,640) scale(1)"><g id="p43"><text x="0" y="0" fill="#8a9099" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">CLIENT DATA   CONTRACTS   INVOICES</text></g></g><g id="d44" transform="translate(670,440) scale(1)"><rect pathLength="1" x="-32" y="-8" width="64" height="52" rx="8" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M-20 -8 L-20 -28 Q-20 -50 0 -50 Q20 -50 20 -28 L20 -8" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle pathLength="1" cx="0" cy="16" r="5" fill="none" stroke="#f5b301" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d45" transform="translate(0,0) scale(1)"><line pathLength="1" x1="480" y1="690" x2="860" y2="690" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(670,740) scale(1)"><g id="p46"><text x="0" y="0" fill="#f5b301" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">STAYS ON MY DESK</text></g></g><g id="d47" transform="translate(0,0) scale(1)"><line pathLength="1" x1="960" y1="380" x2="960" y2="760" fill="none" stroke="#8a9099" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d48" transform="translate(1280,520) scale(1)"><path pathLength="1" d="M-80 30 Q-120 30 -116 -4 Q-112 -34 -78 -32 Q-70 -78 -20 -76 Q24 -74 34 -40 Q80 -52 92 -10 Q120 -6 116 18 Q112 32 90 30 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1400,450) scale(1)"><g id="p49"><path pathLength="1" d="M-12 -16 Q-12 -32 4 -32 Q20 -32 20 -18 Q20 -6 4 0 L4 10" fill="none" stroke="#e5534b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle pathLength="1" cx="4" cy="24" r="2.5" fill="none" stroke="#e5534b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(1280,740) scale(1)"><g id="p50"><text x="0" y="0" fill="#5ec8f0" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">TRUST THE POLICY?</text></g></g></svg>
+        <div id="h39" class="heading" style="top:110px"><span>1  PRIVACY</span><i></i></div>
+      </div>
+    </div>
+    <div id="scene-S5" class="clip scene" data-start="52.784" data-duration="11.852" data-track-index="1" data-track-kind="graphics" style="z-index:5">
+      <div class="sc-inner" id="in-S5">
+        <div class="chapter">S5 · WHY 2: COST</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d70" transform="translate(595,360) scale(0.9)"><path pathLength="1" d="M-80 30 Q-120 30 -116 -4 Q-112 -34 -78 -32 Q-70 -78 -20 -76 Q24 -74 34 -40 Q80 -52 92 -10 Q120 -6 116 18 Q112 32 90 30 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(470,470) scale(1)"><g id="p52"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(520,470) scale(1)"><g id="p53"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(570,470) scale(1)"><g id="p54"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(620,470) scale(1)"><g id="p55"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(670,470) scale(1)"><g id="p56"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(720,470) scale(1)"><g id="p57"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(470,520) scale(1)"><g id="p58"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(520,520) scale(1)"><g id="p59"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(570,520) scale(1)"><g id="p60"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(620,520) scale(1)"><g id="p61"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(670,520) scale(1)"><g id="p62"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(720,520) scale(1)"><g id="p63"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(470,570) scale(1)"><g id="p64"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(520,570) scale(1)"><g id="p65"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(570,570) scale(1)"><g id="p66"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(620,570) scale(1)"><g id="p67"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(670,570) scale(1)"><g id="p68"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(720,570) scale(1)"><g id="p69"><circle pathLength="1" cx="0" cy="0" r="16" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M5 -7 Q0 -11 -5 -7 Q-8 -2 0 0 Q8 2 5 7 Q0 11 -5 7" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(595,690) scale(1)"><g id="p71"><text x="0" y="0" fill="#e5534b" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">EVERY CALL IS BILLED</text></g></g><g id="d72" transform="translate(0,0) scale(1)"><line pathLength="1" x1="960" y1="330" x2="960" y2="760" fill="none" stroke="#8a9099" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d73" transform="translate(1320,530) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1470,500) scale(1)"><g id="p74"><path pathLength="1" d="M8 -40 L-18 6 L2 6 L-8 40 L20 -8 L0 -8 Z" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g><g id="d75" transform="translate(1320,380) scale(1)"><path pathLength="1" d="M40 -8 A40 40 0 1 0 28 28" fill="none" stroke="#5ec8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path pathLength="1" d="M50 -30 L40 -6 L16 -16" fill="none" stroke="#5ec8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1320,690) scale(1)"><g id="p76"><text x="0" y="0" fill="#f5b301" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">ONLY MY ELECTRICITY</text></g></g></svg>
+        <div id="h51" class="heading" style="top:110px"><span>2  COST</span><i></i></div>
+      </div>
+    </div>
+    <div id="scene-S6" class="clip scene" data-start="64.636" data-duration="9.86" data-track-index="1" data-track-kind="graphics" style="z-index:6">
+      <div class="sc-inner" id="in-S6">
+        <div class="chapter">S6 · WHY 3: UNDERSTANDING</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d78" transform="translate(700,540) scale(1)"><rect pathLength="1" x="-36" y="-60" width="72" height="120" rx="12" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect pathLength="1" x="-16" y="-40" width="32" height="44" rx="6" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(700,540) scale(1)"><g id="p79"><rect fill-opacity="0" pathLength="1" x="-16" y="4" width="32" height="44" rx="6" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g><g id="d80" transform="translate(960,540) scale(1.3)"><path pathLength="1" d="M-24 6 Q-40 -12 -36 -34 Q-28 -62 0 -62 Q28 -62 36 -34 Q40 -12 24 6 L20 24 L-20 24 Z" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-16" y1="36" x2="16" y2="36" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-10" y1="48" x2="10" y2="48" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d81" transform="translate(1260,640) scale(1)"><rect pathLength="1" x="-110" y="-20" width="220" height="50" rx="8" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d82" transform="translate(1260,560) scale(1)"><rect pathLength="1" x="-110" y="-20" width="220" height="50" rx="8" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d83" transform="translate(1260,480) scale(1)"><rect pathLength="1" x="-110" y="-20" width="220" height="50" rx="8" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1260,720) scale(1)"><g id="p84"><text x="0" y="0" fill="#8a9099" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">INTERFACE · ENGINE · MODEL</text></g></g></svg>
+        <div id="h77" class="heading" style="top:110px"><span>3  UNDERSTANDING</span><i></i></div>
+      </div>
+    </div>
+    <div id="scene-S7" class="clip scene" data-start="74.496" data-duration="8.9" data-track-index="1" data-track-kind="graphics" style="z-index:7">
+      <div class="sc-inner" id="in-S7">
+        <div class="chapter">S7 · THE MACHINE</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d87" transform="translate(480,400) scale(1)"><rect pathLength="1" x="-20" y="-20" width="466" height="250" rx="12" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(477,397) scale(1)"><g id="p88"><rect x="0" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p89"><rect x="36" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p90"><rect x="72" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p91"><rect x="108" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p92"><rect x="144" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p93"><rect x="180" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p94"><rect x="216" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p95"><rect x="252" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p96"><rect x="288" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p97"><rect x="324" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p98"><rect x="360" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p99"><rect x="396" y="0" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p100"><rect x="0" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p101"><rect x="36" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p102"><rect x="72" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p103"><rect x="108" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p104"><rect x="144" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p105"><rect x="180" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p106"><rect x="216" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p107"><rect x="252" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p108"><rect x="288" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p109"><rect x="324" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p110"><rect x="360" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p111"><rect x="396" y="36" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p112"><rect x="0" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p113"><rect x="36" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p114"><rect x="72" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p115"><rect x="108" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p116"><rect x="144" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p117"><rect x="180" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p118"><rect x="216" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p119"><rect x="252" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p120"><rect x="288" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p121"><rect x="324" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p122"><rect x="360" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p123"><rect x="396" y="72" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p124"><rect x="0" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p125"><rect x="36" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p126"><rect x="72" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p127"><rect x="108" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p128"><rect x="144" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p129"><rect x="180" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p130"><rect x="216" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p131"><rect x="252" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p132"><rect x="288" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p133"><rect x="324" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p134"><rect x="360" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p135"><rect x="396" y="108" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p136"><rect x="0" y="144" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p137"><rect x="36" y="144" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p138"><rect x="72" y="144" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p139"><rect x="108" y="144" width="30" height="30" rx="3" fill="#f5b301" stroke="#f5b301" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p140"><rect x="144" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p141"><rect x="180" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p142"><rect x="216" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p143"><rect x="252" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p144"><rect x="288" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p145"><rect x="324" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p146"><rect x="360" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p147"><rect x="396" y="144" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p148"><rect x="0" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p149"><rect x="36" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p150"><rect x="72" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p151"><rect x="108" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p152"><rect x="144" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p153"><rect x="180" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p154"><rect x="216" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p155"><rect x="252" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p156"><rect x="288" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p157"><rect x="324" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p158"><rect x="360" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(477,397) scale(1)"><g id="p159"><rect x="396" y="180" width="30" height="30" rx="3" fill="none" stroke="#8a9099" stroke-width="2"/></g></g><g transform="translate(690,680) scale(1)"><g id="p160"><text x="0" y="0" fill="#f5b301" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">MODEL</text></g></g></svg>
+        <div id="h85" class="heading" style="top:110px"><span>THE MODEL MUST FIT IN MEMORY</span><i></i></div><div id="g86" class="gap" style="left:980px;top:560px">[CONFIRM: machine · memory · price]</div>
+      </div>
+    </div>
+    <div id="scene-S8" class="clip scene" data-start="83.396" data-duration="13.58" data-track-index="1" data-track-kind="graphics" style="z-index:8">
+      <div class="sc-inner" id="in-S8">
+        <div class="chapter">S8 · TWO PATHS</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d164" transform="translate(520,480) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d165" transform="translate(0,0) scale(1)"><path pathLength="1" d="M630 480 L760 480 L760 380 L900 380" fill="none" stroke="#8a9099" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d166" transform="translate(0,0) scale(1)"><path pathLength="1" d="M760 480 L760 580 L900 580" fill="none" stroke="#8a9099" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(920,392) scale(1)"><g id="p167"><text x="0" y="0" fill="#f5b301" font-size="34" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="2">LM STUDIO</text></g></g><g transform="translate(920,432) scale(1)"><g id="p168"><text x="0" y="0" fill="#8a9099" font-size="28" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="2">ALL IN ONE · CHAT WINDOW</text></g></g><g transform="translate(920,592) scale(1)"><g id="p169"><text x="0" y="0" fill="#5ec8f0" font-size="34" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="2">OLLAMA</text></g></g><g transform="translate(920,632) scale(1)"><g id="p170"><text x="0" y="0" fill="#8a9099" font-size="28" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="2">OPEN SOURCE · PLUG IN ANYTHING</text></g></g><g transform="translate(1460,776) scale(0.5)"><g id="p171"><line pathLength="1" x1="-30" y1="-30" x2="30" y2="30" fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="30" y1="-30" x2="-30" y2="30" fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+        <div id="h161" class="heading" style="top:110px"><span>TWO PATHS</span><i></i></div><div id="t162" class="label" style="left:560px;top:760px;color:#e5534b;font-size:34px">base_url = &quot;https://api.…&quot;</div><div id="t163" class="label" style="left:560px;top:820px;color:#4fd18b;font-size:34px">base_url = &quot;http://localhost/v1&quot;</div>
+      </div>
+    </div>
+    <div id="scene-S9" class="clip scene" data-start="96.976" data-duration="10.724" data-track-index="1" data-track-kind="graphics" style="z-index:9">
+      <div class="sc-inner" id="in-S9">
+        <div class="chapter">S9 · TEST 1 AND THE CATCH</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d173" transform="translate(640,540) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(640,630) scale(1)"><g id="p174"><text x="0" y="0" fill="#f5b301" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">TEST 1 · RESEARCH</text></g></g><g id="d175" transform="translate(0,0) scale(1)"><path pathLength="1" d="M760 540 L960 540 L960 380 L1160 380" fill="none" stroke="#f5b301" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d176" transform="translate(1220,380) scale(1)"><circle pathLength="1" cx="-6" cy="-6" r="22" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="30" y2="30" fill="none" stroke="#e8e6e1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1290,388) scale(1)"><g id="p177"><text x="0" y="0" fill="#e8e6e1" font-size="28" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="2">SEARCH ENGINE</text></g></g><g id="d178" transform="translate(0,0) scale(1)"><path pathLength="1" d="M760 540 L960 540 L960 540 L1160 540" fill="none" stroke="#f5b301" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d179" transform="translate(1220,540) scale(1)"><rect pathLength="1" x="-40" y="-30" width="80" height="60" rx="6" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-40" y1="-16" x2="40" y2="-16" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1290,548) scale(1)"><g id="p180"><text x="0" y="0" fill="#e8e6e1" font-size="28" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="2">WEBSITES</text></g></g><g id="d181" transform="translate(0,0) scale(1)"><path pathLength="1" d="M760 540 L960 540 L960 700 L1160 700" fill="none" stroke="#f5b301" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d182" transform="translate(1220,700) scale(1)"><rect pathLength="1" x="-44" y="-6" width="88" height="34" rx="6" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-24" y1="-6" x2="-34" y2="-34" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="24" y1="-6" x2="34" y2="-34" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1290,708) scale(1)"><g id="p183"><text x="0" y="0" fill="#e8e6e1" font-size="28" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="2">INTERNET PROVIDER</text></g></g></svg>
+        <div id="h172" class="heading" style="top:110px"><span>LOCAL DOES NOT MEAN OFFLINE</span><i></i></div><div id="g184" class="gap" style="left:500px;top:760px">[PROOF: screen capture of the research run]</div>
+      </div>
+    </div>
+    <div id="scene-S10" class="clip scene" data-start="107.7" data-duration="9.26" data-track-index="1" data-track-kind="graphics" style="z-index:10">
+      <div class="sc-inner" id="in-S10">
+        <div class="chapter">S10 · TEST 2: PRIVATE DOCUMENTS</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d187" transform="translate(520,480) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d188" transform="translate(546,466) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d189" transform="translate(572,452) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d190" transform="translate(598,438) scale(1)"><path pathLength="1" d="M-30 -40 L14 -40 L30 -24 L30 40 L-30 40 Z M14 -40 L14 -24 L30 -24" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="-6" x2="18" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="8" x2="18" y2="8" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-18" y1="22" x2="8" y2="22" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d191" transform="translate(0,0) scale(1)"><path pathLength="1" d="M680 480 L1000 480" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d192" transform="translate(0,0) scale(1)"><path pathLength="1" d="M980 466 L1000 480 L980 494" fill="none" stroke="#f5b301" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d193" transform="translate(1160,480) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d194" transform="translate(1160,300) scale(0.7)"><path pathLength="1" d="M-80 30 Q-120 30 -116 -4 Q-112 -34 -78 -32 Q-70 -78 -20 -76 Q24 -74 34 -40 Q80 -52 92 -10 Q120 -6 116 18 Q112 32 90 30 Z" fill="none" stroke="#8a9099" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d195" transform="translate(1160,300) scale(0.7)"><line pathLength="1" x1="-30" y1="-30" x2="30" y2="30" fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="30" y1="-30" x2="-30" y2="30" fill="none" stroke="#e5534b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1160,580) scale(1)"><g id="p196"><text x="0" y="0" fill="#5ec8f0" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">NOTHING LEAVES THE MACHINE</text></g></g></svg>
+        <div id="h185" class="heading" style="top:110px"><span>TEST 2 · PRIVATE DOCUMENTS</span><i></i></div><div id="g186" class="gap" style="left:760px;top:700px">[PROOF: docs · minutes · accuracy]</div>
+      </div>
+    </div>
+    <div id="scene-S11" class="clip scene" data-start="116.96" data-duration="8.276" data-track-index="1" data-track-kind="graphics" style="z-index:11">
+      <div class="sc-inner" id="in-S11">
+        <div class="chapter">S11 · DAY-ONE VERDICT</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g transform="translate(960,290) scale(1)"><g id="p199"><text x="0" y="0" fill="#f5b301" font-size="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">YES AND NO</text></g></g><g transform="translate(1040,390) scale(1)"><g id="p200"><text x="0" y="0" fill="#5ec8f0" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">LOCAL</text><text x="260" y="0" fill="#e5534b" font-size="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">API</text></g></g><g transform="translate(950,440) scale(1)"><g id="p202"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1210,440) scale(1)"><g id="p203"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(994,440) scale(1)"><g id="p204"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1254,440) scale(1)"><g id="p205"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1038,440) scale(1)"><g id="p206"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1298,440) scale(1)"><g id="p207"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1082,440) scale(1)"><g id="p208"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1342,440) scale(1)"><g id="p209"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1126,440) scale(1)"><g id="p210"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1386,440) scale(1)"><g id="p211"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(950,560) scale(1)"><g id="p213"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1210,560) scale(1)"><g id="p214"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(994,560) scale(1)"><g id="p215"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1254,560) scale(1)"><g id="p216"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1038,560) scale(1)"><g id="p217"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1298,560) scale(1)"><g id="p218"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1082,560) scale(1)"><g id="p219"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1342,560) scale(1)"><g id="p220"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1126,560) scale(1)"><g id="p221"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1386,560) scale(1)"><g id="p222"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(950,680) scale(1)"><g id="p224"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1210,680) scale(1)"><g id="p225"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(994,680) scale(1)"><g id="p226"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1254,680) scale(1)"><g id="p227"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1038,680) scale(1)"><g id="p228"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1298,680) scale(1)"><g id="p229"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1082,680) scale(1)"><g id="p230"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1342,680) scale(1)"><g id="p231"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1126,680) scale(1)"><g id="p232"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#5ec8f0" stroke-width="2.5" stroke-dasharray="5 4"/></g></g><g transform="translate(1386,680) scale(1)"><g id="p233"><rect x="0" y="0" width="34" height="34" rx="4" fill="none" stroke="#e5534b" stroke-width="2.5" stroke-dasharray="5 4"/></g></g></svg>
+        <div id="h197" class="heading" style="top:110px"><span>DAY 1 VERDICT</span><i></i></div><div id="g198" class="gap" style="left:1200px;top:770px">[CONFIRM: your scores]</div><div id="t201" class="label" style="left:560px;top:436px;color:#e8e6e1;font-size:40px">QUALITY</div><div id="t212" class="label" style="left:560px;top:556px;color:#e8e6e1;font-size:40px">SPEED</div><div id="t223" class="label" style="left:560px;top:676px;color:#e8e6e1;font-size:40px">COST</div>
+      </div>
+    </div>
+    <div id="scene-S12" class="clip scene" data-start="125.236" data-duration="12.456" data-track-index="1" data-track-kind="graphics" style="z-index:12">
+      <div class="sc-inner" id="in-S12">
+        <div class="chapter">S12 · ASK AND CTA</div>
+        <svg class="art" viewBox="0 0 1920 1080" width="1920" height="1080" data-layout-allow-overflow><g id="d236" transform="translate(760,380) scale(1)"><path pathLength="1" d="M-90 -26 L90 -26 L90 22 L-50 22 L-70 40 L-66 22 L-90 22 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="-6" x2="50" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d237" transform="translate(880,480) scale(1)"><path pathLength="1" d="M-90 -26 L90 -26 L90 22 L-50 22 L-70 40 L-66 22 L-90 22 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="-6" x2="50" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g id="d238" transform="translate(760,580) scale(1)"><path pathLength="1" d="M-90 -26 L90 -26 L90 22 L-50 22 L-70 40 L-66 22 L-90 22 Z" fill="none" stroke="#e8e6e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="-6" x2="50" y2="-6" fill="none" stroke="#e8e6e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1340,480) scale(1)"><g id="p239"><text x="0" y="0" fill="#e8e6e1" font-size="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">BUILD THIS WITH US</text></g></g><g id="d240" transform="translate(1340,580) scale(1)"><rect pathLength="1" x="-110" y="-45" width="220" height="90" rx="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-70" y1="0" x2="-70" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="-50" y1="0" x2="-50" y2="18" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line pathLength="1" x1="10" y1="10" x2="60" y2="10" fill="none" stroke="#5ec8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(1340,680) scale(1)"><g id="p241"><text x="0" y="0" fill="#f5b301" font-size="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="2">DELIVERY PILOT</text></g></g></svg>
+        <div id="h234" class="heading" style="top:110px"><span>TELL ME IN THE COMMENTS</span><i></i></div><div id="t235" class="label" style="left:560px;top:780px;color:#f5b301;font-size:48px">skool.com/delivery-pilot-8938</div>
+      </div>
+    </div>
+      <div id="captions" data-track-kind="captions" data-layout-allow-caption-zone><div id="cap-S1-0" class="cap"><span id="cap-S1-0-0">Every</span> <span id="cap-S1-0-1">prompt</span> <span id="cap-S1-0-2">I</span> <span id="cap-S1-0-3">send</span> <span id="cap-S1-0-4">to</span> <span id="cap-S1-0-5">an</span> <span id="cap-S1-0-6">API</span> <span id="cap-S1-0-7">leaves</span> <span id="cap-S1-0-8">my</span> <span id="cap-S1-0-9">machine.</span></div><div id="cap-S1-1" class="cap"><span id="cap-S1-1-0">And</span> <span id="cap-S1-1-1">every</span> <span id="cap-S1-1-2">prompt</span> <span id="cap-S1-1-3">costs</span> <span id="cap-S1-1-4">money.</span></div><div id="cap-S1-2" class="cap"><span id="cap-S1-2-0">So</span> <span id="cap-S1-2-1">I</span> <span id="cap-S1-2-2">ran</span> <span id="cap-S1-2-3">an</span> <span id="cap-S1-2-4">experiment:</span></div><div id="cap-S1-3" class="cap"><span id="cap-S1-3-0">can</span> <span id="cap-S1-3-1">a</span> <span id="cap-S1-3-2">model</span> <span id="cap-S1-3-3">running</span> <span id="cap-S1-3-4">on</span> <span id="cap-S1-3-5">my</span> <span id="cap-S1-3-6">own</span> <span id="cap-S1-3-7">desk</span> <span id="cap-S1-3-8">replace</span> <span id="cap-S1-3-9">the</span></div><div id="cap-S1-4" class="cap"><span id="cap-S1-4-0">API?</span> <span id="cap-S1-4-1">Smart</span> <span id="cap-S1-4-2">move,</span> <span id="cap-S1-4-3">or</span> <span id="cap-S1-4-4">expensive</span> <span id="cap-S1-4-5">mistake.</span></div><div id="cap-S1-5" class="cap"><span id="cap-S1-5-0">Let&#39;s</span> <span id="cap-S1-5-1">find</span> <span id="cap-S1-5-2">out.</span></div><div id="cap-S2-0" class="cap"><span id="cap-S2-0-0">I&#39;m</span> <span id="cap-S2-0-1">a</span> <span id="cap-S2-0-2">Forward</span> <span id="cap-S2-0-3">Deployed</span> <span id="cap-S2-0-4">Engineer.</span></div><div id="cap-S2-1" class="cap"><span id="cap-S2-1-0">I</span> <span id="cap-S2-1-1">build</span> <span id="cap-S2-1-2">AI</span> <span id="cap-S2-1-3">systems</span> <span id="cap-S2-1-4">for</span> <span id="cap-S2-1-5">clients,</span> <span id="cap-S2-1-6">and</span> <span id="cap-S2-1-7">I</span> <span id="cap-S2-1-8">run</span> <span id="cap-S2-1-9">the</span></div><div id="cap-S2-2" class="cap"><span id="cap-S2-2-0">Delivery</span> <span id="cap-S2-2-1">Pilot</span> <span id="cap-S2-2-2">community.</span> <span id="cap-S2-2-3">Almost</span> <span id="cap-S2-2-4">all</span> <span id="cap-S2-2-5">of</span> <span id="cap-S2-2-6">it</span> <span id="cap-S2-2-7">runs</span> <span id="cap-S2-2-8">through</span> <span id="cap-S2-2-9">cloud</span></div><div id="cap-S2-3" class="cap"><span id="cap-S2-3-0">APIs.</span> <span id="cap-S2-3-1">Then</span> <span id="cap-S2-3-2">one</span> <span id="cap-S2-3-3">day,</span> <span id="cap-S2-3-4">a</span> <span id="cap-S2-3-5">client</span> <span id="cap-S2-3-6">document</span> <span id="cap-S2-3-7">was</span> <span id="cap-S2-3-8">about</span> <span id="cap-S2-3-9">to</span></div><div id="cap-S2-4" class="cap"><span id="cap-S2-4-0">go</span> <span id="cap-S2-4-1">into</span> <span id="cap-S2-4-2">a</span> <span id="cap-S2-4-3">prompt,</span> <span id="cap-S2-4-4">and</span> <span id="cap-S2-4-5">I</span> <span id="cap-S2-4-6">paused</span> <span id="cap-S2-4-7">before</span> <span id="cap-S2-4-8">pressing</span> <span id="cap-S2-4-9">send.</span></div><div id="cap-S3-0" class="cap"><span id="cap-S3-0-0">So</span> <span id="cap-S3-0-1">this</span> <span id="cap-S3-0-2">is</span> <span id="cap-S3-0-3">local</span> <span id="cap-S3-0-4">AI</span> <span id="cap-S3-0-5">versus</span> <span id="cap-S3-0-6">API,</span></div><div id="cap-S3-1" class="cap"><span id="cap-S3-1-0">beginner</span> <span id="cap-S3-1-1">edition.</span> <span id="cap-S3-1-2">The</span> <span id="cap-S3-1-3">plan</span> <span id="cap-S3-1-4">is</span> <span id="cap-S3-1-5">simple.</span></div><div id="cap-S3-2" class="cap"><span id="cap-S3-2-0">Run</span> <span id="cap-S3-2-1">a</span> <span id="cap-S3-2-2">capable</span> <span id="cap-S3-2-3">model</span> <span id="cap-S3-2-4">on</span> <span id="cap-S3-2-5">my</span> <span id="cap-S3-2-6">own</span> <span id="cap-S3-2-7">machine,</span></div><div id="cap-S3-3" class="cap"><span id="cap-S3-3-0">with</span> <span id="cap-S3-3-1">no</span> <span id="cap-S3-3-2">cloud.</span> <span id="cap-S3-3-3">Use</span> <span id="cap-S3-3-4">it</span> <span id="cap-S3-3-5">in</span> <span id="cap-S3-3-6">real</span> <span id="cap-S3-3-7">client</span> <span id="cap-S3-3-8">work.</span></div><div id="cap-S3-4" class="cap"><span id="cap-S3-4-0">And</span> <span id="cap-S3-4-1">see</span> <span id="cap-S3-4-2">which</span> <span id="cap-S3-4-3">API</span> <span id="cap-S3-4-4">calls</span> <span id="cap-S3-4-5">it</span> <span id="cap-S3-4-6">can</span> <span id="cap-S3-4-7">actually</span> <span id="cap-S3-4-8">replace.</span></div><div id="cap-S4-0" class="cap"><span id="cap-S4-0-0">Three</span> <span id="cap-S4-0-1">reasons.</span> <span id="cap-S4-0-2">One:</span> <span id="cap-S4-0-3">privacy.</span></div><div id="cap-S4-1" class="cap"><span id="cap-S4-1-0">Client</span> <span id="cap-S4-1-1">data,</span> <span id="cap-S4-1-2">contracts</span> <span id="cap-S4-1-3">and</span> <span id="cap-S4-1-4">invoices.</span></div><div id="cap-S4-2" class="cap"><span id="cap-S4-2-0">Things</span> <span id="cap-S4-2-1">I</span> <span id="cap-S4-2-2">would</span> <span id="cap-S4-2-3">rather</span> <span id="cap-S4-2-4">keep</span> <span id="cap-S4-2-5">on</span> <span id="cap-S4-2-6">my</span> <span id="cap-S4-2-7">own</span> <span id="cap-S4-2-8">desk,</span></div><div id="cap-S4-3" class="cap"><span id="cap-S4-3-0">whatever</span> <span id="cap-S4-3-1">the</span> <span id="cap-S4-3-2">privacy</span> <span id="cap-S4-3-3">policy</span> <span id="cap-S4-3-4">says.</span></div><div id="cap-S5-0" class="cap"><span id="cap-S5-0-0">Two:</span> <span id="cap-S5-0-1">cost.</span> <span id="cap-S5-0-2">With</span> <span id="cap-S5-0-3">an</span> <span id="cap-S5-0-4">API,</span> <span id="cap-S5-0-5">every</span> <span id="cap-S5-0-6">loop</span> <span id="cap-S5-0-7">of</span> <span id="cap-S5-0-8">an</span> <span id="cap-S5-0-9">agent</span></div><div id="cap-S5-1" class="cap"><span id="cap-S5-1-0">is</span> <span id="cap-S5-1-1">a</span> <span id="cap-S5-1-2">line</span> <span id="cap-S5-1-3">on</span> <span id="cap-S5-1-4">the</span> <span id="cap-S5-1-5">bill,</span> <span id="cap-S5-1-6">so</span> <span id="cap-S5-1-7">I</span> <span id="cap-S5-1-8">think</span> <span id="cap-S5-1-9">twice</span></div><div id="cap-S5-2" class="cap"><span id="cap-S5-2-0">before</span> <span id="cap-S5-2-1">I</span> <span id="cap-S5-2-2">press</span> <span id="cap-S5-2-3">send.</span></div><div id="cap-S5-3" class="cap"><span id="cap-S5-3-0">Locally,</span> <span id="cap-S5-3-1">the</span> <span id="cap-S5-3-2">cost</span> <span id="cap-S5-3-3">is</span> <span id="cap-S5-3-4">my</span> <span id="cap-S5-3-5">electricity,</span> <span id="cap-S5-3-6">and</span> <span id="cap-S5-3-7">I</span> <span id="cap-S5-3-8">can</span> <span id="cap-S5-3-9">loop</span></div><div id="cap-S5-4" class="cap"><span id="cap-S5-4-0">as</span> <span id="cap-S5-4-1">much</span> <span id="cap-S5-4-2">as</span> <span id="cap-S5-4-3">I</span> <span id="cap-S5-4-4">want.</span></div><div id="cap-S6-0" class="cap"><span id="cap-S6-0-0">Three:</span> <span id="cap-S6-0-1">understanding.</span> <span id="cap-S6-0-2">I</span> <span id="cap-S6-0-3">use</span> <span id="cap-S6-0-4">these</span> <span id="cap-S6-0-5">models</span> <span id="cap-S6-0-6">every</span> <span id="cap-S6-0-7">day</span> <span id="cap-S6-0-8">like</span> <span id="cap-S6-0-9">a</span></div><div id="cap-S6-1" class="cap"><span id="cap-S6-1-0">light</span> <span id="cap-S6-1-1">switch.</span> <span id="cap-S6-1-2">I</span> <span id="cap-S6-1-3">press</span> <span id="cap-S6-1-4">it,</span> <span id="cap-S6-1-5">it</span> <span id="cap-S6-1-6">works.</span></div><div id="cap-S6-2" class="cap"><span id="cap-S6-2-0">I</span> <span id="cap-S6-2-1">want</span> <span id="cap-S6-2-2">to</span> <span id="cap-S6-2-3">open</span> <span id="cap-S6-2-4">the</span> <span id="cap-S6-2-5">box</span> <span id="cap-S6-2-6">and</span> <span id="cap-S6-2-7">see</span> <span id="cap-S6-2-8">how</span> <span id="cap-S6-2-9">the</span></div><div id="cap-S6-3" class="cap"><span id="cap-S6-3-0">parts</span> <span id="cap-S6-3-1">fit</span> <span id="cap-S6-3-2">together.</span></div><div id="cap-S7-0" class="cap"><span id="cap-S7-0-0">For</span> <span id="cap-S7-0-1">local</span> <span id="cap-S7-0-2">AI,</span> <span id="cap-S7-0-3">the</span> <span id="cap-S7-0-4">number</span> <span id="cap-S7-0-5">that</span> <span id="cap-S7-0-6">matters</span> <span id="cap-S7-0-7">most</span> <span id="cap-S7-0-8">is</span> <span id="cap-S7-0-9">memory.</span></div><div id="cap-S7-1" class="cap"><span id="cap-S7-1-0">The</span> <span id="cap-S7-1-1">whole</span> <span id="cap-S7-1-2">model</span> <span id="cap-S7-1-3">has</span> <span id="cap-S7-1-4">to</span> <span id="cap-S7-1-5">fit</span> <span id="cap-S7-1-6">inside</span> <span id="cap-S7-1-7">it.</span></div><div id="cap-S7-2" class="cap"><span id="cap-S7-2-0">Here</span> <span id="cap-S7-2-1">is</span> <span id="cap-S7-2-2">my</span> <span id="cap-S7-2-3">setup,</span> <span id="cap-S7-2-4">and</span> <span id="cap-S7-2-5">what</span> <span id="cap-S7-2-6">it</span> <span id="cap-S7-2-7">cost</span> <span id="cap-S7-2-8">me.</span></div><div id="cap-S8-0" class="cap"><span id="cap-S8-0-0">There</span> <span id="cap-S8-0-1">are</span> <span id="cap-S8-0-2">two</span> <span id="cap-S8-0-3">common</span> <span id="cap-S8-0-4">ways</span> <span id="cap-S8-0-5">to</span> <span id="cap-S8-0-6">host</span> <span id="cap-S8-0-7">a</span> <span id="cap-S8-0-8">model.</span></div><div id="cap-S8-1" class="cap"><span id="cap-S8-1-0">LM</span> <span id="cap-S8-1-1">Studio,</span> <span id="cap-S8-1-2">an</span> <span id="cap-S8-1-3">all-in-one</span> <span id="cap-S8-1-4">app</span> <span id="cap-S8-1-5">with</span> <span id="cap-S8-1-6">a</span> <span id="cap-S8-1-7">chat</span> <span id="cap-S8-1-8">window.</span></div><div id="cap-S8-2" class="cap"><span id="cap-S8-2-0">Or</span> <span id="cap-S8-2-1">Ollama,</span> <span id="cap-S8-2-2">open</span> <span id="cap-S8-2-3">source</span> <span id="cap-S8-2-4">and</span> <span id="cap-S8-2-5">built</span> <span id="cap-S8-2-6">for</span> <span id="cap-S8-2-7">tinkering.</span></div><div id="cap-S8-3" class="cap"><span id="cap-S8-3-0">Both</span> <span id="cap-S8-3-1">can</span> <span id="cap-S8-3-2">serve</span> <span id="cap-S8-3-3">an</span> <span id="cap-S8-3-4">API</span> <span id="cap-S8-3-5">on</span> <span id="cap-S8-3-6">localhost,</span></div><div id="cap-S8-4" class="cap"><span id="cap-S8-4-0">so</span> <span id="cap-S8-4-1">my</span> <span id="cap-S8-4-2">code</span> <span id="cap-S8-4-3">barely</span> <span id="cap-S8-4-4">changes.</span></div><div id="cap-S9-0" class="cap"><span id="cap-S9-0-0">Test</span> <span id="cap-S9-0-1">one:</span> <span id="cap-S9-0-2">a</span> <span id="cap-S9-0-3">research</span> <span id="cap-S9-0-4">task.</span></div><div id="cap-S9-1" class="cap"><span id="cap-S9-1-0">And</span> <span id="cap-S9-1-1">here</span> <span id="cap-S9-1-2">is</span> <span id="cap-S9-1-3">the</span> <span id="cap-S9-1-4">catch.</span></div><div id="cap-S9-2" class="cap"><span id="cap-S9-2-0">The</span> <span id="cap-S9-2-1">moment</span> <span id="cap-S9-2-2">the</span> <span id="cap-S9-2-3">model</span> <span id="cap-S9-2-4">is</span> <span id="cap-S9-2-5">allowed</span> <span id="cap-S9-2-6">to</span> <span id="cap-S9-2-7">search</span> <span id="cap-S9-2-8">the</span> <span id="cap-S9-2-9">web,</span></div><div id="cap-S9-3" class="cap"><span id="cap-S9-3-0">my</span> <span id="cap-S9-3-1">question</span> <span id="cap-S9-3-2">leaves</span> <span id="cap-S9-3-3">the</span> <span id="cap-S9-3-4">machine</span> <span id="cap-S9-3-5">anyway.</span></div><div id="cap-S9-4" class="cap"><span id="cap-S9-4-0">Local</span> <span id="cap-S9-4-1">does</span> <span id="cap-S9-4-2">not</span> <span id="cap-S9-4-3">mean</span> <span id="cap-S9-4-4">offline.</span></div><div id="cap-S10-0" class="cap"><span id="cap-S10-0-0">Test</span> <span id="cap-S10-0-1">two:</span> <span id="cap-S10-0-2">the</span> <span id="cap-S10-0-3">work</span> <span id="cap-S10-0-4">I</span> <span id="cap-S10-0-5">would</span> <span id="cap-S10-0-6">never</span> <span id="cap-S10-0-7">send</span> <span id="cap-S10-0-8">to</span> <span id="cap-S10-0-9">an</span></div><div id="cap-S10-1" class="cap"><span id="cap-S10-1-0">API.</span> <span id="cap-S10-1-1">Private</span> <span id="cap-S10-1-2">documents,</span> <span id="cap-S10-1-3">processed</span> <span id="cap-S10-1-4">on</span> <span id="cap-S10-1-5">my</span> <span id="cap-S10-1-6">own</span> <span id="cap-S10-1-7">desk.</span></div><div id="cap-S10-2" class="cap"><span id="cap-S10-2-0">This</span> <span id="cap-S10-2-1">is</span> <span id="cap-S10-2-2">where</span> <span id="cap-S10-2-3">local</span> <span id="cap-S10-2-4">AI</span> <span id="cap-S10-2-5">earns</span> <span id="cap-S10-2-6">its</span> <span id="cap-S10-2-7">place.</span></div><div id="cap-S11-0" class="cap"><span id="cap-S11-0-0">So,</span> <span id="cap-S11-0-1">the</span> <span id="cap-S11-0-2">verdict</span> <span id="cap-S11-0-3">after</span> <span id="cap-S11-0-4">day</span> <span id="cap-S11-0-5">one.</span></div><div id="cap-S11-1" class="cap"><span id="cap-S11-1-0">Yes</span> <span id="cap-S11-1-1">and</span> <span id="cap-S11-1-2">no.</span> <span id="cap-S11-1-3">Here</span> <span id="cap-S11-1-4">is</span> <span id="cap-S11-1-5">the</span> <span id="cap-S11-1-6">scorecard:</span></div><div id="cap-S11-2" class="cap"><span id="cap-S11-2-0">quality,</span> <span id="cap-S11-2-1">speed</span> <span id="cap-S11-2-2">and</span> <span id="cap-S11-2-3">cost,</span> <span id="cap-S11-2-4">local</span> <span id="cap-S11-2-5">against</span> <span id="cap-S11-2-6">the</span> <span id="cap-S11-2-7">API.</span></div><div id="cap-S12-0" class="cap"><span id="cap-S12-0-0">If</span> <span id="cap-S12-0-1">you</span> <span id="cap-S12-0-2">run</span> <span id="cap-S12-0-3">models</span> <span id="cap-S12-0-4">locally,</span> <span id="cap-S12-0-5">tell</span> <span id="cap-S12-0-6">me</span> <span id="cap-S12-0-7">what</span> <span id="cap-S12-0-8">I</span> <span id="cap-S12-0-9">got</span></div><div id="cap-S12-1" class="cap"><span id="cap-S12-1-0">wrong</span> <span id="cap-S12-1-1">in</span> <span id="cap-S12-1-2">the</span> <span id="cap-S12-1-3">comments.</span></div><div id="cap-S12-2" class="cap"><span id="cap-S12-2-0">And</span> <span id="cap-S12-2-1">if</span> <span id="cap-S12-2-2">you</span> <span id="cap-S12-2-3">want</span> <span id="cap-S12-2-4">to</span> <span id="cap-S12-2-5">build</span> <span id="cap-S12-2-6">this</span> <span id="cap-S12-2-7">with</span> <span id="cap-S12-2-8">us,</span></div><div id="cap-S12-3" class="cap"><span id="cap-S12-3-0">join</span> <span id="cap-S12-3-1">the</span> <span id="cap-S12-3-2">Delivery</span> <span id="cap-S12-3-3">Pilot</span> <span id="cap-S12-3-4">community.</span></div><div id="cap-S12-4" class="cap"><span id="cap-S12-4-0">The</span> <span id="cap-S12-4-1">link</span> <span id="cap-S12-4-2">is</span> <span id="cap-S12-4-3">below.</span></div></div>
+    <audio id="vo-S1" class="clip" src="assets/audio/vo/S1.mp3" data-start="0.5" data-duration="12.720" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S2" class="clip" src="assets/audio/vo/S2.mp3" data-start="14.32" data-duration="14.232" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S3" class="clip" src="assets/audio/vo/S3.mp3" data-start="29.652" data-duration="12.768" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S4" class="clip" src="assets/audio/vo/S4.mp3" data-start="43.52" data-duration="8.664" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S5" class="clip" src="assets/audio/vo/S5.mp3" data-start="53.284" data-duration="10.752" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S6" class="clip" src="assets/audio/vo/S6.mp3" data-start="65.136" data-duration="8.760" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S7" class="clip" src="assets/audio/vo/S7.mp3" data-start="74.996" data-duration="7.800" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S8" class="clip" src="assets/audio/vo/S8.mp3" data-start="83.896" data-duration="12.480" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S9" class="clip" src="assets/audio/vo/S9.mp3" data-start="97.476" data-duration="9.624" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S10" class="clip" src="assets/audio/vo/S10.mp3" data-start="108.2" data-duration="8.160" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S11" class="clip" src="assets/audio/vo/S11.mp3" data-start="117.46" data-duration="7.176" data-track-index="3" data-volume="1"></audio>
+    <audio id="vo-S12" class="clip" src="assets/audio/vo/S12.mp3" data-start="125.736" data-duration="8.856" data-track-index="3" data-volume="1"></audio>
+    <audio id="wh-S2" class="clip" src="assets/audio/whoosh.wav" data-start="13.570" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S3" class="clip" src="assets/audio/whoosh.wav" data-start="28.902" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S4" class="clip" src="assets/audio/whoosh.wav" data-start="42.770" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S5" class="clip" src="assets/audio/whoosh.wav" data-start="52.534" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S6" class="clip" src="assets/audio/whoosh.wav" data-start="64.386" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S7" class="clip" src="assets/audio/whoosh.wav" data-start="74.246" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S8" class="clip" src="assets/audio/whoosh.wav" data-start="83.146" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S9" class="clip" src="assets/audio/whoosh.wav" data-start="96.726" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S10" class="clip" src="assets/audio/whoosh.wav" data-start="107.450" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S11" class="clip" src="assets/audio/whoosh.wav" data-start="116.710" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+    <audio id="wh-S12" class="clip" src="assets/audio/whoosh.wav" data-start="124.986" data-duration="0.6" data-track-index="5" data-volume="0.35"></audio>
+      <audio id="music" class="clip" src="assets/audio/music-bed.mp3" data-start="0" data-duration="137.49" data-track-index="4" data-volume="0.55"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+tl.to("#in-S1",{opacity:0,duration:0.3},13.500);
+tl.fromTo("#in-S2",{opacity:0},{opacity:1,duration:0.35},13.82);tl.to("#in-S2",{opacity:0,duration:0.3},28.832);
+tl.fromTo("#in-S3",{opacity:0},{opacity:1,duration:0.35},29.152);tl.to("#in-S3",{opacity:0,duration:0.3},42.700);
+tl.fromTo("#in-S4",{opacity:0},{opacity:1,duration:0.35},43.02);tl.to("#in-S4",{opacity:0,duration:0.3},52.464);
+tl.fromTo("#in-S5",{opacity:0},{opacity:1,duration:0.35},52.784);tl.to("#in-S5",{opacity:0,duration:0.3},64.316);
+tl.fromTo("#in-S6",{opacity:0},{opacity:1,duration:0.35},64.636);tl.to("#in-S6",{opacity:0,duration:0.3},74.176);
+tl.fromTo("#in-S7",{opacity:0},{opacity:1,duration:0.35},74.496);tl.to("#in-S7",{opacity:0,duration:0.3},83.076);
+tl.fromTo("#in-S8",{opacity:0},{opacity:1,duration:0.35},83.396);tl.to("#in-S8",{opacity:0,duration:0.3},96.656);
+tl.fromTo("#in-S9",{opacity:0},{opacity:1,duration:0.35},96.976);tl.to("#in-S9",{opacity:0,duration:0.3},107.380);
+tl.fromTo("#in-S10",{opacity:0},{opacity:1,duration:0.35},107.7);tl.to("#in-S10",{opacity:0,duration:0.3},116.640);
+tl.fromTo("#in-S11",{opacity:0},{opacity:1,duration:0.35},116.96);tl.to("#in-S11",{opacity:0,duration:0.3},124.916);
+tl.fromTo("#in-S12",{opacity:0},{opacity:1,duration:0.35},125.236);tl.to("#in-S12",{opacity:0,duration:0.3},137.372);
+tl.set("#h1 span",{opacity:1},0);tl.set("#h1 i",{scaleX:1},0);
+tl.fromTo("#d2 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},0.795);tl.fromTo("#d2",{opacity:0},{opacity:1,duration:0.01},0.795);
+tl.fromTo("#d3 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},1.645);tl.fromTo("#d3",{opacity:0},{opacity:1,duration:0.01},1.645);
+tl.fromTo("#d4 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},2.22);tl.fromTo("#d4",{opacity:0},{opacity:1,duration:0.01},2.22);
+tl.fromTo("#p5",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},4.27);
+tl.fromTo("#p6",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},4.45);
+tl.fromTo("#p7",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},4.63);
+tl.fromTo("#p8",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},4.81);
+tl.fromTo("#p9",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},4.99);
+tl.fromTo("#d10 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},8.045);tl.fromTo("#d10",{opacity:0},{opacity:1,duration:0.01},8.045);
+tl.fromTo("#p11",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},8.345);
+tl.fromTo("#p12",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},9.607);
+tl.fromTo("#p13",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},11.12);
+tl.fromTo("#h14 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},13.97);tl.fromTo("#h14 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},14.170);
+tl.fromTo("#d15 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},16.266);tl.fromTo("#d15",{opacity:0},{opacity:1,duration:0.01},16.266);
+tl.fromTo("#p16",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},16.466);
+tl.fromTo("#d17 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},22.091);tl.fromTo("#d17",{opacity:0},{opacity:1,duration:0.01},22.091);
+tl.fromTo("#d18 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},22.291);tl.fromTo("#d18",{opacity:0},{opacity:1,duration:0.01},22.291);
+tl.fromTo("#d19 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},24.341);tl.fromTo("#d19",{opacity:0},{opacity:1,duration:0.01},24.341);
+tl.fromTo("#d20 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},24.491);tl.fromTo("#d20",{opacity:0},{opacity:1,duration:0.01},24.491);
+tl.fromTo("#d21 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},24.641);tl.fromTo("#d21",{opacity:0},{opacity:1,duration:0.01},24.641);
+tl.fromTo("#d22 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},25.716);tl.fromTo("#d22",{opacity:0},{opacity:1,duration:0.01},25.716);
+tl.fromTo("#d23 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},25.916);tl.fromTo("#d23",{opacity:0},{opacity:1,duration:0.01},25.916);
+tl.fromTo("#p24",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},26.503);
+tl.fromTo("#h25 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},29.302);tl.fromTo("#h25 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},29.502);
+tl.fromTo("#d26 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},30.157);tl.fromTo("#d26",{opacity:0},{opacity:1,duration:0.01},30.157);
+tl.fromTo("#d27 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},36.719);tl.fromTo("#d27",{opacity:0},{opacity:1,duration:0.01},36.719);
+tl.fromTo("#d28 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},37.019);tl.fromTo("#d28",{opacity:0},{opacity:1,duration:0.01},37.019);
+tl.fromTo("#p29",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},37.119);
+tl.fromTo("#d30 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},34.707);tl.fromTo("#d30",{opacity:0},{opacity:1,duration:0.01},34.707);
+tl.fromTo("#d31 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},34.957);tl.fromTo("#d31",{opacity:0},{opacity:1,duration:0.01},34.957);
+tl.fromTo("#t32",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},34.707);
+tl.fromTo("#d33 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},37.882);tl.fromTo("#d33",{opacity:0},{opacity:1,duration:0.01},37.882);
+tl.fromTo("#d34 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},38.132);tl.fromTo("#d34",{opacity:0},{opacity:1,duration:0.01},38.132);
+tl.fromTo("#t35",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},37.882);
+tl.fromTo("#d36 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},41.382);tl.fromTo("#d36",{opacity:0},{opacity:1,duration:0.01},41.382);
+tl.fromTo("#d37 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},41.632);tl.fromTo("#d37",{opacity:0},{opacity:1,duration:0.01},41.632);
+tl.fromTo("#t38",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},41.382);
+tl.fromTo("#h39 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},43.17);tl.fromTo("#h39 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},43.370);
+tl.fromTo("#d40 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},45.956);tl.fromTo("#d40",{opacity:0},{opacity:1,duration:0.01},45.956);
+tl.fromTo("#d41 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},46.406);tl.fromTo("#d41",{opacity:0},{opacity:1,duration:0.01},46.406);
+tl.fromTo("#d42 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},47.081);tl.fromTo("#d42",{opacity:0},{opacity:1,duration:0.01},47.081);
+tl.fromTo("#p43",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},45.756);
+tl.fromTo("#d44 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},48.856);tl.fromTo("#d44",{opacity:0},{opacity:1,duration:0.01},48.856);
+tl.fromTo("#d45 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},49.606);tl.fromTo("#d45",{opacity:0},{opacity:1,duration:0.01},49.606);
+tl.fromTo("#p46",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},49.606);
+tl.fromTo("#d47 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},50.431);tl.fromTo("#d47",{opacity:0},{opacity:1,duration:0.01},50.431);
+tl.fromTo("#d48 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},50.431);tl.fromTo("#d48",{opacity:0},{opacity:1,duration:0.01},50.431);
+tl.fromTo("#p49",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},50.856);
+tl.fromTo("#p50",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},50.856);
+tl.fromTo("#h51 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},52.934);tl.fromTo("#h51 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},53.134);
+tl.fromTo("#p52",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},55.366);
+tl.fromTo("#p53",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},55.486);
+tl.fromTo("#p54",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},55.606);
+tl.fromTo("#p55",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},55.726);
+tl.fromTo("#p56",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},55.846);
+tl.fromTo("#p57",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},55.966);
+tl.fromTo("#p58",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.086);
+tl.fromTo("#p59",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.206);
+tl.fromTo("#p60",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.326);
+tl.fromTo("#p61",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.446);
+tl.fromTo("#p62",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.566);
+tl.fromTo("#p63",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.686);
+tl.fromTo("#p64",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.806);
+tl.fromTo("#p65",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.926);
+tl.fromTo("#p66",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},57.046);
+tl.fromTo("#p67",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},57.166);
+tl.fromTo("#p68",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},57.286);
+tl.fromTo("#p69",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},57.406);
+tl.fromTo("#d70 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},54.316);tl.fromTo("#d70",{opacity:0},{opacity:1,duration:0.01},54.316);
+tl.fromTo("#p71",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},56.866);
+tl.fromTo("#d72 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},59.629);tl.fromTo("#d72",{opacity:0},{opacity:1,duration:0.01},59.629);
+tl.fromTo("#d73 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},59.629);tl.fromTo("#d73",{opacity:0},{opacity:1,duration:0.01},59.629);
+tl.fromTo("#p74",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},60.891);
+tl.fromTo("#d75 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},62.266);tl.fromTo("#d75",{opacity:0},{opacity:1,duration:0.01},62.266);
+tl.fromTo("#p76",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},60.891);
+tl.fromTo("#h77 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},64.786);tl.fromTo("#h77 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},64.986);
+tl.fromTo("#d78 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},68.672);tl.fromTo("#d78",{opacity:0},{opacity:1,duration:0.01},68.672);
+tl.fromTo("#p79",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},69.485);
+tl.fromTo("#d80 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},70.035);tl.fromTo("#d80",{opacity:0},{opacity:1,duration:0.01},70.035);
+tl.fromTo("#d81 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},71.46);tl.fromTo("#d81",{opacity:0},{opacity:1,duration:0.01},71.46);
+tl.fromTo("#d82 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},72.41);tl.fromTo("#d82",{opacity:0},{opacity:1,duration:0.01},72.41);
+tl.fromTo("#d83 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},72.66);tl.fromTo("#d83",{opacity:0},{opacity:1,duration:0.01},72.66);
+tl.fromTo("#p84",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},72.91);
+tl.fromTo("#h85 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},74.646);tl.fromTo("#h85 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},74.846);
+tl.fromTo("#g86",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},80.985);
+tl.fromTo("#d87 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},77.484);tl.fromTo("#d87",{opacity:0},{opacity:1,duration:0.01},77.484);
+tl.fromTo("#p88",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p89",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.577);
+tl.fromTo("#p90",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.607);
+tl.fromTo("#p91",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.637);
+tl.fromTo("#p92",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.667);
+tl.fromTo("#p93",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.697);
+tl.fromTo("#p94",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.727);
+tl.fromTo("#p95",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.757);
+tl.fromTo("#p96",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.787);
+tl.fromTo("#p97",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.817);
+tl.fromTo("#p98",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.847);
+tl.fromTo("#p99",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.877);
+tl.fromTo("#p100",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.907);
+tl.fromTo("#p101",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.937);
+tl.fromTo("#p102",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.967);
+tl.fromTo("#p103",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.997);
+tl.fromTo("#p104",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.027);
+tl.fromTo("#p105",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.057);
+tl.fromTo("#p106",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.087);
+tl.fromTo("#p107",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.117);
+tl.fromTo("#p108",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.147);
+tl.fromTo("#p109",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.177);
+tl.fromTo("#p110",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.207);
+tl.fromTo("#p111",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.237);
+tl.fromTo("#p112",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.267);
+tl.fromTo("#p113",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.297);
+tl.fromTo("#p114",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.327);
+tl.fromTo("#p115",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.357);
+tl.fromTo("#p116",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.387);
+tl.fromTo("#p117",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.417);
+tl.fromTo("#p118",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.447);
+tl.fromTo("#p119",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.477);
+tl.fromTo("#p120",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.507);
+tl.fromTo("#p121",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.537);
+tl.fromTo("#p122",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.567);
+tl.fromTo("#p123",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.597);
+tl.fromTo("#p124",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.627);
+tl.fromTo("#p125",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.657);
+tl.fromTo("#p126",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.687);
+tl.fromTo("#p127",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.717);
+tl.fromTo("#p128",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.747);
+tl.fromTo("#p129",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.777);
+tl.fromTo("#p130",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.807);
+tl.fromTo("#p131",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.837);
+tl.fromTo("#p132",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.867);
+tl.fromTo("#p133",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.897);
+tl.fromTo("#p134",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.927);
+tl.fromTo("#p135",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.957);
+tl.fromTo("#p136",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.987);
+tl.fromTo("#p137",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},80.017);
+tl.fromTo("#p138",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},80.047);
+tl.fromTo("#p139",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},80.077);
+tl.fromTo("#p140",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p141",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p142",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p143",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p144",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p145",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p146",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p147",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p148",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p149",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p150",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p151",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p152",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p153",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p154",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p155",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p156",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p157",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p158",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p159",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},78.547);
+tl.fromTo("#p160",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},79.209);
+tl.fromTo("#h161 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},83.546);tl.fromTo("#h161 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},83.746);
+tl.fromTo("#t162",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},92.847);
+tl.fromTo("#t163",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},94.047);
+tl.fromTo("#d164 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},85.147);tl.fromTo("#d164",{opacity:0},{opacity:1,duration:0.01},85.147);
+tl.fromTo("#d165 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},86.134);tl.fromTo("#d165",{opacity:0},{opacity:1,duration:0.01},86.134);
+tl.fromTo("#d166 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},89.309);tl.fromTo("#d166",{opacity:0},{opacity:1,duration:0.01},89.309);
+tl.fromTo("#p167",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},86.134);
+tl.fromTo("#p168",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},88.159);
+tl.fromTo("#p169",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},89.309);
+tl.fromTo("#p170",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},91.097);
+tl.fromTo("#p171",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},94.047);
+tl.fromTo("#h172 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},97.126);tl.fromTo("#h172 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},97.326);
+tl.fromTo("#d173 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},98.169);tl.fromTo("#d173",{opacity:0},{opacity:1,duration:0.01},98.169);
+tl.fromTo("#p174",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},98.469);
+tl.fromTo("#d175 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},102.132);tl.fromTo("#d175",{opacity:0},{opacity:1,duration:0.01},102.132);
+tl.fromTo("#d176 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},102.332);tl.fromTo("#d176",{opacity:0},{opacity:1,duration:0.01},102.332);
+tl.fromTo("#p177",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},102.432);
+tl.fromTo("#d178 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},102.544);tl.fromTo("#d178",{opacity:0},{opacity:1,duration:0.01},102.544);
+tl.fromTo("#d179 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},102.744);tl.fromTo("#d179",{opacity:0},{opacity:1,duration:0.01},102.744);
+tl.fromTo("#p180",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},102.844);
+tl.fromTo("#d181 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},103.519);tl.fromTo("#d181",{opacity:0},{opacity:1,duration:0.01},103.519);
+tl.fromTo("#d182 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},103.719);tl.fromTo("#d182",{opacity:0},{opacity:1,duration:0.01},103.719);
+tl.fromTo("#p183",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},103.819);
+tl.fromTo("#g184",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},99.957);
+tl.fromTo("#h185 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},107.85);tl.fromTo("#h185 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},108.050);
+tl.fromTo("#g186",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},112.193);
+tl.fromTo("#d187 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},111.393);tl.fromTo("#d187",{opacity:0},{opacity:1,duration:0.01},111.393);
+tl.fromTo("#d188 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},111.593);tl.fromTo("#d188",{opacity:0},{opacity:1,duration:0.01},111.593);
+tl.fromTo("#d189 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},111.793);tl.fromTo("#d189",{opacity:0},{opacity:1,duration:0.01},111.793);
+tl.fromTo("#d190 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},111.993);tl.fromTo("#d190",{opacity:0},{opacity:1,duration:0.01},111.993);
+tl.fromTo("#d191 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},111.968);tl.fromTo("#d191",{opacity:0},{opacity:1,duration:0.01},111.968);
+tl.fromTo("#d192 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},112.168);tl.fromTo("#d192",{opacity:0},{opacity:1,duration:0.01},112.168);
+tl.fromTo("#d193 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},112.968);tl.fromTo("#d193",{opacity:0},{opacity:1,duration:0.01},112.968);
+tl.fromTo("#d194 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},113.168);tl.fromTo("#d194",{opacity:0},{opacity:1,duration:0.01},113.168);
+tl.fromTo("#d195 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},113.468);tl.fromTo("#d195",{opacity:0},{opacity:1,duration:0.01},113.468);
+tl.fromTo("#p196",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},115.018);
+tl.fromTo("#h197 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},117.11);tl.fromTo("#h197 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},117.310);
+tl.fromTo("#g198",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},117.774);
+tl.fromTo("#p199",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},119.199);
+tl.fromTo("#p200",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},120.724);
+tl.fromTo("#t201",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},121.374);
+tl.fromTo("#p202",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.374);
+tl.fromTo("#p203",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.374);
+tl.fromTo("#p204",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.434);
+tl.fromTo("#p205",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.434);
+tl.fromTo("#p206",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.494);
+tl.fromTo("#p207",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.494);
+tl.fromTo("#p208",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.554);
+tl.fromTo("#p209",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.554);
+tl.fromTo("#p210",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.614);
+tl.fromTo("#p211",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.614);
+tl.fromTo("#t212",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},121.824);
+tl.fromTo("#p213",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.824);
+tl.fromTo("#p214",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.824);
+tl.fromTo("#p215",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.884);
+tl.fromTo("#p216",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.884);
+tl.fromTo("#p217",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.944);
+tl.fromTo("#p218",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},121.944);
+tl.fromTo("#p219",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.004);
+tl.fromTo("#p220",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.004);
+tl.fromTo("#p221",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.064);
+tl.fromTo("#p222",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.064);
+tl.fromTo("#t223",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},122.286);
+tl.fromTo("#p224",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.286);
+tl.fromTo("#p225",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.286);
+tl.fromTo("#p226",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.346);
+tl.fromTo("#p227",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.346);
+tl.fromTo("#p228",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.406);
+tl.fromTo("#p229",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.406);
+tl.fromTo("#p230",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.466);
+tl.fromTo("#p231",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.466);
+tl.fromTo("#p232",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.526);
+tl.fromTo("#p233",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},122.526);
+tl.fromTo("#h234 span",{opacity:0,y:-10},{opacity:1,y:0,duration:0.35,ease:"power2.out"},125.386);tl.fromTo("#h234 i",{scaleX:0},{scaleX:1,duration:0.5,ease:"power2.inOut"},125.586);
+tl.fromTo("#t235",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power2.out"},133.162);
+tl.fromTo("#d236 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},126.662);tl.fromTo("#d236",{opacity:0},{opacity:1,duration:0.01},126.662);
+tl.fromTo("#d237 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},128.087);tl.fromTo("#d237",{opacity:0},{opacity:1,duration:0.01},128.087);
+tl.fromTo("#d238 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},128.487);tl.fromTo("#d238",{opacity:0},{opacity:1,duration:0.01},128.487);
+tl.fromTo("#p239",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},130.8);
+tl.fromTo("#d240 [pathLength]",{strokeDashoffset:1},{strokeDashoffset:0,duration:0.7,ease:"power2.inOut",stagger:0.05},130.8);tl.fromTo("#d240",{opacity:0},{opacity:1,duration:0.01},130.8);
+tl.fromTo("#p241",{opacity:0,scale:0.85,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},132.062);
+tl.fromTo("#cap-S1-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},0.47);
+tl.to("#cap-S1-0-0",{color:"#e8e6e1",duration:0.08},0.520);
+tl.to("#cap-S1-0-1",{color:"#e8e6e1",duration:0.08},0.795);
+tl.to("#cap-S1-0-2",{color:"#e8e6e1",duration:0.08},1.082);
+tl.to("#cap-S1-0-3",{color:"#e8e6e1",duration:0.08},1.220);
+tl.to("#cap-S1-0-4",{color:"#e8e6e1",duration:0.08},1.470);
+tl.to("#cap-S1-0-5",{color:"#e8e6e1",duration:0.08},1.557);
+tl.to("#cap-S1-0-6",{color:"#e8e6e1",duration:0.08},1.645);
+tl.to("#cap-S1-0-7",{color:"#e8e6e1",duration:0.08},2.220);
+tl.to("#cap-S1-0-8",{color:"#e8e6e1",duration:0.08},2.520);
+tl.to("#cap-S1-0-9",{color:"#e8e6e1",duration:0.08},2.695);
+tl.to("#cap-S1-0",{opacity:0,duration:0.15},3.57);
+tl.fromTo("#cap-S1-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},3.445);
+tl.to("#cap-S1-1-0",{color:"#e8e6e1",duration:0.08},3.495);
+tl.to("#cap-S1-1-1",{color:"#e8e6e1",duration:0.08},3.645);
+tl.to("#cap-S1-1-2",{color:"#e8e6e1",duration:0.08},3.920);
+tl.to("#cap-S1-1-3",{color:"#e8e6e1",duration:0.08},4.270);
+tl.to("#cap-S1-1-4",{color:"#e8e6e1",duration:0.08},4.620);
+tl.to("#cap-S1-1",{opacity:0,duration:0.15},5.295);
+tl.fromTo("#cap-S1-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},5.207);
+tl.to("#cap-S1-2-0",{color:"#e8e6e1",duration:0.08},5.257);
+tl.to("#cap-S1-2-1",{color:"#e8e6e1",duration:0.08},5.407);
+tl.to("#cap-S1-2-2",{color:"#e8e6e1",duration:0.08},5.545);
+tl.to("#cap-S1-2-3",{color:"#e8e6e1",duration:0.08},5.782);
+tl.to("#cap-S1-2-4",{color:"#e8e6e1",duration:0.08},5.870);
+tl.to("#cap-S1-2",{opacity:0,duration:0.15},6.77);
+tl.fromTo("#cap-S1-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},6.645);
+tl.to("#cap-S1-3-0",{color:"#e8e6e1",duration:0.08},6.695);
+tl.to("#cap-S1-3-1",{color:"#e8e6e1",duration:0.08},6.857);
+tl.to("#cap-S1-3-2",{color:"#e8e6e1",duration:0.08},6.920);
+tl.to("#cap-S1-3-3",{color:"#e8e6e1",duration:0.08},7.245);
+tl.to("#cap-S1-3-4",{color:"#e8e6e1",duration:0.08},7.532);
+tl.to("#cap-S1-3-5",{color:"#e8e6e1",duration:0.08},7.632);
+tl.to("#cap-S1-3-6",{color:"#e8e6e1",duration:0.08},7.795);
+tl.to("#cap-S1-3-7",{color:"#e8e6e1",duration:0.08},8.045);
+tl.to("#cap-S1-3-8",{color:"#e8e6e1",duration:0.08},8.345);
+tl.to("#cap-S1-3-9",{color:"#e8e6e1",duration:0.08},8.682);
+tl.to("#cap-S1-3",{opacity:0,duration:0.15},8.97);
+tl.fromTo("#cap-S1-4",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},8.77);
+tl.to("#cap-S1-4-0",{color:"#e8e6e1",duration:0.08},8.820);
+tl.to("#cap-S1-4-1",{color:"#e8e6e1",duration:0.08},9.607);
+tl.to("#cap-S1-4-2",{color:"#e8e6e1",duration:0.08},10.020);
+tl.to("#cap-S1-4-3",{color:"#e8e6e1",duration:0.08},10.382);
+tl.to("#cap-S1-4-4",{color:"#e8e6e1",duration:0.08},10.495);
+tl.to("#cap-S1-4-5",{color:"#e8e6e1",duration:0.08},11.120);
+tl.to("#cap-S1-4",{opacity:0,duration:0.15},11.945);
+tl.fromTo("#cap-S1-5",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},11.82);
+tl.to("#cap-S1-5-0",{color:"#e8e6e1",duration:0.08},11.870);
+tl.to("#cap-S1-5-1",{color:"#e8e6e1",duration:0.08},12.145);
+tl.to("#cap-S1-5-2",{color:"#e8e6e1",duration:0.08},12.445);
+tl.to("#cap-S1-5",{opacity:0,duration:0.15},13.195);
+tl.fromTo("#cap-S2-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},14.291);
+tl.to("#cap-S2-0-0",{color:"#e8e6e1",duration:0.08},14.341);
+tl.to("#cap-S2-0-1",{color:"#e8e6e1",duration:0.08},14.478);
+tl.to("#cap-S2-0-2",{color:"#e8e6e1",duration:0.08},14.553);
+tl.to("#cap-S2-0-3",{color:"#e8e6e1",duration:0.08},14.891);
+tl.to("#cap-S2-0-4",{color:"#e8e6e1",duration:0.08},15.253);
+tl.to("#cap-S2-0",{opacity:0,duration:0.15},16.166);
+tl.fromTo("#cap-S2-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},16.066);
+tl.to("#cap-S2-1-0",{color:"#e8e6e1",duration:0.08},16.116);
+tl.to("#cap-S2-1-1",{color:"#e8e6e1",duration:0.08},16.266);
+tl.to("#cap-S2-1-2",{color:"#e8e6e1",duration:0.08},16.553);
+tl.to("#cap-S2-1-3",{color:"#e8e6e1",duration:0.08},16.966);
+tl.to("#cap-S2-1-4",{color:"#e8e6e1",duration:0.08},17.366);
+tl.to("#cap-S2-1-5",{color:"#e8e6e1",duration:0.08},17.491);
+tl.to("#cap-S2-1-6",{color:"#e8e6e1",duration:0.08},18.091);
+tl.to("#cap-S2-1-7",{color:"#e8e6e1",duration:0.08},18.203);
+tl.to("#cap-S2-1-8",{color:"#e8e6e1",duration:0.08},18.341);
+tl.to("#cap-S2-1-9",{color:"#e8e6e1",duration:0.08},18.528);
+tl.to("#cap-S2-1",{opacity:0,duration:0.15},18.766);
+tl.fromTo("#cap-S2-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},18.566);
+tl.to("#cap-S2-2-0",{color:"#e8e6e1",duration:0.08},18.616);
+tl.to("#cap-S2-2-1",{color:"#e8e6e1",duration:0.08},19.028);
+tl.to("#cap-S2-2-2",{color:"#e8e6e1",duration:0.08},19.416);
+tl.to("#cap-S2-2-3",{color:"#e8e6e1",duration:0.08},20.341);
+tl.to("#cap-S2-2-4",{color:"#e8e6e1",duration:0.08},20.716);
+tl.to("#cap-S2-2-5",{color:"#e8e6e1",duration:0.08},20.903);
+tl.to("#cap-S2-2-6",{color:"#e8e6e1",duration:0.08},20.991);
+tl.to("#cap-S2-2-7",{color:"#e8e6e1",duration:0.08},21.141);
+tl.to("#cap-S2-2-8",{color:"#e8e6e1",duration:0.08},21.516);
+tl.to("#cap-S2-2-9",{color:"#e8e6e1",duration:0.08},21.741);
+tl.to("#cap-S2-2",{opacity:0,duration:0.15},22.241);
+tl.fromTo("#cap-S2-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},22.041);
+tl.to("#cap-S2-3-0",{color:"#e8e6e1",duration:0.08},22.091);
+tl.to("#cap-S2-3-1",{color:"#e8e6e1",duration:0.08},23.166);
+tl.to("#cap-S2-3-2",{color:"#e8e6e1",duration:0.08},23.391);
+tl.to("#cap-S2-3-3",{color:"#e8e6e1",duration:0.08},23.616);
+tl.to("#cap-S2-3-4",{color:"#e8e6e1",duration:0.08},23.928);
+tl.to("#cap-S2-3-5",{color:"#e8e6e1",duration:0.08},24.016);
+tl.to("#cap-S2-3-6",{color:"#e8e6e1",duration:0.08},24.341);
+tl.to("#cap-S2-3-7",{color:"#e8e6e1",duration:0.08},24.753);
+tl.to("#cap-S2-3-8",{color:"#e8e6e1",duration:0.08},24.891);
+tl.to("#cap-S2-3-9",{color:"#e8e6e1",duration:0.08},25.191);
+tl.to("#cap-S2-3",{opacity:0,duration:0.15},25.441);
+tl.fromTo("#cap-S2-4",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},25.241);
+tl.to("#cap-S2-4-0",{color:"#e8e6e1",duration:0.08},25.291);
+tl.to("#cap-S2-4-1",{color:"#e8e6e1",duration:0.08},25.453);
+tl.to("#cap-S2-4-2",{color:"#e8e6e1",duration:0.08},25.653);
+tl.to("#cap-S2-4-3",{color:"#e8e6e1",duration:0.08},25.716);
+tl.to("#cap-S2-4-4",{color:"#e8e6e1",duration:0.08},26.241);
+tl.to("#cap-S2-4-5",{color:"#e8e6e1",duration:0.08},26.353);
+tl.to("#cap-S2-4-6",{color:"#e8e6e1",duration:0.08},26.503);
+tl.to("#cap-S2-4-7",{color:"#e8e6e1",duration:0.08},26.941);
+tl.to("#cap-S2-4-8",{color:"#e8e6e1",duration:0.08},27.266);
+tl.to("#cap-S2-4-9",{color:"#e8e6e1",duration:0.08},27.678);
+tl.to("#cap-S2-4",{opacity:0,duration:0.15},28.566);
+tl.fromTo("#cap-S3-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},29.657);
+tl.to("#cap-S3-0-0",{color:"#e8e6e1",duration:0.08},29.707);
+tl.to("#cap-S3-0-1",{color:"#e8e6e1",duration:0.08},29.819);
+tl.to("#cap-S3-0-2",{color:"#e8e6e1",duration:0.08},30.007);
+tl.to("#cap-S3-0-3",{color:"#e8e6e1",duration:0.08},30.157);
+tl.to("#cap-S3-0-4",{color:"#e8e6e1",duration:0.08},30.494);
+tl.to("#cap-S3-0-5",{color:"#e8e6e1",duration:0.08},30.907);
+tl.to("#cap-S3-0-6",{color:"#e8e6e1",duration:0.08},31.307);
+tl.to("#cap-S3-0",{opacity:0,duration:0.15},32.032);
+tl.fromTo("#cap-S3-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},31.882);
+tl.to("#cap-S3-1-0",{color:"#e8e6e1",duration:0.08},31.932);
+tl.to("#cap-S3-1-1",{color:"#e8e6e1",duration:0.08},32.357);
+tl.to("#cap-S3-1-2",{color:"#e8e6e1",duration:0.08},33.182);
+tl.to("#cap-S3-1-3",{color:"#e8e6e1",duration:0.08},33.282);
+tl.to("#cap-S3-1-4",{color:"#e8e6e1",duration:0.08},33.632);
+tl.to("#cap-S3-1-5",{color:"#e8e6e1",duration:0.08},33.769);
+tl.to("#cap-S3-1",{opacity:0,duration:0.15},34.507);
+tl.fromTo("#cap-S3-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},34.407);
+tl.to("#cap-S3-2-0",{color:"#e8e6e1",duration:0.08},34.457);
+tl.to("#cap-S3-2-1",{color:"#e8e6e1",duration:0.08},34.644);
+tl.to("#cap-S3-2-2",{color:"#e8e6e1",duration:0.08},34.707);
+tl.to("#cap-S3-2-3",{color:"#e8e6e1",duration:0.08},35.207);
+tl.to("#cap-S3-2-4",{color:"#e8e6e1",duration:0.08},35.494);
+tl.to("#cap-S3-2-5",{color:"#e8e6e1",duration:0.08},35.594);
+tl.to("#cap-S3-2-6",{color:"#e8e6e1",duration:0.08},35.757);
+tl.to("#cap-S3-2-7",{color:"#e8e6e1",duration:0.08},35.944);
+tl.to("#cap-S3-2",{opacity:0,duration:0.15},36.482);
+tl.fromTo("#cap-S3-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},36.319);
+tl.to("#cap-S3-3-0",{color:"#e8e6e1",duration:0.08},36.369);
+tl.to("#cap-S3-3-1",{color:"#e8e6e1",duration:0.08},36.507);
+tl.to("#cap-S3-3-2",{color:"#e8e6e1",duration:0.08},36.719);
+tl.to("#cap-S3-3-3",{color:"#e8e6e1",duration:0.08},37.432);
+tl.to("#cap-S3-3-4",{color:"#e8e6e1",duration:0.08},37.619);
+tl.to("#cap-S3-3-5",{color:"#e8e6e1",duration:0.08},37.732);
+tl.to("#cap-S3-3-6",{color:"#e8e6e1",duration:0.08},37.882);
+tl.to("#cap-S3-3-7",{color:"#e8e6e1",duration:0.08},38.169);
+tl.to("#cap-S3-3-8",{color:"#e8e6e1",duration:0.08},38.582);
+tl.to("#cap-S3-3",{opacity:0,duration:0.15},39.282);
+tl.fromTo("#cap-S3-4",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},39.182);
+tl.to("#cap-S3-4-0",{color:"#e8e6e1",duration:0.08},39.232);
+tl.to("#cap-S3-4-1",{color:"#e8e6e1",duration:0.08},39.394);
+tl.to("#cap-S3-4-2",{color:"#e8e6e1",duration:0.08},39.607);
+tl.to("#cap-S3-4-3",{color:"#e8e6e1",duration:0.08},39.844);
+tl.to("#cap-S3-4-4",{color:"#e8e6e1",duration:0.08},40.432);
+tl.to("#cap-S3-4-5",{color:"#e8e6e1",duration:0.08},40.719);
+tl.to("#cap-S3-4-6",{color:"#e8e6e1",duration:0.08},40.807);
+tl.to("#cap-S3-4-7",{color:"#e8e6e1",duration:0.08},40.957);
+tl.to("#cap-S3-4-8",{color:"#e8e6e1",duration:0.08},41.382);
+tl.to("#cap-S3-4",{opacity:0,duration:0.15},42.407);
+tl.fromTo("#cap-S4-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},43.531);
+tl.to("#cap-S4-0-0",{color:"#e8e6e1",duration:0.08},43.581);
+tl.to("#cap-S4-0-1",{color:"#e8e6e1",duration:0.08},43.806);
+tl.to("#cap-S4-0-2",{color:"#e8e6e1",duration:0.08},44.494);
+tl.to("#cap-S4-0-3",{color:"#e8e6e1",duration:0.08},44.881);
+tl.to("#cap-S4-0",{opacity:0,duration:0.15},45.681);
+tl.fromTo("#cap-S4-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},45.581);
+tl.to("#cap-S4-1-0",{color:"#e8e6e1",duration:0.08},45.631);
+tl.to("#cap-S4-1-1",{color:"#e8e6e1",duration:0.08},45.956);
+tl.to("#cap-S4-1-2",{color:"#e8e6e1",duration:0.08},46.406);
+tl.to("#cap-S4-1-3",{color:"#e8e6e1",duration:0.08},46.969);
+tl.to("#cap-S4-1-4",{color:"#e8e6e1",duration:0.08},47.081);
+tl.to("#cap-S4-1",{opacity:0,duration:0.15},48.081);
+tl.fromTo("#cap-S4-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},47.994);
+tl.to("#cap-S4-2-0",{color:"#e8e6e1",duration:0.08},48.044);
+tl.to("#cap-S4-2-1",{color:"#e8e6e1",duration:0.08},48.319);
+tl.to("#cap-S4-2-2",{color:"#e8e6e1",duration:0.08},48.419);
+tl.to("#cap-S4-2-3",{color:"#e8e6e1",duration:0.08},48.531);
+tl.to("#cap-S4-2-4",{color:"#e8e6e1",duration:0.08},48.856);
+tl.to("#cap-S4-2-5",{color:"#e8e6e1",duration:0.08},49.094);
+tl.to("#cap-S4-2-6",{color:"#e8e6e1",duration:0.08},49.194);
+tl.to("#cap-S4-2-7",{color:"#e8e6e1",duration:0.08},49.356);
+tl.to("#cap-S4-2-8",{color:"#e8e6e1",duration:0.08},49.606);
+tl.to("#cap-S4-2",{opacity:0,duration:0.15},50.131);
+tl.fromTo("#cap-S4-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},49.969);
+tl.to("#cap-S4-3-0",{color:"#e8e6e1",duration:0.08},50.019);
+tl.to("#cap-S4-3-1",{color:"#e8e6e1",duration:0.08},50.344);
+tl.to("#cap-S4-3-2",{color:"#e8e6e1",duration:0.08},50.431);
+tl.to("#cap-S4-3-3",{color:"#e8e6e1",duration:0.08},50.856);
+tl.to("#cap-S4-3-4",{color:"#e8e6e1",duration:0.08},51.319);
+tl.to("#cap-S4-3",{opacity:0,duration:0.15},52.181);
+tl.fromTo("#cap-S5-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},53.266);
+tl.to("#cap-S5-0-0",{color:"#e8e6e1",duration:0.08},53.316);
+tl.to("#cap-S5-0-1",{color:"#e8e6e1",duration:0.08},53.566);
+tl.to("#cap-S5-0-2",{color:"#e8e6e1",duration:0.08},54.091);
+tl.to("#cap-S5-0-3",{color:"#e8e6e1",duration:0.08},54.229);
+tl.to("#cap-S5-0-4",{color:"#e8e6e1",duration:0.08},54.316);
+tl.to("#cap-S5-0-5",{color:"#e8e6e1",duration:0.08},55.041);
+tl.to("#cap-S5-0-6",{color:"#e8e6e1",duration:0.08},55.366);
+tl.to("#cap-S5-0-7",{color:"#e8e6e1",duration:0.08},55.579);
+tl.to("#cap-S5-0-8",{color:"#e8e6e1",duration:0.08},55.654);
+tl.to("#cap-S5-0-9",{color:"#e8e6e1",duration:0.08},55.741);
+tl.to("#cap-S5-0",{opacity:0,duration:0.15},56.316);
+tl.fromTo("#cap-S5-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},56.116);
+tl.to("#cap-S5-1-0",{color:"#e8e6e1",duration:0.08},56.166);
+tl.to("#cap-S5-1-1",{color:"#e8e6e1",duration:0.08},56.291);
+tl.to("#cap-S5-1-2",{color:"#e8e6e1",duration:0.08},56.391);
+tl.to("#cap-S5-1-3",{color:"#e8e6e1",duration:0.08},56.679);
+tl.to("#cap-S5-1-4",{color:"#e8e6e1",duration:0.08},56.779);
+tl.to("#cap-S5-1-5",{color:"#e8e6e1",duration:0.08},56.866);
+tl.to("#cap-S5-1-6",{color:"#e8e6e1",duration:0.08},57.291);
+tl.to("#cap-S5-1-7",{color:"#e8e6e1",duration:0.08},57.404);
+tl.to("#cap-S5-1-8",{color:"#e8e6e1",duration:0.08},57.541);
+tl.to("#cap-S5-1-9",{color:"#e8e6e1",duration:0.08},57.716);
+tl.to("#cap-S5-1",{opacity:0,duration:0.15},58.191);
+tl.fromTo("#cap-S5-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},57.991);
+tl.to("#cap-S5-2-0",{color:"#e8e6e1",duration:0.08},58.041);
+tl.to("#cap-S5-2-1",{color:"#e8e6e1",duration:0.08},58.354);
+tl.to("#cap-S5-2-2",{color:"#e8e6e1",duration:0.08},58.491);
+tl.to("#cap-S5-2-3",{color:"#e8e6e1",duration:0.08},58.754);
+tl.to("#cap-S5-2",{opacity:0,duration:0.15},59.641);
+tl.fromTo("#cap-S5-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},59.579);
+tl.to("#cap-S5-3-0",{color:"#e8e6e1",duration:0.08},59.629);
+tl.to("#cap-S5-3-1",{color:"#e8e6e1",duration:0.08},60.129);
+tl.to("#cap-S5-3-2",{color:"#e8e6e1",duration:0.08},60.216);
+tl.to("#cap-S5-3-3",{color:"#e8e6e1",duration:0.08},60.566);
+tl.to("#cap-S5-3-4",{color:"#e8e6e1",duration:0.08},60.716);
+tl.to("#cap-S5-3-5",{color:"#e8e6e1",duration:0.08},60.891);
+tl.to("#cap-S5-3-6",{color:"#e8e6e1",duration:0.08},61.841);
+tl.to("#cap-S5-3-7",{color:"#e8e6e1",duration:0.08},61.954);
+tl.to("#cap-S5-3-8",{color:"#e8e6e1",duration:0.08},62.066);
+tl.to("#cap-S5-3-9",{color:"#e8e6e1",duration:0.08},62.266);
+tl.to("#cap-S5-3",{opacity:0,duration:0.15},62.654);
+tl.fromTo("#cap-S5-4",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},62.454);
+tl.to("#cap-S5-4-0",{color:"#e8e6e1",duration:0.08},62.504);
+tl.to("#cap-S5-4-1",{color:"#e8e6e1",duration:0.08},62.641);
+tl.to("#cap-S5-4-2",{color:"#e8e6e1",duration:0.08},62.891);
+tl.to("#cap-S5-4-3",{color:"#e8e6e1",duration:0.08},63.016);
+tl.to("#cap-S5-4-4",{color:"#e8e6e1",duration:0.08},63.179);
+tl.to("#cap-S5-4",{opacity:0,duration:0.15},64.016);
+tl.fromTo("#cap-S6-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},65.16);
+tl.to("#cap-S6-0-0",{color:"#e8e6e1",duration:0.08},65.210);
+tl.to("#cap-S6-0-1",{color:"#e8e6e1",duration:0.08},65.522);
+tl.to("#cap-S6-0-2",{color:"#e8e6e1",duration:0.08},66.485);
+tl.to("#cap-S6-0-3",{color:"#e8e6e1",duration:0.08},66.635);
+tl.to("#cap-S6-0-4",{color:"#e8e6e1",duration:0.08},66.860);
+tl.to("#cap-S6-0-5",{color:"#e8e6e1",duration:0.08},67.110);
+tl.to("#cap-S6-0-6",{color:"#e8e6e1",duration:0.08},67.497);
+tl.to("#cap-S6-0-7",{color:"#e8e6e1",duration:0.08},67.835);
+tl.to("#cap-S6-0-8",{color:"#e8e6e1",duration:0.08},68.085);
+tl.to("#cap-S6-0-9",{color:"#e8e6e1",duration:0.08},68.272);
+tl.to("#cap-S6-0",{opacity:0,duration:0.15},68.51);
+tl.fromTo("#cap-S6-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},68.31);
+tl.to("#cap-S6-1-0",{color:"#e8e6e1",duration:0.08},68.360);
+tl.to("#cap-S6-1-1",{color:"#e8e6e1",duration:0.08},68.672);
+tl.to("#cap-S6-1-2",{color:"#e8e6e1",duration:0.08},69.335);
+tl.to("#cap-S6-1-3",{color:"#e8e6e1",duration:0.08},69.485);
+tl.to("#cap-S6-1-4",{color:"#e8e6e1",duration:0.08},69.760);
+tl.to("#cap-S6-1-5",{color:"#e8e6e1",duration:0.08},69.910);
+tl.to("#cap-S6-1-6",{color:"#e8e6e1",duration:0.08},70.035);
+tl.to("#cap-S6-1",{opacity:0,duration:0.15},70.81);
+tl.fromTo("#cap-S6-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},70.71);
+tl.to("#cap-S6-2-0",{color:"#e8e6e1",duration:0.08},70.760);
+tl.to("#cap-S6-2-1",{color:"#e8e6e1",duration:0.08},70.872);
+tl.to("#cap-S6-2-2",{color:"#e8e6e1",duration:0.08},71.022);
+tl.to("#cap-S6-2-3",{color:"#e8e6e1",duration:0.08},71.110);
+tl.to("#cap-S6-2-4",{color:"#e8e6e1",duration:0.08},71.372);
+tl.to("#cap-S6-2-5",{color:"#e8e6e1",duration:0.08},71.460);
+tl.to("#cap-S6-2-6",{color:"#e8e6e1",duration:0.08},71.822);
+tl.to("#cap-S6-2-7",{color:"#e8e6e1",duration:0.08},71.935);
+tl.to("#cap-S6-2-8",{color:"#e8e6e1",duration:0.08},72.160);
+tl.to("#cap-S6-2-9",{color:"#e8e6e1",duration:0.08},72.322);
+tl.to("#cap-S6-2",{opacity:0,duration:0.15},72.56);
+tl.fromTo("#cap-S6-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},72.36);
+tl.to("#cap-S6-3-0",{color:"#e8e6e1",duration:0.08},72.410);
+tl.to("#cap-S6-3-1",{color:"#e8e6e1",duration:0.08},72.785);
+tl.to("#cap-S6-3-2",{color:"#e8e6e1",duration:0.08},72.985);
+tl.to("#cap-S6-3",{opacity:0,duration:0.15},73.885);
+tl.fromTo("#cap-S7-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},74.972);
+tl.to("#cap-S7-0-0",{color:"#e8e6e1",duration:0.08},75.022);
+tl.to("#cap-S7-0-1",{color:"#e8e6e1",duration:0.08},75.147);
+tl.to("#cap-S7-0-2",{color:"#e8e6e1",duration:0.08},75.485);
+tl.to("#cap-S7-0-3",{color:"#e8e6e1",duration:0.08},75.972);
+tl.to("#cap-S7-0-4",{color:"#e8e6e1",duration:0.08},76.072);
+tl.to("#cap-S7-0-5",{color:"#e8e6e1",duration:0.08},76.397);
+tl.to("#cap-S7-0-6",{color:"#e8e6e1",duration:0.08},76.522);
+tl.to("#cap-S7-0-7",{color:"#e8e6e1",duration:0.08},76.910);
+tl.to("#cap-S7-0-8",{color:"#e8e6e1",duration:0.08},77.322);
+tl.to("#cap-S7-0-9",{color:"#e8e6e1",duration:0.08},77.484);
+tl.to("#cap-S7-0",{opacity:0,duration:0.15},78.272);
+tl.fromTo("#cap-S7-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},78.172);
+tl.to("#cap-S7-1-0",{color:"#e8e6e1",duration:0.08},78.222);
+tl.to("#cap-S7-1-1",{color:"#e8e6e1",duration:0.08},78.322);
+tl.to("#cap-S7-1-2",{color:"#e8e6e1",duration:0.08},78.547);
+tl.to("#cap-S7-1-3",{color:"#e8e6e1",duration:0.08},78.872);
+tl.to("#cap-S7-1-4",{color:"#e8e6e1",duration:0.08},79.072);
+tl.to("#cap-S7-1-5",{color:"#e8e6e1",duration:0.08},79.209);
+tl.to("#cap-S7-1-6",{color:"#e8e6e1",duration:0.08},79.409);
+tl.to("#cap-S7-1-7",{color:"#e8e6e1",duration:0.08},79.972);
+tl.to("#cap-S7-1",{opacity:0,duration:0.15},80.447);
+tl.fromTo("#cap-S7-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},80.347);
+tl.to("#cap-S7-2-0",{color:"#e8e6e1",duration:0.08},80.397);
+tl.to("#cap-S7-2-1",{color:"#e8e6e1",duration:0.08},80.622);
+tl.to("#cap-S7-2-2",{color:"#e8e6e1",duration:0.08},80.772);
+tl.to("#cap-S7-2-3",{color:"#e8e6e1",duration:0.08},80.985);
+tl.to("#cap-S7-2-4",{color:"#e8e6e1",duration:0.08},81.447);
+tl.to("#cap-S7-2-5",{color:"#e8e6e1",duration:0.08},81.559);
+tl.to("#cap-S7-2-6",{color:"#e8e6e1",duration:0.08},81.684);
+tl.to("#cap-S7-2-7",{color:"#e8e6e1",duration:0.08},81.772);
+tl.to("#cap-S7-2-8",{color:"#e8e6e1",duration:0.08},82.122);
+tl.to("#cap-S7-2",{opacity:0,duration:0.15},82.822);
+tl.fromTo("#cap-S8-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},83.847);
+tl.to("#cap-S8-0-0",{color:"#e8e6e1",duration:0.08},83.897);
+tl.to("#cap-S8-0-1",{color:"#e8e6e1",duration:0.08},84.009);
+tl.to("#cap-S8-0-2",{color:"#e8e6e1",duration:0.08},84.109);
+tl.to("#cap-S8-0-3",{color:"#e8e6e1",duration:0.08},84.347);
+tl.to("#cap-S8-0-4",{color:"#e8e6e1",duration:0.08},84.697);
+tl.to("#cap-S8-0-5",{color:"#e8e6e1",duration:0.08},85.047);
+tl.to("#cap-S8-0-6",{color:"#e8e6e1",duration:0.08},85.147);
+tl.to("#cap-S8-0-7",{color:"#e8e6e1",duration:0.08},85.409);
+tl.to("#cap-S8-0-8",{color:"#e8e6e1",duration:0.08},85.472);
+tl.to("#cap-S8-0",{opacity:0,duration:0.15},86.172);
+tl.fromTo("#cap-S8-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},86.084);
+tl.to("#cap-S8-1-0",{color:"#e8e6e1",duration:0.08},86.134);
+tl.to("#cap-S8-1-1",{color:"#e8e6e1",duration:0.08},86.497);
+tl.to("#cap-S8-1-2",{color:"#e8e6e1",duration:0.08},87.097);
+tl.to("#cap-S8-1-3",{color:"#e8e6e1",duration:0.08},87.222);
+tl.to("#cap-S8-1-4",{color:"#e8e6e1",duration:0.08},87.747);
+tl.to("#cap-S8-1-5",{color:"#e8e6e1",duration:0.08},87.959);
+tl.to("#cap-S8-1-6",{color:"#e8e6e1",duration:0.08},88.084);
+tl.to("#cap-S8-1-7",{color:"#e8e6e1",duration:0.08},88.159);
+tl.to("#cap-S8-1-8",{color:"#e8e6e1",duration:0.08},88.447);
+tl.to("#cap-S8-1",{opacity:0,duration:0.15},89.147);
+tl.fromTo("#cap-S8-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},89.072);
+tl.to("#cap-S8-2-0",{color:"#e8e6e1",duration:0.08},89.122);
+tl.to("#cap-S8-2-1",{color:"#e8e6e1",duration:0.08},89.309);
+tl.to("#cap-S8-2-2",{color:"#e8e6e1",duration:0.08},89.872);
+tl.to("#cap-S8-2-3",{color:"#e8e6e1",duration:0.08},90.209);
+tl.to("#cap-S8-2-4",{color:"#e8e6e1",duration:0.08},90.597);
+tl.to("#cap-S8-2-5",{color:"#e8e6e1",duration:0.08},90.722);
+tl.to("#cap-S8-2-6",{color:"#e8e6e1",duration:0.08},90.972);
+tl.to("#cap-S8-2-7",{color:"#e8e6e1",duration:0.08},91.097);
+tl.to("#cap-S8-2",{opacity:0,duration:0.15},92.022);
+tl.fromTo("#cap-S8-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},91.934);
+tl.to("#cap-S8-3-0",{color:"#e8e6e1",duration:0.08},91.984);
+tl.to("#cap-S8-3-1",{color:"#e8e6e1",duration:0.08},92.297);
+tl.to("#cap-S8-3-2",{color:"#e8e6e1",duration:0.08},92.484);
+tl.to("#cap-S8-3-3",{color:"#e8e6e1",duration:0.08},92.759);
+tl.to("#cap-S8-3-4",{color:"#e8e6e1",duration:0.08},92.847);
+tl.to("#cap-S8-3-5",{color:"#e8e6e1",duration:0.08},93.384);
+tl.to("#cap-S8-3-6",{color:"#e8e6e1",duration:0.08},93.522);
+tl.to("#cap-S8-3",{opacity:0,duration:0.15},94.372);
+tl.fromTo("#cap-S8-4",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},94.222);
+tl.to("#cap-S8-4-0",{color:"#e8e6e1",duration:0.08},94.272);
+tl.to("#cap-S8-4-1",{color:"#e8e6e1",duration:0.08},94.422);
+tl.to("#cap-S8-4-2",{color:"#e8e6e1",duration:0.08},94.597);
+tl.to("#cap-S8-4-3",{color:"#e8e6e1",duration:0.08},94.922);
+tl.to("#cap-S8-4-4",{color:"#e8e6e1",duration:0.08},95.309);
+tl.to("#cap-S8-4",{opacity:0,duration:0.15},96.372);
+tl.fromTo("#cap-S9-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},97.444);
+tl.to("#cap-S9-0-0",{color:"#e8e6e1",duration:0.08},97.494);
+tl.to("#cap-S9-0-1",{color:"#e8e6e1",duration:0.08},97.769);
+tl.to("#cap-S9-0-2",{color:"#e8e6e1",duration:0.08},98.094);
+tl.to("#cap-S9-0-3",{color:"#e8e6e1",duration:0.08},98.169);
+tl.to("#cap-S9-0-4",{color:"#e8e6e1",duration:0.08},98.619);
+tl.to("#cap-S9-0",{opacity:0,duration:0.15},99.319);
+tl.fromTo("#cap-S9-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},99.194);
+tl.to("#cap-S9-1-0",{color:"#e8e6e1",duration:0.08},99.244);
+tl.to("#cap-S9-1-1",{color:"#e8e6e1",duration:0.08},99.394);
+tl.to("#cap-S9-1-2",{color:"#e8e6e1",duration:0.08},99.669);
+tl.to("#cap-S9-1-3",{color:"#e8e6e1",duration:0.08},99.819);
+tl.to("#cap-S9-1-4",{color:"#e8e6e1",duration:0.08},99.957);
+tl.to("#cap-S9-1",{opacity:0,duration:0.15},100.769);
+tl.fromTo("#cap-S9-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},100.694);
+tl.to("#cap-S9-2-0",{color:"#e8e6e1",duration:0.08},100.744);
+tl.to("#cap-S9-2-1",{color:"#e8e6e1",duration:0.08},100.844);
+tl.to("#cap-S9-2-2",{color:"#e8e6e1",duration:0.08},101.132);
+tl.to("#cap-S9-2-3",{color:"#e8e6e1",duration:0.08},101.219);
+tl.to("#cap-S9-2-4",{color:"#e8e6e1",duration:0.08},101.544);
+tl.to("#cap-S9-2-5",{color:"#e8e6e1",duration:0.08},101.694);
+tl.to("#cap-S9-2-6",{color:"#e8e6e1",duration:0.08},101.994);
+tl.to("#cap-S9-2-7",{color:"#e8e6e1",duration:0.08},102.132);
+tl.to("#cap-S9-2-8",{color:"#e8e6e1",duration:0.08},102.444);
+tl.to("#cap-S9-2-9",{color:"#e8e6e1",duration:0.08},102.544);
+tl.to("#cap-S9-2",{opacity:0,duration:0.15},102.994);
+tl.fromTo("#cap-S9-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},102.844);
+tl.to("#cap-S9-3-0",{color:"#e8e6e1",duration:0.08},102.894);
+tl.to("#cap-S9-3-1",{color:"#e8e6e1",duration:0.08},103.069);
+tl.to("#cap-S9-3-2",{color:"#e8e6e1",duration:0.08},103.519);
+tl.to("#cap-S9-3-3",{color:"#e8e6e1",duration:0.08},103.832);
+tl.to("#cap-S9-3-4",{color:"#e8e6e1",duration:0.08},103.919);
+tl.to("#cap-S9-3-5",{color:"#e8e6e1",duration:0.08},104.344);
+tl.to("#cap-S9-3",{opacity:0,duration:0.15},105.094);
+tl.fromTo("#cap-S9-4",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},105.032);
+tl.to("#cap-S9-4-0",{color:"#e8e6e1",duration:0.08},105.082);
+tl.to("#cap-S9-4-1",{color:"#e8e6e1",duration:0.08},105.469);
+tl.to("#cap-S9-4-2",{color:"#e8e6e1",duration:0.08},105.644);
+tl.to("#cap-S9-4-3",{color:"#e8e6e1",duration:0.08},105.844);
+tl.to("#cap-S9-4-4",{color:"#e8e6e1",duration:0.08},106.044);
+tl.to("#cap-S9-4",{opacity:0,duration:0.15},107.094);
+tl.fromTo("#cap-S10-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},108.168);
+tl.to("#cap-S10-0-0",{color:"#e8e6e1",duration:0.08},108.218);
+tl.to("#cap-S10-0-1",{color:"#e8e6e1",duration:0.08},108.481);
+tl.to("#cap-S10-0-2",{color:"#e8e6e1",duration:0.08},108.818);
+tl.to("#cap-S10-0-3",{color:"#e8e6e1",duration:0.08},108.918);
+tl.to("#cap-S10-0-4",{color:"#e8e6e1",duration:0.08},109.156);
+tl.to("#cap-S10-0-5",{color:"#e8e6e1",duration:0.08},109.256);
+tl.to("#cap-S10-0-6",{color:"#e8e6e1",duration:0.08},109.393);
+tl.to("#cap-S10-0-7",{color:"#e8e6e1",duration:0.08},109.681);
+tl.to("#cap-S10-0-8",{color:"#e8e6e1",duration:0.08},109.943);
+tl.to("#cap-S10-0-9",{color:"#e8e6e1",duration:0.08},110.031);
+tl.to("#cap-S10-0",{opacity:0,duration:0.15},110.268);
+tl.fromTo("#cap-S10-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},110.068);
+tl.to("#cap-S10-1-0",{color:"#e8e6e1",duration:0.08},110.118);
+tl.to("#cap-S10-1-1",{color:"#e8e6e1",duration:0.08},111.018);
+tl.to("#cap-S10-1-2",{color:"#e8e6e1",duration:0.08},111.393);
+tl.to("#cap-S10-1-3",{color:"#e8e6e1",duration:0.08},111.968);
+tl.to("#cap-S10-1-4",{color:"#e8e6e1",duration:0.08},112.456);
+tl.to("#cap-S10-1-5",{color:"#e8e6e1",duration:0.08},112.556);
+tl.to("#cap-S10-1-6",{color:"#e8e6e1",duration:0.08},112.718);
+tl.to("#cap-S10-1-7",{color:"#e8e6e1",duration:0.08},112.968);
+tl.to("#cap-S10-1",{opacity:0,duration:0.15},113.718);
+tl.fromTo("#cap-S10-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},113.618);
+tl.to("#cap-S10-2-0",{color:"#e8e6e1",duration:0.08},113.668);
+tl.to("#cap-S10-2-1",{color:"#e8e6e1",duration:0.08},113.893);
+tl.to("#cap-S10-2-2",{color:"#e8e6e1",duration:0.08},114.043);
+tl.to("#cap-S10-2-3",{color:"#e8e6e1",duration:0.08},114.218);
+tl.to("#cap-S10-2-4",{color:"#e8e6e1",duration:0.08},114.556);
+tl.to("#cap-S10-2-5",{color:"#e8e6e1",duration:0.08},115.018);
+tl.to("#cap-S10-2-6",{color:"#e8e6e1",duration:0.08},115.256);
+tl.to("#cap-S10-2-7",{color:"#e8e6e1",duration:0.08},115.443);
+tl.to("#cap-S10-2",{opacity:0,duration:0.15},116.343);
+tl.fromTo("#cap-S11-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},117.474);
+tl.to("#cap-S11-0-0",{color:"#e8e6e1",duration:0.08},117.524);
+tl.to("#cap-S11-0-1",{color:"#e8e6e1",duration:0.08},117.686);
+tl.to("#cap-S11-0-2",{color:"#e8e6e1",duration:0.08},117.774);
+tl.to("#cap-S11-0-3",{color:"#e8e6e1",duration:0.08},118.161);
+tl.to("#cap-S11-0-4",{color:"#e8e6e1",duration:0.08},118.449);
+tl.to("#cap-S11-0-5",{color:"#e8e6e1",duration:0.08},118.724);
+tl.to("#cap-S11-0",{opacity:0,duration:0.15},119.249);
+tl.fromTo("#cap-S11-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},119.149);
+tl.to("#cap-S11-1-0",{color:"#e8e6e1",duration:0.08},119.199);
+tl.to("#cap-S11-1-1",{color:"#e8e6e1",duration:0.08},119.474);
+tl.to("#cap-S11-1-2",{color:"#e8e6e1",duration:0.08},119.599);
+tl.to("#cap-S11-1-3",{color:"#e8e6e1",duration:0.08},120.249);
+tl.to("#cap-S11-1-4",{color:"#e8e6e1",duration:0.08},120.474);
+tl.to("#cap-S11-1-5",{color:"#e8e6e1",duration:0.08},120.624);
+tl.to("#cap-S11-1-6",{color:"#e8e6e1",duration:0.08},120.724);
+tl.to("#cap-S11-1",{opacity:0,duration:0.15},121.474);
+tl.fromTo("#cap-S11-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},121.324);
+tl.to("#cap-S11-2-0",{color:"#e8e6e1",duration:0.08},121.374);
+tl.to("#cap-S11-2-1",{color:"#e8e6e1",duration:0.08},121.824);
+tl.to("#cap-S11-2-2",{color:"#e8e6e1",duration:0.08},122.161);
+tl.to("#cap-S11-2-3",{color:"#e8e6e1",duration:0.08},122.286);
+tl.to("#cap-S11-2-4",{color:"#e8e6e1",duration:0.08},122.749);
+tl.to("#cap-S11-2-5",{color:"#e8e6e1",duration:0.08},123.074);
+tl.to("#cap-S11-2-6",{color:"#e8e6e1",duration:0.08},123.386);
+tl.to("#cap-S11-2-7",{color:"#e8e6e1",duration:0.08},123.524);
+tl.to("#cap-S11-2",{opacity:0,duration:0.15},124.624);
+tl.fromTo("#cap-S12-0",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},125.687);
+tl.to("#cap-S12-0-0",{color:"#e8e6e1",duration:0.08},125.737);
+tl.to("#cap-S12-0-1",{color:"#e8e6e1",duration:0.08},125.912);
+tl.to("#cap-S12-0-2",{color:"#e8e6e1",duration:0.08},126.037);
+tl.to("#cap-S12-0-3",{color:"#e8e6e1",duration:0.08},126.287);
+tl.to("#cap-S12-0-4",{color:"#e8e6e1",duration:0.08},126.662);
+tl.to("#cap-S12-0-5",{color:"#e8e6e1",duration:0.08},127.262);
+tl.to("#cap-S12-0-6",{color:"#e8e6e1",duration:0.08},127.475);
+tl.to("#cap-S12-0-7",{color:"#e8e6e1",duration:0.08},127.600);
+tl.to("#cap-S12-0-8",{color:"#e8e6e1",duration:0.08},127.725);
+tl.to("#cap-S12-0-9",{color:"#e8e6e1",duration:0.08},127.862);
+tl.to("#cap-S12-0",{opacity:0,duration:0.15},128.237);
+tl.fromTo("#cap-S12-1",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},128.037);
+tl.to("#cap-S12-1-0",{color:"#e8e6e1",duration:0.08},128.087);
+tl.to("#cap-S12-1-1",{color:"#e8e6e1",duration:0.08},128.325);
+tl.to("#cap-S12-1-2",{color:"#e8e6e1",duration:0.08},128.400);
+tl.to("#cap-S12-1-3",{color:"#e8e6e1",duration:0.08},128.487);
+tl.to("#cap-S12-1",{opacity:0,duration:0.15},129.337);
+tl.fromTo("#cap-S12-2",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},129.212);
+tl.to("#cap-S12-2-0",{color:"#e8e6e1",duration:0.08},129.262);
+tl.to("#cap-S12-2-1",{color:"#e8e6e1",duration:0.08},129.400);
+tl.to("#cap-S12-2-2",{color:"#e8e6e1",duration:0.08},129.500);
+tl.to("#cap-S12-2-3",{color:"#e8e6e1",duration:0.08},129.600);
+tl.to("#cap-S12-2-4",{color:"#e8e6e1",duration:0.08},129.750);
+tl.to("#cap-S12-2-5",{color:"#e8e6e1",duration:0.08},129.862);
+tl.to("#cap-S12-2-6",{color:"#e8e6e1",duration:0.08},130.112);
+tl.to("#cap-S12-2-7",{color:"#e8e6e1",duration:0.08},130.312);
+tl.to("#cap-S12-2-8",{color:"#e8e6e1",duration:0.08},130.475);
+tl.to("#cap-S12-2",{opacity:0,duration:0.15},130.862);
+tl.fromTo("#cap-S12-3",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},130.75);
+tl.to("#cap-S12-3-0",{color:"#e8e6e1",duration:0.08},130.800);
+tl.to("#cap-S12-3-1",{color:"#e8e6e1",duration:0.08},131.100);
+tl.to("#cap-S12-3-2",{color:"#e8e6e1",duration:0.08},131.187);
+tl.to("#cap-S12-3-3",{color:"#e8e6e1",duration:0.08},131.675);
+tl.to("#cap-S12-3-4",{color:"#e8e6e1",duration:0.08},132.062);
+tl.to("#cap-S12-3",{opacity:0,duration:0.15},133.087);
+tl.fromTo("#cap-S12-4",{opacity:0,y:12},{opacity:1,y:0,duration:0.18,ease:"power2.out"},132.987);
+tl.to("#cap-S12-4-0",{color:"#e8e6e1",duration:0.08},133.037);
+tl.to("#cap-S12-4-1",{color:"#e8e6e1",duration:0.08},133.162);
+tl.to("#cap-S12-4-2",{color:"#e8e6e1",duration:0.08},133.462);
+tl.to("#cap-S12-4-3",{color:"#e8e6e1",duration:0.08},133.612);
+tl.to("#cap-S12-4",{opacity:0,duration:0.15},134.562);
+      tl.set({}, {}, 137.692);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

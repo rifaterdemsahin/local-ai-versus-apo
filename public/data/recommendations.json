@@ -1,0 +1,594 @@
+{
+  "versions": [
+    {
+      "id": "rec-v1",
+      "label": "Rec v1 · Render v4 review",
+      "render": "renders/skool-intro-v4.mp4",
+      "appVersion": "3.27.0",
+      "reviewedAt": "2026-12-05",
+      "summary": "Render v4 (4:22, 1920×1080, 30 fps) is structurally sound: 11 scenes, real GitHub/Skool/Roadmap/Gateway captures, word-level captions and consistent dark-navy branding. The biggest problems are a caption spacing bug, a static presenter photo for the whole video, no music bed, and a runtime almost 2× what a Skool intro needs. Fix the P0 items before sharing.",
+      "metrics": [
+        {
+          "k": "Duration",
+          "v": "4:22 (262 s)",
+          "note": "Skool intros convert best at 60–120 s"
+        },
+        {
+          "k": "Loudness",
+          "v": "-22.4 LUFS",
+          "note": "Target -14 LUFS for web/social"
+        },
+        {
+          "k": "True peak",
+          "v": "-5.7 dBFS",
+          "note": "Headroom fine; raise gain"
+        },
+        {
+          "k": "Loudness range",
+          "v": "1.7 LU",
+          "note": "Voice only, no music bed"
+        },
+        {
+          "k": "Scenes",
+          "v": "11",
+          "note": "S2 & S3 run ~43 s each"
+        },
+        {
+          "k": "Presenter",
+          "v": "1 still image",
+          "note": "presenter-1.png in all 10 scenes"
+        }
+      ],
+      "items": [
+        {
+          "id": "R01",
+          "priority": "P0",
+          "area": "Captions",
+          "tc": "00:00 → 04:22",
+          "title": "Highlighted caption words lose their spaces",
+          "detail": "When a word turns red (spoken) the spaces between highlighted words collapse: 'Stopscrolling.Ifyouwantto', 'tofindthemyourself.There'snosinglewayto'. Seen in every scene.",
+          "fix": "In public/video/index.html give .sub-w a right margin (e.g. `margin-right: .28em`) and drop the literal space text nodes, or set `white-space: pre` on the line. Re-render and spot-check frames 2 s and 140 s.",
+          "status": "done",
+          "resolution": "Each word has its own margin and the highlight no longer scales, so spaces survive (checked at 2 s, 140 s and \"a one-person\").",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R02",
+          "priority": "P0",
+          "area": "Presenter",
+          "tc": "00:00 → 04:22",
+          "title": "Presenter is a single still photo for the whole video",
+          "detail": "The same pose (presenter-1.png) appears in all 10 presenter boxes, so a 4-minute voice-over plays over a frozen face. Viewers read this as a slideshow, which undermines the 'real person, no hype' promise.",
+          "fix": "Record a real talking-head take (or lip-synced clip) and swap the <img> for a <video>; at minimum use 3–4 different stills and a slow Ken Burns push per scene.",
+          "status": "doing",
+          "resolution": "Free option chosen: one still, three crops (wide / close / shoulder) with a slow push per scene and a hook punch-in. A real talking-head take is still open.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R03",
+          "priority": "P0",
+          "area": "Pacing",
+          "tc": "00:10 → 01:38",
+          "title": "Runtime is too long — cut to ~90–120 s",
+          "detail": "S2 'Who' (43 s) and S3 'Mission and vision' (43 s) take a third of the video before the viewer learns what they get. The value (two paths, classroom, Sunday live, free) only starts at 1:38.",
+          "fix": "Cut S2 to ≤15 s (name, credibility proof, one line), S3 to ≤15 s; merge S8–S10 into one 'What you get' montage. Keep a full 4-min cut as a separate 'long version'.",
+          "status": "wont",
+          "resolution": "Kept the full script by choice (v5 runs 4:20). Revisit with a short cut later.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R04",
+          "priority": "P1",
+          "area": "Audio",
+          "tc": "00:00 → 04:22",
+          "title": "Raise loudness and add a music bed",
+          "detail": "Integrated loudness -22.4 LUFS is ~8 LU quieter than YouTube/Skool playback; LRA 1.7 LU shows voice only. Long stretches feel flat.",
+          "fix": "Normalize the master to -14 LUFS / -1 dBTP; add a low instrumental bed ducked ~18 dB under voice, with small swells on scene changes.",
+          "status": "done",
+          "resolution": "Measured on v5: -13.8 LUFS integrated, -1.0 dBTP. VO normalized per scene; locally generated Am–F–C–G pad ducked ~18 dB under the voice, swelling in gaps.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R05",
+          "priority": "P1",
+          "area": "Hook",
+          "tc": "00:00 → 00:10",
+          "title": "Hook visual is static and the right half is empty",
+          "detail": "First 2 s show a dim doorway, a still photo and a title. Nothing moves until the 4-item list appears. The hook line 'Stop scrolling' needs a visual jolt.",
+          "fix": "Open on motion: a punch-in on the presenter or a fast cut of the GitHub/Skool captures, with the 4 outcomes animating in by 1.5 s.",
+          "status": "done",
+          "resolution": "Frame 0 is fully composed; the presenter punches in at 0.25 s and all four outcomes are in by 1.5 s.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R06",
+          "priority": "P1",
+          "area": "Layout",
+          "tc": "00:54 → 01:38, 03:15 → 03:43",
+          "title": "Large dead zones in the right panel",
+          "detail": "In S3, S4, S7 and S9 the info cards fill only the top third; the lower 60% of the frame is dim background art.",
+          "fix": "Scale info cards up (≥24 px body text) and stack them vertically centred, or put the capture/B-roll in the empty area.",
+          "status": "done",
+          "resolution": "Cards are larger and vertically centred in the right column; S4, S7 got an extra card.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R07",
+          "priority": "P1",
+          "area": "Readability",
+          "tc": "throughout",
+          "title": "Card body text is too small for mobile",
+          "detail": "Card subtitles render at ~18 px on a 1080p frame (e.g. 'Not just for business owners — for every AI builder'). On a phone Skool feed this is unreadable.",
+          "fix": "Minimum 26 px for body, 34 px for card titles; cut words per card to ≤8.",
+          "status": "done",
+          "resolution": "Body text ≥28 px, card titles 32–34 px, card copy trimmed to ≤8 words.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R08",
+          "priority": "P1",
+          "area": "Captions",
+          "tc": "throughout",
+          "title": "Caption highlight colour fights the brand",
+          "detail": "Spoken words turn red (#ff3b3b) while the brand accent is amber. Red reads as 'error' and clashes with the amber S-chips and borders.",
+          "fix": "Use brand amber (#f59e0b) for the active word and keep past words white.",
+          "status": "done",
+          "resolution": "Active word is brand amber (#f59e0b) and returns to white.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R09",
+          "priority": "P1",
+          "area": "Text",
+          "tc": "02:24 → 02:56",
+          "title": "S6 title wraps to two lines",
+          "detail": "'PATH B · Recruiter calls · 30k LinkedIn network · about 1% of contractors · 40+ contracts delivered' overflows and wraps, pushing the layout down.",
+          "fix": "Shorten to 'PATH B · Forward Deployed Engineer' and move the proof numbers into stat cards (30k · 1% · 40+).",
+          "status": "done",
+          "resolution": "Title is now \"PATH B · Forward Deployed Engineer\"; proof moved to 30k / Top 1% / 40+ stat cards.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R10",
+          "priority": "P1",
+          "area": "CTA",
+          "tc": "03:59 → 04:22",
+          "title": "CTA is too small and arrives too late",
+          "detail": "The amber 'Students Always Free · skool.com/delivery-pilot-8938' bar is a thin strip and appears only in the last ~10 s.",
+          "fix": "Make the CTA a full-width end card with a big URL / QR code, hold ≥4 s, and tease it once mid-video (after S5).",
+          "status": "done",
+          "resolution": "Full-frame end card with big URL and QR code holds ~10 s; a CTA tease slides in at the start of S6.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R11",
+          "priority": "P2",
+          "area": "Visuals",
+          "tc": "throughout",
+          "title": "Captures appear as tiny thumbnails",
+          "detail": "The real GitHub, Skool and Roadmap captures sit in ~180 px tiles, so the proof they provide is invisible.",
+          "fix": "Give each capture a 2–3 s full-frame zoom moment (scale-in from its tile) before returning to the layout.",
+          "status": "done",
+          "resolution": "Skool, GitHub, roadmap and gateway captures zoom to near full frame for ~3 s.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R12",
+          "priority": "P2",
+          "area": "Chrome",
+          "tc": "throughout",
+          "title": "Scene chip and 'Core' pill are internal labels",
+          "detail": "'S1 Hook', 'S3 Mission and vision', 'Core' are production labels, not viewer-facing copy.",
+          "fix": "Hide the chip row in the final export, or replace with a subtle progress bar / chapter name.",
+          "status": "done",
+          "resolution": "S-chips and Core pill removed; replaced by an amber chapter name and a top progress bar.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R13",
+          "priority": "P2",
+          "area": "Transitions",
+          "tc": "scene boundaries",
+          "title": "Scene changes are hard cuts with silent gaps",
+          "detail": "Audio clips leave 0.5–0.6 s gaps between scenes (e.g. S1 ends 9.48 s, S2 starts 10.08 s) with no transition or sound.",
+          "fix": "Add a 0.3 s whoosh/swipe transition and tighten the gaps to ≤0.25 s.",
+          "status": "done",
+          "resolution": "Scene gaps cut from 0.6 s to 0.25 s; a skewed navy/amber swipe and a whoosh mark each change.",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R14",
+          "priority": "P2",
+          "area": "Consistency",
+          "tc": "throughout",
+          "title": "Background art styles vary scene to scene",
+          "detail": "Doorway, robot-in-tube, lanterns, network nodes and city scenes each use a different illustration style.",
+          "fix": "Pick one background family (e.g. the dark-navy network) and tint all scene backgrounds to it.",
+          "status": "done",
+          "resolution": "Every background gets the same cool, desaturated grade with a vignette (media-treatment).",
+          "resolvedIn": "Render v5"
+        },
+        {
+          "id": "R15",
+          "priority": "P2",
+          "area": "Export",
+          "tc": "—",
+          "title": "Add a vertical 9:16 cut and a burned-in thumbnail frame",
+          "detail": "Skool and social previews benefit from a vertical version and a strong first frame.",
+          "fix": "After the 90 s cut, export 1080×1920 with the presenter on top, captions centre; design frame 0 as the thumbnail.",
+          "status": "open",
+          "resolution": "Frame 0 now works as a thumbnail; the vertical 9:16 cut waits for a short version.",
+          "resolvedIn": "Render v5"
+        }
+      ]
+    },
+    {
+      "id": "rec-v2",
+      "label": "Rec v2 · Render v5 review",
+      "render": "renders/skool-intro-v5.mp4",
+      "appVersion": "3.28.0",
+      "reviewedAt": "2026-12-06",
+      "summary": "Render v5 fixes 12 of the 15 Rec v1 items: captions keep their spaces and light up amber, the presenter has per-scene crops and push-ins, cards are larger and centred, captures zoom full-frame, the S-chips are gone, scenes swipe with a whoosh, and a full-frame QR end card closes the video. Still open: runtime (full script kept by choice), a real talking-head take and a vertical cut. The biggest new issue is that caption highlights are spread evenly across each scene rather than following the real speech.",
+      "metrics": [
+        {
+          "k": "Duration",
+          "v": "4:20 (260 s)",
+          "note": "Full script kept; v4 was 4:22"
+        },
+        {
+          "k": "Loudness",
+          "v": "-13.8 LUFS",
+          "note": "-1.0 dBTP true peak · v4 was -22.4 LUFS"
+        },
+        {
+          "k": "Music bed",
+          "v": "≈18 dB under voice",
+          "note": "Generated locally, ducked"
+        },
+        {
+          "k": "Scene gaps",
+          "v": "0.25 s",
+          "note": "Was 0.6 s"
+        },
+        {
+          "k": "Rec v1 closed",
+          "v": "12 / 15",
+          "note": "R02 partial · R03 deferred · R15 open"
+        },
+        {
+          "k": "Frames for review",
+          "v": "123",
+          "note": "See 🖼️ Frames page"
+        }
+      ],
+      "items": [
+        {
+          "id": "R01",
+          "priority": "P0",
+          "area": "Captions",
+          "tc": "throughout",
+          "title": "Caption highlight drifts from the voice",
+          "detail": "Word times are spread evenly across each scene, not taken from the speech, so the amber word runs ahead of or behind the voice, most visibly in the long S2 and S3 scenes.",
+          "fix": "Get real word timestamps from Kokoro (its captioned-speech endpoint) or Whisper on each VO clip, store them next to the audio, and drive buildSubtitles from them.",
+          "status": "done",
+          "resolution": "Captions now use real Kokoro word timestamps (tools/kokoro/generate-captioned.mjs → <ID>.words.json); the amber word lands on the spoken word.",
+          "resolvedIn": "Render v6"
+        },
+        {
+          "id": "R02",
+          "priority": "P0",
+          "area": "Pacing",
+          "tc": "00:10 → 01:37",
+          "title": "Runtime is still 4:20 (carried from Rec v1 R03)",
+          "detail": "The full script was kept by choice. A Skool intro still needs a 90–120 s version for the feed.",
+          "fix": "Write a ~280-word short script (S2 and S3 at ≤15 s each, S8–S10 merged), regenerate the VO with Kokoro and render it as a separate short version next to the long one."
+        },
+        {
+          "id": "R03",
+          "priority": "P1",
+          "area": "Presenter",
+          "tc": "throughout",
+          "title": "Presenter is still one still photo (carried from R02)",
+          "detail": "Crops and push-ins help, but the face never moves while the voice talks for 4 minutes.",
+          "fix": "Record a 60–90 s talking-head take or use a lip-synced clip; the generator only needs a <video> in place of the .cam <img>."
+        },
+        {
+          "id": "R04",
+          "priority": "P1",
+          "area": "Thumbnail",
+          "tc": "00:00:00",
+          "title": "Frame 0 has an empty right half",
+          "detail": "The four outcome pills only arrive between 0.5 and 1.5 s, so the first frame (the thumbnail on many players) shows a title, a photo and empty space.",
+          "fix": "Show the four outcomes, or one big hook line (\"Stop scrolling.\"), already composed at frame 0.",
+          "status": "done",
+          "resolution": "Frame 0 is now a full-width \"Stop scrolling.\" over a scrolling feed of community screens.",
+          "resolvedIn": "Render v6"
+        },
+        {
+          "id": "R05",
+          "priority": "P1",
+          "area": "Background",
+          "tc": "03:12 → 03:23",
+          "title": "S8 background has baked-in text",
+          "detail": "The classroom image contains \"CLAUDE CERTIFIED ARCHITECT & SECOND BRAIN\" lettering right where the captions sit.",
+          "fix": "Crop or replace S8-classroom.jpg, or push the bg-img up so its text sits behind the scrim.",
+          "status": "done",
+          "resolution": "v6 has no background photos; every scene is a clean dark stage.",
+          "resolvedIn": "Render v6"
+        },
+        {
+          "id": "R06",
+          "priority": "P1",
+          "area": "Layout",
+          "tc": "S2, S3, S4, S6",
+          "title": "Lower-thirds cover the bottom of the presenter",
+          "detail": "The name and role boxes sit over the presenter's hands and chest, hiding the gesture.",
+          "fix": "Move the lower-third under the presenter box (top ≈ 740 px) or narrow it to a strip along its bottom edge.",
+          "status": "done",
+          "resolution": "Lower-thirds removed; the presenter is a small avatar bottom-left.",
+          "resolvedIn": "Render v6"
+        },
+        {
+          "id": "R07",
+          "priority": "P1",
+          "area": "Proof",
+          "tc": "02:38 → 02:41",
+          "title": "Gateway capture is only a login screen",
+          "detail": "The full-frame zoom on gateway.deliverypilot.net shows a sign-in form, which proves little.",
+          "fix": "Capture the gateway landing page or a signed-in dashboard (with no private data) and use that.",
+          "status": "done",
+          "resolution": "The Gateway login capture is no longer used on its own (only as one card in the S1 feed).",
+          "resolvedIn": "Render v6"
+        },
+        {
+          "id": "R08",
+          "priority": "P2",
+          "area": "Zooms",
+          "tc": "S2, S5, S6",
+          "title": "Capture zooms cover the headline",
+          "detail": "The zoom panel starts at 130 px and hides most of the headline for ~3 s.",
+          "fix": "Start zooms below the headline (top ≈ 190 px) at a slightly smaller size, or fade the headline during the zoom.",
+          "status": "done",
+          "resolution": "No headline zone in v6; captures appear alone, full-frame, in their own beat.",
+          "resolvedIn": "Render v6"
+        },
+        {
+          "id": "R09",
+          "priority": "P2",
+          "area": "Copy",
+          "tc": "00:10 → 00:15",
+          "title": "S2 name appears twice",
+          "detail": "The headline and the lower-third both say \"Rifat Erdem Sahin\".",
+          "fix": "Keep the name in the headline and use the lower-third for the proof (\"Microsoft · IBM · Goldman Sachs · 600+ repos\").",
+          "status": "done",
+          "resolution": "The name appears once, on the LinkedIn-style profile card.",
+          "resolvedIn": "Render v6"
+        },
+        {
+          "id": "R10",
+          "priority": "P2",
+          "area": "Editability",
+          "tc": "—",
+          "title": "Composition is one 2,500-line file",
+          "detail": "HyperFrames lint recommends one sub-composition per scene so each scene can be edited and previewed on its own in the HyperFrames desktop app.",
+          "fix": "Have the generator write compositions/s1.html … s11.html and mount them from index.html."
+        },
+        {
+          "id": "R11",
+          "priority": "P2",
+          "area": "Export",
+          "tc": "—",
+          "title": "Vertical 9:16 cut (carried from R15)",
+          "detail": "Still waiting on the short version.",
+          "fix": "After the short cut exists, export 1080×1920 with the presenter on top and captions in the centre."
+        }
+      ]
+    },
+    {
+      "id": "rec-v3",
+      "label": "Rec v3 · Render v6 review",
+      "render": "renders/skool-intro-v6.mp4",
+      "appVersion": "3.29.0",
+      "reviewedAt": "2026-12-06",
+      "summary": "Render v6 rebuilds the video in a keynote style: one idea per screen, big type and simple animated graphics, each triggered by the spoken word (79 beats). It applies the 36 frame-feedback notes on S1–S3 (scrolling feed, enterprise-or-business split, LinkedIn card and Cambridge skyline, Build/Fix/Adapt, classroom with questions, F1 car with employer stickers, 600-repo laps, driver to pilot, MLM pyramid struck out, network effect, centralised to decentralised, J-curve with a flying plane, packages opening into gems, courage, autocratic risk, Ikigai) and carries the same style through S4–S11. Captions now follow real word timings. Still open: real lab logos, a talking-head take, runtime and a vertical cut.",
+      "metrics": [
+        {
+          "k": "Duration",
+          "v": "4:31 (271 s)",
+          "note": "New Kokoro VO matches the full manifest text; v5 was 4:20"
+        },
+        {
+          "k": "Loudness",
+          "v": "-13.7 LUFS",
+          "note": "-1.6 dBFS peak"
+        },
+        {
+          "k": "Beats",
+          "v": "79",
+          "note": "One idea per screen, word-timed"
+        },
+        {
+          "k": "Caption timing",
+          "v": "Real word times",
+          "note": "Kokoro captioned speech"
+        },
+        {
+          "k": "Frame feedback applied",
+          "v": "35 / 36",
+          "note": "Lab logos still open"
+        },
+        {
+          "k": "Frames for review",
+          "v": "155",
+          "note": "See 🖼️ Frames page"
+        }
+      ],
+      "items": [
+        {
+          "id": "R01",
+          "priority": "P1",
+          "area": "Brand",
+          "tc": "00:54",
+          "title": "Frontier labs shown as name chips, not logos",
+          "detail": "The S3 note asked for OpenAI, Claude and Gemini logos; v6 shows text chips.",
+          "fix": "Add the official logo files to assets/images (check each brand's usage rules) and swap the chips for them."
+        },
+        {
+          "id": "R02",
+          "priority": "P1",
+          "area": "Presenter",
+          "tc": "throughout",
+          "title": "Presenter is still one still photo (carried)",
+          "detail": "The avatar pushes in slowly but never talks.",
+          "fix": "Record a short talking-head take or generate a lip-synced avatar for the S1 and S11 bookends.",
+          "status": "open",
+          "resolution": "v7 reserves the left third for A-roll and the new 🎥 Shotlist page lists every take to shoot; the still photo stands in until then."
+        },
+        {
+          "id": "R03",
+          "priority": "P1",
+          "area": "Pacing",
+          "tc": "throughout",
+          "title": "Runtime grew to 4:31",
+          "detail": "The regenerated voice-over now reads the whole manifest script, which is longer than the old audio.",
+          "fix": "Trim S2 and S3 (the longest scenes) or cut a 90-second version.",
+          "status": "wont",
+          "resolution": "Runtime grew to 4:43 by choice: the voice is slowed to 0.95 because v6 felt too fast.",
+          "resolvedIn": "Render v7"
+        },
+        {
+          "id": "R04",
+          "priority": "P2",
+          "area": "Motion",
+          "tc": "01:06",
+          "title": "Package lid animation is basic",
+          "detail": "The box lid is a flat bar that rotates open and closed.",
+          "fix": "Draw a two-flap lid and fold the flaps, or use a registry box/unbox component."
+        },
+        {
+          "id": "R05",
+          "priority": "P2",
+          "area": "Transitions",
+          "tc": "throughout",
+          "title": "Beats cross-fade; no shared elements",
+          "detail": "Related beats (plane on the J-curve, plane with package, planes lining up) fade out and in rather than carrying the plane across.",
+          "fix": "Keep a persistent plane element across the S3 beats and move it between positions."
+        },
+        {
+          "id": "R06",
+          "priority": "P2",
+          "area": "Typography",
+          "tc": "throughout",
+          "title": "System fonts only",
+          "detail": "Design GAP 3 is still open: hero numbers use the system sans.",
+          "fix": "Add Archivo Black / Outfit via @font-face in assets/fonts for big words and numbers."
+        },
+        {
+          "id": "R07",
+          "priority": "P2",
+          "area": "Export",
+          "tc": "—",
+          "title": "Vertical 9:16 cut (carried)",
+          "detail": "Only a 16:9 render exists.",
+          "fix": "Re-flow the beat stage to 1080×1920 and render a vertical version for Shorts/Reels."
+        },
+        {
+          "id": "R08",
+          "priority": "P2",
+          "area": "Editability",
+          "tc": "—",
+          "title": "Composition is one generated file",
+          "detail": "hyperframes check warns that nested structures should be sub-compositions.",
+          "fix": "Emit one compositions/<scene>.html per scene from the generator."
+        }
+      ]
+    },
+    {
+      "id": "rec-v4",
+      "label": "Rec v4 · Render v7 review",
+      "render": "renders/skool-intro-v7.mp4",
+      "appVersion": "3.30.0",
+      "reviewedAt": "2026-12-06",
+      "summary": "Render v7 applies the v6 review: voice slowed to 0.95, \"problem\" used as the generic word for job or business, the audience line fixed, a top-down F1 car, \"hard sell\" said once, bigger Ikigai circles in S3, an Ikigai close-up in S4, frontier-lab certifications (Anthropic, OpenAI, Microsoft, NVIDIA) in S6, the duplicate \"No hard sales\" and \"$10k a month\" lines removed, \"business or enterprise solutions\" in S8, and a UK map with more cities on the way in S9. The layout now keeps the left third for your A-roll, and a new Shotlist page lists what to shoot.",
+      "metrics": [
+        {
+          "k": "Duration",
+          "v": "4:43 (283 s)",
+          "note": "Voice at 0.95 speed; v6 was 4:31"
+        },
+        {
+          "k": "Loudness",
+          "v": "-13.7 LUFS",
+          "note": "-1.6 dBFS peak"
+        },
+        {
+          "k": "Beats",
+          "v": "77",
+          "note": "Two duplicate beats removed"
+        },
+        {
+          "k": "v6 review notes applied",
+          "v": "10 / 10",
+          "note": "Plus speed, wording and layout"
+        },
+        {
+          "k": "Shots to film",
+          "v": "28",
+          "note": "11 A-roll, 11 VO, 6 B-roll · see 🎥 Shotlist"
+        },
+        {
+          "k": "Frames for review",
+          "v": "155",
+          "note": "See 🖼️ Frames page"
+        }
+      ],
+      "items": [
+        {
+          "id": "R01",
+          "priority": "P0",
+          "area": "A-roll",
+          "tc": "throughout",
+          "title": "Shoot the A-roll and drop it into the left window",
+          "detail": "The left window still shows the presenter still photo.",
+          "fix": "Film the 11 A-roll takes on the Shotlist page, then replace the .aroll image with a <video> per scene (data-has-audio, trimmed to each scene)."
+        },
+        {
+          "id": "R02",
+          "priority": "P1",
+          "area": "Brand",
+          "tc": "00:56, 02:48",
+          "title": "Lab names are text chips, not logos (carried)",
+          "detail": "Frontier labs in S3 and the certification chips in S6 are names only.",
+          "fix": "Add official logo files (check each brand's usage rules) and swap them in."
+        },
+        {
+          "id": "R03",
+          "priority": "P2",
+          "area": "Map",
+          "tc": "03:35",
+          "title": "UK map is a simplified outline",
+          "detail": "The S9 map is hand-drawn from ~40 coastline points; Northern Ireland is not shown.",
+          "fix": "Use a proper UK SVG outline (e.g. from Natural Earth) if a more accurate map is wanted."
+        },
+        {
+          "id": "R04",
+          "priority": "P2",
+          "area": "Typography",
+          "tc": "throughout",
+          "title": "Graphics are smaller now the stage is 70%",
+          "detail": "Secondary labels sit close to the 28 px floor.",
+          "fix": "Once A-roll is in, review on a phone and drop any secondary label that is not needed."
+        },
+        {
+          "id": "R05",
+          "priority": "P2",
+          "area": "Export",
+          "tc": "—",
+          "title": "Vertical 9:16 cut (carried)",
+          "detail": "Only a 16:9 render exists.",
+          "fix": "Stack A-roll above the graphics stage for a 1080×1920 version."
+        }
+      ]
+    }
+  ]
+}

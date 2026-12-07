@@ -1,0 +1,129 @@
+{
+ "doc": "ours",
+ "title": "Local AI vs Apo · comedy · v2 (from Rifat's initial draft)",
+ "format": "1920x1080, 30 fps. Face cam (own face and own voice), storage-unit B-roll, line-art overlays on charcoal, two running gags (APO LAUGH COUNTER, ANALOGY COUNTER). ~150 wpm, about 3:45.",
+ "source": "Story and claims from Rifat's initial draft (example/draft-initial.md). Structure borrowed from the reference beat sheet (script-competitor.json): cold open on the purchase, the person who triggers the doubt, the plan, numbered reasons, the bill, the catch, a scorecard verdict and a poll CTA. Comedy engine: judge what I do against the people around me, and let Apo win most of the jokes. Every [CONFIRM]/[PROOF] is a fact only you can supply. Get Apo's consent before publishing.",
+ "scenes": [
+  {
+   "id": "S1",
+   "time": "0:00-0:15",
+   "name": "Cold open: the storage unit",
+   "path": "Core",
+   "framing": "B-roll + face",
+   "vo": "So, yes. I rent a storage unit. And I am running AI in it. I don't know if this is the smartest thing I've done this year, or the most expensive way to heat a cupboard. My friend Apo already has an opinion. He's laughing.",
+   "onscreen": "LOCAL AI vs APO",
+   "visual": "Roller door opens on the storage unit, laptop glowing on a box. Smash cut: Apo laughing (reaction cam or still). Running gag starts: 'APO LAUGH COUNTER: 1'.",
+   "inspired": "R1"
+  },
+  {
+   "id": "S2",
+   "time": "0:15-0:40",
+   "name": "Meet Apo",
+   "path": "Core",
+   "framing": "Face + line-art",
+   "vo": "This is Apo. Apo sells on Amazon, F B A, and he runs most of that business with AI. Disclaimer: he is very successful at it. Honestly, I learn more from Apo than from the talks I go to at King's College in Cambridge. He flies his own plane. He hates analogies. So naturally, this whole video is analogies.",
+   "onscreen": "MEET APO · FBA · [CONFIRM: Apo's consent to appear]",
+   "visual": "Apo card like a fighter profile: 'APO · FBA · Flies own plane · Hates analogies'. ANALOGY COUNTER appears in the corner at 0, ticks on every analogy from here on.",
+   "inspired": "R2"
+  },
+  {
+   "id": "S3",
+   "time": "0:40-1:00",
+   "name": "The plan (the escalation ladder)",
+   "path": "Core",
+   "framing": "Line-art",
+   "vo": "The plan. Step one: my MacBook Pro. Not ideal, but it has sixty-four gigs of memory. Step two: a Threadripper with a twelve G P U rig. Step three: the network switch I already own, plus Mac minis bought at cost, all running v L L M. Apo looked at the plan, and asked one question. Why?",
+   "onscreen": "THE PLAN · MacBook Pro 64 GB → Threadripper + 12 GPUs → Mac mini cluster · vLLM · [CONFIRM: exact models]",
+   "visual": "Ladder that grows taller with each step, each rung a machine icon; the last rung wobbles. Cut to Apo: 'Why?'. APO LAUGH COUNTER: 2.",
+   "inspired": "R3"
+  },
+  {
+   "id": "S4",
+   "time": "1:00-1:20",
+   "name": "Apo's business case",
+   "path": "Core",
+   "framing": "Face + line-art",
+   "vo": "Apo's argument is simple. Spend twenty, then a hundred, then two hundred on the cloud. Treat it as a business. If the work pays, the more you use, the better. He set up OpenClaw, and it does most of the work for his F B A business. And I get it. Coding and retail are exactly where these productivity gains land first.",
+   "onscreen": "APO'S BUSINESS CASE · $20 → $100 → $200 · OpenClaw · [CONFIRM: what OpenClaw does for him]",
+   "visual": "Bar chart of cloud spend going up next to a revenue line going up faster. Apo in a lounge chair. Text: 'IT PAYS FOR ITSELF'.",
+   "inspired": "R4"
+  },
+  {
+   "id": "S5",
+   "time": "1:20-1:42",
+   "name": "Why the storage unit: heat",
+   "path": "Core",
+   "framing": "Line-art",
+   "vo": "So why a storage unit? Heat. Most people never think about it. A Rolls-Royce jet engine runs its turbine blades in gas hotter than the metal can survive, and they only stay alive because of cooling. A server rack is the same fight. And my storage unit is cold, and I am already paying for it. Free cooling. Analogy number two.",
+   "onscreen": "1  HEAT · LIKE A JET ENGINE BLADE · THE COLD I ALREADY PAY FOR",
+   "visual": "Turbine blade line-art glowing red, cooling lines drawn in cyan. Then the storage unit as a cold box with a snowflake. ANALOGY COUNTER ticks to 2 with a ding.",
+   "inspired": "R5"
+  },
+  {
+   "id": "S6",
+   "time": "1:42-2:00",
+   "name": "Why learn: Jimmy Carr rule",
+   "path": "Core",
+   "framing": "Face + line-art",
+   "vo": "And reason two. Jimmy Carr put it well: learn now, prioritise later. I want to open the machine up, see the whole cycle end to end, and put it into my daily work. Apo uses AI like a light switch. I want to know where the wires go.",
+   "onscreen": "2  LEARN NOW, PRIORITISE LATER · [CONFIRM: Jimmy Carr quote and source]",
+   "visual": "Light switch flips; a bulb lights; then the wall opens and wires are revealed running to the storage unit.",
+   "inspired": "R6"
+  },
+  {
+   "id": "S7",
+   "time": "2:00-2:22",
+   "name": "The bill (I am now an SRE)",
+   "path": "Core",
+   "framing": "Line-art",
+   "vo": "Reason three, and to be frank, this is the real one. My A I bill piles up. Twenty for Gemini. Twenty for Claude. Twenty for DeepInfra. Then fal dot A I. Then Fly dot I O. Then Railway. I didn't become an AI builder. I became the site reliability engineer of my own subscriptions.",
+   "onscreen": "3  THE BILL · GEMINI 20 · CLAUDE 20 · DEEPINFRA 20 · FAL.AI · FLY.IO · RAILWAY · [CONFIRM: monthly totals]",
+   "visual": "Receipt printer spits out an ever-longer receipt that runs off the bottom of the frame. Title card stamps on: 'NEW JOB TITLE: SRE OF MY OWN HARNESS'.",
+   "inspired": "R7"
+  },
+  {
+   "id": "S8",
+   "time": "2:22-2:42",
+   "name": "Two pilots",
+   "path": "Core",
+   "framing": "Line-art",
+   "vo": "Here's how I see it. Apo flies his plane like a rocket: launch it once, make the money, never look back. I am building a hangar. Slowly. In a storage unit. Analogy number three, Apo. Sorry.",
+   "onscreen": "TWO PILOTS · ROCKET vs HANGAR",
+   "visual": "Split screen: left a rocket launching with a money trail (Apo), right a tiny hangar being assembled brick by brick (me). ANALOGY COUNTER: 3. Cut to Apo groaning.",
+   "inspired": "R9"
+  },
+  {
+   "id": "S9",
+   "time": "2:42-3:00",
+   "name": "The catch",
+   "path": "Core",
+   "framing": "Screen + line-art",
+   "vo": "And here's the catch nobody tells you. The storage unit is cold. The rig is not. And the first thing my local AI did was ask the internet for help. Local does not mean offline. Apo is laughing again.",
+   "onscreen": "LOCAL DOES NOT MEAN OFFLINE · [PROOF: first-night temperature reading]",
+   "visual": "Thermometer: unit cold, rig red. Dotted lines from the rig out to the web. APO LAUGH COUNTER: 3.",
+   "inspired": "R11"
+  },
+  {
+   "id": "S10",
+   "time": "3:00-3:20",
+   "name": "Who is right?",
+   "path": "Core",
+   "framing": "Face full + line-art",
+   "vo": "So who is right? Scorecard. Money made this month: Apo, a lot. Me, zero. Things learned: me, a lot. Apo, he already knew. Storage unit: finally useful. Yes and no.",
+   "onscreen": "WHO IS RIGHT? · MONEY MADE · THINGS LEARNED · STORAGE UNIT USEFUL · [CONFIRM: your real numbers]",
+   "visual": "Boxing-match scorecard, APO vs ME, cells fill per row; final row 'STORAGE UNIT USEFUL' gets a slow, hesitant tick.",
+   "inspired": "R14"
+  },
+  {
+   "id": "S11",
+   "time": "3:20-3:45",
+   "name": "Poll and the ask",
+   "path": "Core",
+   "framing": "Face full",
+   "vo": "So, a quick poll. If you think Apo is right, give this video a like. If you think I am right, subscribe. If you think we are both wrong, tell me in the comments, and Apo will read them. Probably laughing. Next episode: the first model running in the storage unit. See you there.",
+   "onscreen": "QUICK POLL · LIKE = APO IS RIGHT · SUBSCRIBE = I'M RIGHT · COMMENT = BOTH WRONG",
+   "visual": "Three icon buttons like the reference poll. End on the roller door closing, with the rig's light still glowing inside. Final APO LAUGH COUNTER: 4.",
+   "inspired": "R15"
+  }
+ ]
+}

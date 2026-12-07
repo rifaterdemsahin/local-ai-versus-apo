@@ -1,0 +1,174 @@
+{
+ "title": "Project Local AI: Running Qwen 4 locally as a total beginner",
+ "channel": "Klein Projects",
+ "url": "https://youtu.be/E4OfA1fs22A",
+ "duration": "13:46",
+ "note": "Auto-captions from YouTube, split by beat, for research and inspiration only. Wording, numbers and personal claims belong to the original creator: borrow structure, never lines.",
+ "beats": [
+  {
+   "id": "R1",
+   "time": "0:00-0:34",
+   "name": "Cold open: the purchase",
+   "path": "Hook",
+   "framing": "B-roll only",
+   "vo": "Opens on the purchase: smart decision or expensive mistake? 'We'll find out together.' Lists everyday AI uses to show the creator is a heavy user.",
+   "onscreen": "(none, B-roll speaks)",
+   "visual": "Unboxing close-ups, hands, box, product details. Shallow depth of field, warm wood desk.",
+   "transcript": "So, yes, I bought a Mac Studio. And I don't know if this was one of the smartest decisions that I've made recently or just one of the most expensive mistakes. Guess we're going to find out together. For the past years, pretty much everything that I do somehow runs through AI. From correcting scripts for my cycling channel, building little web apps on the side to hacking my coffee machine or building a smart display for my home. And the more I use it, the more it somehow bugs me that all of this happens on someone else's"
+  },
+  {
+   "id": "R2",
+   "time": "0:34-1:00",
+   "name": "Trigger: the pause",
+   "path": "Hook",
+   "framing": "Line-art",
+   "vo": "The moment of doubt: sending personal finance documents to a cloud AI, pausing before pressing send.",
+   "onscreen": "FIRST TIME I PAUSED",
+   "visual": "Line-art: chat window and server racks, documents, a pause icon, cursor hovering over send.",
+   "transcript": "computer in some data center that I'll actually never see. And to be honest, I never thought about it too much until I started asking AI to help me with some of my finances and prepare my taxes. And for some reason, that was the first time where I paused before hitting the send button. So, this is Project Local AI absolute beginner edition. I mean, I know how to use a lot of the latest AI"
+  },
+  {
+   "id": "R3",
+   "time": "1:00-1:39",
+   "name": "Title and the plan",
+   "path": "Setup",
+   "framing": "Line-art + B-roll",
+   "vo": "Names the series ('absolute beginner edition'), admits not knowing how AI works, states the plan: run AI locally, make it part of the day, replace subscriptions.",
+   "onscreen": "THE PLAN · Run AI locally · Part of my day? · Replace subscriptions? · NO CLOUD",
+   "visual": "Checklist ticks in, crossed-out cloud above the machine icon.",
+   "transcript": "tools, but honestly, I have no idea how they actually work. On one hand, that's been a bit annoying because this topic is a little bit over my head, I got to say. But then on the other hand, it's also been my biggest motivation for this project because AI is showing up pretty much everywhere now. And I think it's just going to be more and more important to understand how these things actually work. So tens of hours of YouTube videos later, the plan seems pretty simple. Buy a machine that's powerful enough to run AI locally, no cloud, and see if it actually becomes part of my day-to-day and if it can replace some of my subscriptions even. And most"
+  },
+  {
+   "id": "R4",
+   "time": "1:39-2:25",
+   "name": "Stakes and the hedge",
+   "path": "Setup",
+   "framing": "Line-art",
+   "vo": "Worst case it's an expensive paperweight; it still has other uses (training, video editing, music), which justifies the spend.",
+   "onscreen": "Machine with use-case icons",
+   "visual": "Machine icon branching to AI, idea, settings and editing icons.",
+   "transcript": "importantly, if it can unlock something new like being able to like manage files on my computer or handling financial documents for me, something that I just wouldn't do with a cloud service or second scenario, it ends up to be yeah very very very very expensive paper weight. Although at least that's how I keep justifying this purchase to myself. Even if this local AAI project turns out to be less useful than I thought, there's still the learning part. And I can also use the power of this machine to train some of the algorithms for some of my other projects that I've been doing on the side. And I can also use it for video editing and my music production. So even without the AI angle, there is a clear reason to get this Mac Studio, right? But let's get"
+  },
+  {
+   "id": "R5",
+   "time": "2:25-3:16",
+   "name": "Why 1 and 2: privacy and cost",
+   "path": "Why",
+   "framing": "Line-art",
+   "vo": "Numbered reasons. 1 Privacy: invoices, finances, contracts stay on the desk; you can't enforce a privacy policy. 2 Cost: every prompt costs tokens versus only the electricity bill, loop as much as you want.",
+   "onscreen": "1 PRIVACY · STAYS ON MY DESK · TRUST THE POLICY? / 2 COST · EVERY PROMPT COSTS · ONLY MY ELECTRICITY BILL",
+   "visual": "Split layout: left local (lock, documents), right cloud with question mark. Coin grid versus loop arrow and lightning.",
+   "transcript": "back on topic. Why local AI? Three reasons. First of all, like I said, privacy is a big one. Invoices, finances, contracts, stuff that I'd rather keep on my machine, even if the AI company's privacy policy say that it's totally fine to upload it. But let's be honest, even if those companies broke their own privacy policy, I wouldn't be able to sue them anyways. Second, there's cost. I know that's an odd one talking about such an expensive machine, but I've been building apps that make heavy use of AI for analysis, code reviews, and so on. And that costs a lot of tokens. So before every prompt that I was sending out, I actually needed to think before clicking that send button whether this is actually properly thought through and really worth it. But if I run these locally, it's only my electricity bill and I can run as many"
+  },
+  {
+   "id": "R6",
+   "time": "3:16-3:48",
+   "name": "Why 3: understanding",
+   "path": "Why",
+   "framing": "Face + line-art",
+   "vo": "The real reason: years in another tech field taught him you only understand a tool once you open it up. AI as a light switch: press it, it works, no idea how.",
+   "onscreen": "3 UNDERSTANDING · 18 YEARS IN MUSIC TECH",
+   "visual": "Phone with a finger tap and a light bulb. A-roll at the desk by the window.",
+   "transcript": "loops as I want, even if they take a little bit longer. And third, and this is maybe the real one, I spent over 18 years in music tech. And the thing that I learned over there is that you only really understand a tool once you open it up and see how things work together on the inside. And as I mentioned, I think AI is going to matter more and more in our future. So right now, I'm pretty much just using it like a light switch. I press it, it works. But actually, I don't know how, and I don't understand the mechanisms behind it. And that's what I really want to"
+  },
+  {
+   "id": "R7",
+   "time": "3:48-4:20",
+   "name": "The machine and why",
+   "path": "Machine",
+   "framing": "B-roll + line-art",
+   "vo": "Specs and price, why not the existing laptops (work/private split), memory is what matters.",
+   "onscreen": "MY MACBOOK PRO · FOR WORK",
+   "visual": "Port close-up B-roll, laptop icon with a red cross.",
+   "transcript": "understand with this project. So, I spent the money. Max Studio M4 Max, 64 GB of memory, 1 TB of storage, $3,599. So, why this one? I mean, I already have an M5 MacBook Pro, but that's for work. And I think there's a saying about not mixing business and private stuff. I guess that applies here, too. Then there's my older M3 MacBook. Both are great, but with local AI, the thing that really matters is memory. The whole model has to fit into"
+  },
+  {
+   "id": "R8",
+   "time": "4:20-5:59",
+   "name": "Memory math",
+   "path": "Machine",
+   "framing": "Line-art",
+   "vo": "The model must fit in memory. Compressed versions run in less; bigger tiers cost much more, compared to a car and a sports car. Closes on 'Day 1, episode 1 of the series'.",
+   "onscreen": "THE MODEL MUST FIT IN MEMORY · 64 GB IS NOT THE MINIMUM · MORE MEMORY, BIGGER MODELS · DAY 1",
+   "visual": "Memory-cell grid filling amber. Tier row 64/128/512/4X with prices in red, car icons. Title card 'DAY 1'.",
+   "transcript": "it. And what all the YouTube videos have taught me is that 64 GB seem to be kind of the magic number. And now with magic number, I don't mean that nothing runs below it. The model that I initially wanted to start with is Quinn 3.827B from Alibaba, which if I understood things correctly, is one of the best open all kind of rounder models right now. And there are compressed versions of it that would run with a lot less memory, but with 64 gigs, it can run at a quality that is pretty close to the original. And you still have room for documents, conversations, and doing some video editing at the same time. And of course, while there are smaller models, there are also bigger, way more powerful models that are getting pretty close to what you know from the cloud. But upgrading to, for example, 128 GB is almost another €2,000 on top of already a pretty expensive machine. And once you start talking about 512 GB of RAM, you're at over €25,000. And at that point, you basically decide between a fully packed Mac Studio or a nicely speced brand new Dutch duster, for example. Crazy thing is that while I was doing my YouTube research, I've seen people who are chaining four of those fully spec machines together. That's over €100,000. So almost a new Porsche 911. And I mean, until then, I thought that my road bike addiction is expensive. Now, this is a completely different leak. So, this is day one and the first episode of this series. So, let's see how to get Quen 3.8 onto this machine. Don't worry, I know there is Quen 4.0 that just came out. So, we're going to get to that and we're going to compare those two. And"
+  },
+  {
+   "id": "R9",
+   "time": "5:59-7:05",
+   "name": "Two paths: app vs engine",
+   "path": "Tools",
+   "framing": "Line-art",
+   "vo": "Two ways to host: an all-in-one app with a familiar chat UI (free, closed) or an open-source engine for tinkerers that you plug other apps into. Picks the easy one for now.",
+   "onscreen": "TWO PATHS · INTERFACE / ENGINE / MODEL · ALL IN ONE vs PLUG IN ANYTHING",
+   "visual": "Branch diagram; stacked layer diagram (interface, engine, model); side-by-side comparison.",
+   "transcript": "now, this is where my aggregated YouTube knowledge comes in quite handy. And there seems to be two paths when it comes to hosting this model on your machine. The first one is hosting it in an app called LM Studio. And the other app that you can use is called Olama. LM Studio is kind of the package deal as it seems. Has a nice user interface to like browse and download all the models. Everything you need to run them. It also has a chat window that feels very familiar and looks almost like chat GBT or claude. It's free, but it's not open source. Olama, on the other hand, is open source. It has a simple app, too, but it's really built more for tinkering. A little bit more command line stuff in the beginning, but you seem to have a lot more freedom when it comes to which other apps you want to connect to it and how you want the chat interface to look. And I think I'm gonna end up with Olama somewhere down the line because it kind of like tickles my curiosity. And you might know from my other channel that I like to tinker. But for now, let's set this up with LM Studio so that we can start using it. Today, I've set myself up here in my living room with a small USBC monitor, keyboard, and mouse so that I"
+  },
+  {
+   "id": "R10",
+   "time": "7:05-7:42",
+   "name": "Setup montage",
+   "path": "Tools",
+   "framing": "A-roll + screen",
+   "vo": "Living-room setup, install, browse models (app shows what fits), slow download used as a beat for humour.",
+   "onscreen": "(screen capture)",
+   "visual": "Wide A-roll on the sofa, app screen capture, coffee machine B-roll while downloading.",
+   "transcript": "can eat, drink, and watch a little bit of TV while I'm doing all this. After a quick install, we can browse all the local AI models that LM Studio offers. It even shows you which model fits on your machine and which won't. Let's find Quinn 3.827B and download it with my amazing 100 megabit connection. Yeah, I know that's Berlin. So, let's make use of that time. And as I mentioned, to give you a quick"
+  },
+  {
+   "id": "R11",
+   "time": "7:42-9:18",
+   "name": "Test 1: research + the catch",
+   "path": "Tests",
+   "framing": "Screen + line-art",
+   "vo": "First prompt: research own channel. Slow (~25 min), a hallucination, nudged it. The catch: once web access is on, questions leave the machine. Local doesn't mean offline. Local models keep getting better.",
+   "onscreen": "LOCAL DOES NOT MEAN OFFLINE · TRAFFIC MONITOR · LOCAL MODELS KEEP GETTING BETTER",
+   "visual": "Machine linked to search engine, websites, ISP. In/out traffic bars. Two converging curves.",
+   "transcript": "spoiler already while I'm recording this video, Quinn 4 came out. So, we're also going to be downloading that in a minute and comparing those two. So, let's get our first prompt going. So, first of all, I wanted to give me an analysis of my other YouTube channel, giving me the stats, what the channel is about, and what content works best on it. for this. Initially, I thought that it won't be able to find any data and it's going to hallucinate something together because I'm going to have to first install some plugins to allow LM Studio to connect to the internet, but it actually worked just after a couple of connection approvals that you did in the chat window. So, it started researching. It researched and researched and researched. And I got to say, being used to how fast CLA works these days, this took ages. I think around 25 minutes or so. And the initial report had some issues. for example, it was telling me that I'm a Polish channel. But after nudging it a little bit, it came up with a pretty good overview. But here's the catch. The moment that I switched on internet access for the tool, my question started leaving the machine actually. So the search engine would see it, the websites that it opens would see it, and also my internet provider would see those requests. So local doesn't automatically mean that it is offline. The model still runs here, but whatever it asks to look up here is going to the internet, which is why I also installed this little snitch firewall or traffic monitor to see better what information is actually going in and out. And still, even if this took a little bit longer, I have to say that I'm quite impressed that this is running on this little box on my desk here. Of course, I don't expect it to"
+  },
+  {
+   "id": "R12",
+   "time": "9:18-10:23",
+   "name": "Tests 2 and 3: code and private docs",
+   "path": "Tests",
+   "framing": "Screen",
+   "vo": "Animation request returns HTML code rather than a video. Then ~200 tax documents in ~20 minutes, result looks accurate, to be checked against the adviser.",
+   "onscreen": "(screen capture)",
+   "visual": "Chat UI with code output, then rendered HTML animation.",
+   "transcript": "match the latest cloud models, but local models are actually getting better and better, and I expect this to continue over time. Next up, let's look at some animations because some of the animations that you see here in this video came from Claude. So, let's see if this little box can do the same. So, I'm asking you to please create me an animation with a cursor clicking the play button and opening an animation video. Kind of an endless loop. And here's one of the main differences. While Claude gives you just an MP4 file, this doesn't give you a video directly. It writes the video in form of code. So, it creates an HTML version of it, and it actually looks pretty good. It's a bit less refined, but I think I can work with that. Next up, I actually want to give it a try with some of my tax data, invoices, payments, and I wanted to go through all of these and give me a small calculation of how much taxes I might be owing. It took around 20 minutes to look through roughly 200 documents and the result looks pretty accurate. I mean, my tax adviser is currently making my taxes, so I should know quite soon how far off that calculation has been. And while I'm pretty happy with the results, there is one thing that I hope to improve, and it"
+  },
+  {
+   "id": "R13",
+   "time": "10:23-11:30",
+   "name": "Problem: speed, failed detour",
+   "path": "Tests",
+   "framing": "Line-art + A-roll",
+   "vo": "One thing to improve: speed. Tries a smaller model overnight; it stalls on both tasks. Goes back.",
+   "onscreen": "ONE THING TO IMPROVE",
+   "visual": "Speedometer needle low. Dark night A-roll, model 'thinking' screen.",
+   "transcript": "is the speed. So, I YouTubed a little bit further and learned about another model called Inkling 2 Mini. Supposed to be quicker at everyday tasks. So before going to sleep, I let download the model to give it a try. The next morning, I gave it the same YouTube research task to review my channel that I gave to Quen. And for some reason, it got stuck and it that didn't work at all. Afterwards, I gave it a cycling market research PDF report and asked for a one-page summary, something that I also ran on Quen with quite a good-look result. But Inkling, so real quick, I've been watching Inkling 2 Mini now grind away on summarizing that market report. I think for at least an hour, it's talking a lot to itself, but still no output generated. So I guess I'll stop it here and I'll go back to Quen at least for now. Maybe I need to do some more research what the benefit is of uh 67 what the benefit is of uh of each model. Uh, I thought that it's just going to be faster and quicker for some of these basic tasks like summarizing, but Quinn was way faster and the summary"
+  },
+  {
+   "id": "R14",
+   "time": "11:30-12:36",
+   "name": "Verdict and the twist",
+   "path": "Verdict",
+   "framing": "Face full + line-art",
+   "vo": "Day 1 verdict: yes and no. Output good, speed disappointing. Then the new model version arrives: same tasks again, now near cloud speed.",
+   "onscreen": "DAY 1 VERDICT · YES AND NO · OUTPUT ■■■■□ PRETTY GOOD · SPEED ■■□□□ HOPED FOR MORE · SAME TASKS AGAIN ✓",
+   "visual": "Face to camera, scorecard bars, progress bars with check marks.",
+   "transcript": "is actually quite good. So, yeah, I'll go back to that. Let's continue. So, what's the verdict after one day of use? Did it deliver? Is it what I expected? Yes and no. Kind of with Quen, I have to say that the output is actually pretty good and I'm quite happy with it. The only thing that I'm a bit disappointed with is the speed. I mean, investing so much money into a machine like this, I was hoping for, yeah, a little bit of better response time, but this is where Quen 4 comes in and really changes things quite a bit in a good way. So, I ran the same YouTube analysis, the animation creation, and I also gave it a 53page PDF of a book that I recently wrote for review. And now we're talking. This is the speed that I can really work with. It feels almost at cloud level, I got to say. And the model just came out yesterday, as I mentioned, so I'm going to be doing a lot more testing over the next weeks and months. But seeing the speed here put a big smile on my face and made me feel a lot better about this"
+  },
+  {
+   "id": "R15",
+   "time": "12:36-13:46",
+   "name": "Humble ask and poll CTA",
+   "path": "CTA",
+   "framing": "A-roll + line-art",
+   "vo": "Invites experts to correct mistakes in the comments. Poll: like = useful, subscribe = expensive mistake, both = undecided. Teases next episode.",
+   "onscreen": "TELL ME IN THE COMMENTS · QUICK POLL · LIKE / SUBSCRIBE / BOTH",
+   "visual": "Comment bubbles; three icon buttons with captions. Ends on a wide shot of the desk.",
+   "transcript": "expensive purchase because honestly, I've already in the back of my mind been thinking about like how the return policy of this Mac actually looks like. So, if you are a local AI expert, I'm certain that you see multiple mistakes and issues that I've made here along the way. And uh yeah, if you know how to improve my setup, please let me know down in the comments below. As I mentioned, I'm very new to this and I'm very open to yeah, getting any advice from you. So, after I spend more time with it, I'm going to follow up with another episode, but in the meantime, let's do a little poll. If you think that this computer is going to be very useful, give this video a like. If you think that this has just been a very expensive mistake, hit the subscribe button. And if you're undecided and curious how it's going to continue, just click both of them. So, for now, this is exciting. I really enjoy projects like these. So, for the next one, let's see if I'm still going to be using LM Studio or if I'm already going to be able to show you a custom Olama setup. You see, I'm just one day in and I'm already itching to like switch things up. So, with that, I say thanks a lot for watching and I'll see you in the next one."
+  }
+ ]
+}

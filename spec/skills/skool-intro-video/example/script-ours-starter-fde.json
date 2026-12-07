@@ -1,0 +1,128 @@
+{
+ "doc": "ours",
+ "title": "Local AI versus API: day one (ours) · v1 starter",
+ "format": "1920x1080, 30 fps. Face cam (own face and own voice), screen captures and line-art overlays on charcoal. ~150 wpm, about 3 minutes for the first cut.",
+ "source": "Structure follows the reference beat sheet (hook, trigger, plan, three reasons, machine, two paths, tests, catch, verdict, ask). The story is Rifat's: a Forward Deployed Engineer comparing local models with cloud APIs for client work. Every [CONFIRM] and [PROOF] marker is a fact only you can supply; the QA gate blocks publishing until they are resolved.",
+ "scenes": [
+  {
+   "id": "S1",
+   "time": "0:00-0:14",
+   "name": "Hook",
+   "path": "Core",
+   "framing": "Face full",
+   "vo": "Every prompt I send to an API leaves my machine. And every prompt costs money. So I ran an experiment: can a model running on my own desk replace the API? Smart move, or expensive mistake. Let's find out.",
+   "onscreen": "LOCAL AI vs API",
+   "visual": "Cold open on the machine on the desk, then face. Line-art: laptop sending a prompt up to a cloud, a coin drops on each send."
+  },
+  {
+   "id": "S2",
+   "time": "0:14-0:32",
+   "name": "Trigger",
+   "path": "Core",
+   "framing": "Face + line-art",
+   "vo": "I'm a Forward Deployed Engineer. I build AI systems for clients, and I run the Delivery Pilot community. Almost all of it runs through cloud APIs. Then one day, a client document was about to go into a prompt, and I paused before pressing send.",
+   "onscreen": "THE FIRST TIME I PAUSED",
+   "visual": "Document icons sliding toward a send button; cursor hovers; a pause icon appears. [CONFIRM: the real moment you paused]"
+  },
+  {
+   "id": "S3",
+   "time": "0:32-0:48",
+   "name": "The plan",
+   "path": "Core",
+   "framing": "Line-art",
+   "vo": "So this is local AI versus API, beginner edition. The plan is simple. Run a capable model on my own machine, with no cloud. Use it in real client work. And see which API calls it can actually replace.",
+   "onscreen": "THE PLAN · Run a model locally · Use it in real work · Replace API calls?",
+   "visual": "Checklist ticks in one by one; a cloud icon is crossed out above the machine."
+  },
+  {
+   "id": "S4",
+   "time": "0:48-1:00",
+   "name": "Why 1: privacy",
+   "path": "Why",
+   "framing": "Line-art",
+   "vo": "Three reasons. One: privacy. Client data, contracts and invoices. Things I would rather keep on my own desk, whatever the privacy policy says.",
+   "onscreen": "1  PRIVACY · STAYS ON MY DESK · TRUST THE POLICY?",
+   "visual": "Left: lock over three documents on a desk line. Right: cloud with a question mark."
+  },
+  {
+   "id": "S5",
+   "time": "1:00-1:14",
+   "name": "Why 2: cost",
+   "path": "Why",
+   "framing": "Line-art",
+   "vo": "Two: cost. With an API, every loop of an agent is a line on the bill, so I think twice before I press send. Locally, the cost is my electricity, and I can loop as much as I want.",
+   "onscreen": "2  COST · EVERY CALL IS BILLED · ONLY MY ELECTRICITY",
+   "visual": "Grid of coins filling up on the API side; loop arrow and lightning bolt on the local side."
+  },
+  {
+   "id": "S6",
+   "time": "1:14-1:26",
+   "name": "Why 3: understanding",
+   "path": "Why",
+   "framing": "Face + line-art",
+   "vo": "Three: understanding. I use these models every day like a light switch. I press it, it works. I want to open the box and see how the parts fit together.",
+   "onscreen": "3  UNDERSTANDING",
+   "visual": "Light switch flips, a bulb lights, then the box opens into layers."
+  },
+  {
+   "id": "S7",
+   "time": "1:26-1:42",
+   "name": "The machine",
+   "path": "Machine",
+   "framing": "B-roll + line-art",
+   "vo": "For local AI, the number that matters most is memory. The whole model has to fit inside it. Here is my setup, and what it cost me.",
+   "onscreen": "THE MODEL MUST FIT IN MEMORY · [CONFIRM: machine · memory · price]",
+   "visual": "Memory-cell grid filling amber up to a marked line. Spec card with red placeholder until confirmed."
+  },
+  {
+   "id": "S8",
+   "time": "1:42-2:02",
+   "name": "Two paths",
+   "path": "Tools",
+   "framing": "Line-art",
+   "vo": "There are two common ways to host a model. LM Studio, an all-in-one app with a chat window. Or Ollama, open source and built for tinkering. Both can serve an API on localhost, so my code barely changes.",
+   "onscreen": "TWO PATHS · LM STUDIO · OLLAMA · localhost API",
+   "visual": "Branch diagram from the machine to two labels; then a code line where the base URL swaps from the cloud to localhost."
+  },
+  {
+   "id": "S9",
+   "time": "2:02-2:18",
+   "name": "Test 1 and the catch",
+   "path": "Tests",
+   "framing": "Screen + line-art",
+   "vo": "Test one: a research task. And here is the catch. The moment the model is allowed to search the web, my question leaves the machine anyway. Local does not mean offline.",
+   "onscreen": "LOCAL DOES NOT MEAN OFFLINE",
+   "visual": "Machine linked by dotted lines to search engine, websites and internet provider icons. [PROOF: screen capture of the research run]"
+  },
+  {
+   "id": "S10",
+   "time": "2:18-2:32",
+   "name": "Test 2: private documents",
+   "path": "Tests",
+   "framing": "Screen",
+   "vo": "Test two: the work I would never send to an API. Private documents, processed on my own desk. This is where local AI earns its place.",
+   "onscreen": "TEST 2 · PRIVATE DOCUMENTS · [PROOF: docs · minutes · accuracy]",
+   "visual": "Stack of documents flowing into the machine, nothing leaving it. Screen capture of the real run."
+  },
+  {
+   "id": "S11",
+   "time": "2:32-2:46",
+   "name": "Day-one verdict",
+   "path": "Verdict",
+   "framing": "Face full + line-art",
+   "vo": "So, the verdict after day one. Yes and no. Here is the scorecard: quality, speed and cost, local against the API.",
+   "onscreen": "DAY 1 VERDICT · QUALITY · SPEED · COST · [CONFIRM: your scores]",
+   "visual": "Scorecard with two rows of five cells per metric, local versus API; cells fill to placeholder values."
+  },
+  {
+   "id": "S12",
+   "time": "2:46-3:02",
+   "name": "Ask and CTA",
+   "path": "CTA",
+   "framing": "Face full",
+   "vo": "If you run models locally, tell me what I got wrong in the comments. And if you want to build this with us, join the Delivery Pilot community. The link is below.",
+   "onscreen": "TELL ME IN THE COMMENTS · skool.com/delivery-pilot-8938",
+   "visual": "Comment bubbles stack up, then the end card with the community link."
+  }
+ ]
+}

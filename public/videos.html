@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Videos · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="videos">
+  <div id="nav"></div>
+  <main>
+    <h1>🎬 Videos</h1>
+    <p class="lead">The reference we reverse engineered, and our own renders. The reference is embedded from YouTube; its MP4 and full transcript stay local in <code>research/</code> and are not deployed.</p>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Reference · Project Local AI (Klein Projects, 13:46)</h3>
+        <div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube-nocookie.com/embed/E4OfA1fs22A" title="Reference video" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px" allowfullscreen></iframe></div>
+        <p class="stat">1920×1080, 24 fps. Face-cam at home, product B-roll, LM Studio screen captures and line-art motion graphics on charcoal. Beat sheet: <a href="/competitor">Competitor</a> · side by side: <a href="/inspiration">Script inspiration</a>.</p>
+        <img src="/storyboard/ref_sheet.jpg" alt="Contact sheet of the reference, one frame every 30 s" style="width:100%;border-radius:10px;border:1px solid var(--line)">
+        <p class="stat">Contact sheet, one frame every 30 s.</p>
+      </div>
+      <div class="card">
+        <h3>Ours · render v1 · 2:18</h3>
+        <video controls preload="metadata" playsinline src="/video/renders/local-ai-vs-api-v1.mp4?v={{APP_VERSION}}" style="width:100%;border-radius:10px"></video>
+        <p class="stat">Initial render from the first starter script (FDE angle: local AI versus API), before the comedy rewrite. Kokoro <code>bm_daniel</code> voice, line-art previs in the reference's grammar, word-timed subtitles, music bed, −14.1 LUFS. Red boxes are unresolved <code>[CONFIRM]</code>/<code>[PROOF]</code> gaps.</p>
+        <p class="stat"><b>Next:</b> render v2 from the comedy script <i>Local AI vs Apo</i> once the script stage is signed off on <a href="/inspiration">/inspiration</a>.</p>
+      </div>
+    </div>
+
+    <h2>What we took from the reference</h2>
+    <div class="card">
+      <ul style="margin:0;padding-left:18px;line-height:1.8">
+        <li><b>Structure:</b> cold open on the purchase → the moment of doubt → the plan → numbered reasons → the machine → two paths → tests → the catch → scorecard verdict → humble ask + poll.</li>
+        <li><b>Grammar:</b> one amber monospace heading with an underline per idea, thin white line icons drawn on as the word is spoken, red for costs, numbered reasons ("1 PRIVACY").</li>
+        <li><b>Pacing:</b> about 190 wpm on camera, a cut or graphic change roughly every 10–20 s, real footage intercut with graphics.</li>
+        <li><b>Tone:</b> self-deprecating honesty ("smartest decision or most expensive mistake"), which is the hook we turn into comedy with Apo.</li>
+      </ul>
+    </div>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

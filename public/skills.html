@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="skills">
+  <div id="nav"></div>
+  <main>
+    <h1>🧩 Skills</h1>
+    <p class="lead">Skill folder for building explainer and intro videos. Modeled on <code>viral-explainer-skill</code> from <a href="https://github.com/rifaterdemsahin/cartoon-explainer-videos/tree/main/viral-explainer-skill" target="_blank" rel="noopener">cartoon-explainer-videos</a>, adapted for a short Skool intro.</p>
+
+    <div class="card">
+      <h3>spec/skills/skool-intro-video/</h3>
+      <table>
+        <thead><tr><th>File</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><a href="/skills/skool-intro-video/SKILL.md">SKILL.md</a></td><td>The pipeline: facts → script → storyboard → voice → render → QA.</td></tr>
+          <tr><td><a href="/skills/skool-intro-video/SETUP.md">SETUP.md</a></td><td>Install and run steps on a Mac, plus the Fly.io deploy.</td></tr>
+          <tr><td><a href="/skills/skool-intro-video/example/script-ours.json">example/script-ours.json</a></td><td>Seed script for the Delivery Pilot intro (ours).</td></tr>
+          <tr><td><a href="/skills/skool-intro-video/example/script-competitor.json">example/script-competitor.json</a></td><td>Seed beat sheet for the competitor reference.</td></tr>
+          <tr><td><a href="/skills/skool-intro-video/example/transcripts.md">example/transcripts.md</a></td><td>Transcripts of the two sample videos.</td></tr>
+          <tr><td><a href="/skills/skool-intro-video/prompts/shot-prompts.md">prompts/shot-prompts.md</a></td><td>Prompts for background plates and B-roll.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Where it's used</h2>
+    <p>The site reads <code>example/script-*.json</code> to seed the Script workshop. Editing and saving versions there does not change the skill files; export the final script back into <code>example/</code> when you lock a version.</p>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎞️ B-roll Plan · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .gal { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .gal-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  </style>
+</head>
+<body data-page="broll">
+  <div id="nav"></div>
+  <main>
+    <h1>🎞️ B-roll Plan &amp; Created Assets</h1>
+    <p class="lead">Hybrid sourcing: existing footage first, local/API Flux illustrations for concept mood boards, and real face-cam + screen recordings for the final edit.</p>
+
+    <div class="grid cols-3" style="margin-bottom:18px">
+      <div class="card"><div class="stat">TOTAL SCENES</div><div style="font-size:30px;font-weight:800" id="cntTotal">11</div><div class="stat">All 11 have previs visuals</div></div>
+      <div class="card"><div class="stat">EXISTING FOOTAGE</div><div style="font-size:30px;font-weight:800;color:var(--ok)" id="cntFoot">3</div><div class="stat">S8, S10, S11</div></div>
+      <div class="card"><div class="stat">GENERATED FLUX STILLS</div><div style="font-size:30px;font-weight:800;color:var(--accent)" id="cntGen">8</div><div class="stat">DeepInfra (6) + local mflux (S2, S7)</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <h2 style="margin-top:0">🧭 Sourcing Order</h2>
+      <ol style="line-height:1.85;padding-left:20px">
+        <li><b>Own footage &amp; screen recordings first:</b> Face-cam (<code>S2</code>, <code>S7</code>), Delivery Pilot roadmap screen recording (<code>S5</code>), and Classroom/Sunday/App captures (<code>S8</code>, <code>S10</code>, <code>S11</code>).</li>
+        <li><b>Local Flux (<code>mflux-generate-flux2</code>):</b> Free Apple Silicon generation for concept scenes (<code>S2</code> classroom digital board + skills-gap bridge, <code>S7</code> calm library table).</li>
+        <li><b>DeepInfra FLUX-1-schnell:</b> Budget-capped ($2.00 max) editorial 2D illustrations (<code>S1</code>, <code>S3</code>, <code>S4</code>, <code>S5</code>, <code>S6</code>, <code>S9</code>).</li>
+      </ol>
+    </div>
+
+    <h2>🖼️ Current Previs Visuals</h2>
+    <div class="gal" id="gallery"></div>
+
+    <h2>📋 Scene-by-Scene Shot List</h2>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Scene</th><th>Source</th><th>Previs Asset</th><th>Final Cut Plan</th></tr>
+        </thead>
+        <tbody id="shotRows"></tbody>
+      </table>
+    </div>
+  </main>
+  <footer>B-roll inventory loaded live from <code>/previs/manifest.json</code>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    fetch('/previs/manifest.json')
+      .then(r => r.json())
+      .then(m => {
+        const frames = m.frames || [];
+        document.getElementById('cntTotal').textContent = frames.length;
+        document.getElementById('cntFoot').textContent = frames.filter(f => f.source === 'footage').length;
+        document.getElementById('cntGen').textContent = frames.filter(f => f.source === 'generated').length;
+
+        document.getElementById('gallery').innerHTML = frames.map(f => `
+          <div class="card gal-card">
+            ${f.image ? `<img src="/previs/${esc(f.image)}?v={{APP_VERSION}}" alt="${esc(f.id)}">` : ''}
+            <div style="margin-top:8px"><b>${esc(f.id)} · ${esc(f.name)}</b></div>
+            <div class="stat" style="font-size:12px;margin-top:2px">${esc(f.source)} · ${esc(f.image || 'none')}</div>
+          </div>`).join('');
+
+        document.getElementById('shotRows').innerHTML = frames.map(f => `
+          <tr>
+            <td><a href="/previs#${esc(f.id)}"><b>${esc(f.id)}</b> · ${esc(f.name)}</a></td>
+            <td><span class="pill ${f.source === 'footage' ? 'green' : 'blue'}">${esc(f.source)}</span></td>
+            <td class="stat">${esc(f.image || 'missing')}</td>
+            <td class="stat">${esc(f.visual || '')}</td>
+          </tr>`).join('');
+      });
+  </script>
+</body>
+</html>

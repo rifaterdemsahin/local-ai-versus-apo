@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>💡 Recommendations · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+    .metric { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .metric .k { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .metric .v { font-size: 18px; font-weight: 800; margin: 2px 0; }
+    .metric .n { font-size: 12px; color: var(--muted); }
+    .pr { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 11px; font-weight: 800; border: 1px solid; }
+    .pr.P0 { color: var(--bad); border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.14); }
+    .pr.P1 { color: var(--brand); border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.12); }
+    .pr.P2 { color: var(--accent); border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.1); }
+    .rec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 22px 1fr 130px; gap: 12px; align-items: start; }
+    .rec.P0 { border-left: 4px solid var(--bad); }
+    .rec.P1 { border-left: 4px solid var(--brand); }
+    .rec.P2 { border-left: 4px solid var(--accent); }
+    .rec.done { opacity: .5; }
+    .rec.done .rtitle { text-decoration: line-through; }
+    .rec .rtitle { font-weight: 800; font-size: 15px; }
+    .rec .meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+    .rec .tc { font: 700 12px ui-monospace, monospace; color: var(--accent); }
+    .rec .fix { background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.3); border-radius: 8px; padding: 6px 9px; font-size: 13px; margin-top: 6px; }
+    .rec p { margin: 4px 0; font-size: 13.5px; }
+    .rec select { width: 100%; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px; font: inherit; font-size: 13px; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+    .bar select, .bar button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .bar button.primary { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 800; }
+    .vtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .vtab { background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .vtab.active { background: var(--brand); color: #111; border-color: var(--brand); }
+    .progress { height: 8px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; background: var(--ok); transition: width .2s; }
+    textarea.prompt { width: 100%; min-height: 160px; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 12.5px ui-monospace, monospace; }
+    @media (max-width: 700px) { .rec { grid-template-columns: 22px 1fr; } .rec select { grid-column: 2; } }
+  </style>
+</head>
+<body data-page="recommendations">
+  <div id="nav"></div>
+  <main>
+    <h1>💡 Video Recommendations</h1>
+    <p class="lead">Bulk, versioned review recommendations for the rendered intro video. Each recommendation version is tied to the render it reviewed — pick a version, track status, bulk-update and copy open items as a prompt for the next render.</p>
+
+    <h2>Recommendation versions</h2>
+    <div class="vtabs" id="vtabs"></div>
+
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+        <h3 style="margin:0" id="vLabel">Loading…</h3>
+        <span class="stat" id="vMeta"></span>
+      </div>
+      <p id="vSummary" style="margin:8px 0 0"></p>
+      <div class="metrics" id="metrics"></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:10px 0 4px"><span id="progLabel"></span><a id="renderLink" href="/player">▶ Watch reviewed render</a></div>
+      <div class="progress"><div id="prog" style="width:0%"></div></div>
+    </div>
+
+    <h2>Recommendations</h2>
+    <div class="bar">
+      <label style="font-size:13px"><input type="checkbox" id="selAll"> Select all</label>
+      <select id="fPrio"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option></select>
+      <select id="fStatus"><option value="">All statuses</option><option value="open">Open</option><option value="doing">Doing</option><option value="done">Done</option><option value="wont">Won't do</option></select>
+      <span style="flex:1"></span>
+      <span class="stat" id="selCount">0 selected</span>
+      <select id="bulkStatus"><option value="">Bulk set status…</option><option value="open">Open</option><option value="doing">Doing</option><option value="done">Done</option><option value="wont">Won't do</option></select>
+      <button id="bulkApply">Apply to selected</button>
+    </div>
+    <div class="list" id="list"></div>
+
+    <h2>Bulk prompt for the next render</h2>
+    <p class="lead" style="margin-bottom:8px">Selected items (or all open items if none are selected), formatted for an agent to implement in <code>public/video/index.html</code> and re-render.</p>
+    <div class="bar" style="margin-top:0">
+      <button class="primary" id="copyPrompt">📋 Copy prompt</button>
+      <span class="stat" id="copyMsg"></span>
+    </div>
+    <textarea class="prompt" id="prompt" readonly></textarea>
+
+    <p class="stat" style="margin-top:22px">Add a new version by appending to <code>public/data/recommendations.json</code> after each render review. Status is saved per version in this browser.</p>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const STATUS = { open: 'Open', doing: 'Doing', done: 'Done', wont: "Won't do" };
+    let versions = [], cur = null, selected = new Set();
+
+    const key = () => 'dp-recs-status-' + cur.id;
+    const loadStatus = () => { try { return JSON.parse(localStorage.getItem(key()) || '{}'); } catch { return {}; } };
+    const saveStatus = (s) => localStorage.setItem(key(), JSON.stringify(s));
+    // Status recorded in recommendations.json (e.g. fixed in a later render) is the default; local edits win.
+    const stOf = (st, i) => st[i.id] || i.status || 'open';
+
+    function setVersion(id) {
+      cur = versions.find((v) => v.id === id) || versions[versions.length - 1];
+      selected.clear();
+      history.replaceState(null, '', '?v=' + cur.id);
+      $('vtabs').innerHTML = versions.map((v) => `<button class="vtab ${v.id === cur.id ? 'active' : ''}" data-id="${esc(v.id)}">${esc(v.label)} · ${v.items.length}</button>`).join('');
+      $('vtabs').querySelectorAll('.vtab').forEach((b) => b.onclick = () => setVersion(b.dataset.id));
+      $('vLabel').textContent = cur.label;
+      $('vMeta').textContent = `Render: ${cur.render.split('/').pop()} · App v${cur.appVersion} · reviewed ${cur.reviewedAt}`;
+      $('vSummary').textContent = cur.summary;
+      $('renderLink').href = '/video/' + cur.render;
+      $('metrics').innerHTML = (cur.metrics || []).map((m) => `<div class="metric"><div class="k">${esc(m.k)}</div><div class="v">${esc(m.v)}</div><div class="n">${esc(m.note)}</div></div>`).join('');
+      render();
+    }
+
+    function render() {
+      const st = loadStatus();
+      const fp = $('fPrio').value, fs = $('fStatus').value;
+      const items = cur.items.filter((i) => (!fp || i.priority === fp) && (!fs || stOf(st, i) === fs));
+      $('list').innerHTML = items.map((i) => {
+        const s = stOf(st, i);
+        return `<div class="rec ${i.priority} ${s === 'done' || s === 'wont' ? 'done' : ''}">
+          <input type="checkbox" data-sel="${i.id}" ${selected.has(i.id) ? 'checked' : ''}>
+          <div>
+            <div class="meta"><b>${esc(i.id)}</b><span class="pr ${i.priority}">${i.priority}</span><span>${esc(i.area)}</span><span class="tc">${esc(i.tc)}</span></div>
+            <div class="rtitle">${esc(i.title)}</div>
+            <p>${esc(i.detail)}</p>
+            <div class="fix"><b>Fix:</b> ${esc(i.fix)}</div>
+            ${i.resolution ? `<div class="fix" style="background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.35)"><b>${esc(i.resolvedIn || 'Update')}:</b> ${esc(i.resolution)}</div>` : ''}
+          </div>
+          <select data-st="${i.id}">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${k === s ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>`;
+      }).join('') || '<p class="stat">No recommendations match the filters.</p>';
+      $('list').querySelectorAll('[data-sel]').forEach((c) => c.onchange = () => { c.checked ? selected.add(c.dataset.sel) : selected.delete(c.dataset.sel); updateMeta(); });
+      $('list').querySelectorAll('[data-st]').forEach((s) => s.onchange = () => { const all = loadStatus(); all[s.dataset.st] = s.value; saveStatus(all); render(); });
+      $('selAll').checked = items.length > 0 && items.every((i) => selected.has(i.id));
+      updateMeta();
+    }
+
+    function updateMeta() {
+      const st = loadStatus();
+      const closed = cur.items.filter((i) => ['done', 'wont'].includes(stOf(st, i))).length;
+      const pct = Math.round((closed / cur.items.length) * 100);
+      $('prog').style.width = pct + '%';
+      const p0open = cur.items.filter((i) => i.priority === 'P0' && !['done', 'wont'].includes(stOf(st, i))).length;
+      $('progLabel').textContent = `${closed}/${cur.items.length} closed (${pct}%) · ${p0open} P0 still open`;
+      $('selCount').textContent = `${selected.size} selected`;
+      buildPrompt();
+    }
+
+    function buildPrompt() {
+      const st = loadStatus();
+      const pick = selected.size ? cur.items.filter((i) => selected.has(i.id)) : cur.items.filter((i) => ['open', 'doing'].includes(stOf(st, i)));
+      $('prompt').value = [
+        `Apply these video review recommendations (${cur.label}, reviewed render ${cur.render}) to the HyperFrames composition in public/video/index.html, then re-render as the next local-ai-vs-api-vN.mp4.`,
+        '',
+        ...pick.map((i) => `- [${i.priority}] ${i.id} ${i.title} (${i.tc})\n  Problem: ${i.detail}\n  Fix: ${i.fix}`),
+        '',
+        'Work P0 first. After rendering, check frames at 2 s, 140 s and the final 10 s, and report loudness (target -14 LUFS).',
+      ].join('\n');
+    }
+
+    $('selAll').onchange = () => {
+      const st = loadStatus(); const fp = $('fPrio').value, fs = $('fStatus').value;
+      cur.items.filter((i) => (!fp || i.priority === fp) && (!fs || stOf(st, i) === fs))
+        .forEach((i) => $('selAll').checked ? selected.add(i.id) : selected.delete(i.id));
+      render();
+    };
+    $('fPrio').onchange = render; $('fStatus').onchange = render;
+    $('bulkApply').onclick = () => {
+      const v = $('bulkStatus').value; if (!v || !selected.size) return;
+      const all = loadStatus(); selected.forEach((id) => { all[id] = v; }); saveStatus(all);
+      fetch('/api/activity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'recs bulk', detail: `${cur.label}: ${[...selected].join(', ')} → ${STATUS[v]}` }) }).catch(() => {});
+      selected.clear(); $('bulkStatus').value = ''; render();
+    };
+    $('copyPrompt').onclick = async () => {
+      try { await navigator.clipboard.writeText($('prompt').value); $('copyMsg').textContent = 'Copied ✓'; }
+      catch { $('prompt').select(); $('copyMsg').textContent = 'Press ⌘C to copy'; }
+      setTimeout(() => { $('copyMsg').textContent = ''; }, 2500);
+    };
+
+    fetch('/data/recommendations.json?v=' + Date.now()).then((r) => r.json()).then((d) => {
+      versions = d.versions || [];
+      if (!versions.length) { $('vLabel').textContent = 'No recommendation versions yet'; return; }
+      setVersion(new URLSearchParams(location.search).get('v'));
+    }).catch(() => { $('vLabel').textContent = 'Could not load recommendations.json'; });
+  })();
+  </script>
+</body>
+</html>

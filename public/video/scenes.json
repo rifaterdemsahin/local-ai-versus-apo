@@ -1,0 +1,125 @@
+{
+  "totalDuration": 137.692,
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "Hook",
+      "start": 0,
+      "voStart": 0.5,
+      "duration": 13.82,
+      "end": 13.82,
+      "onscreen": "LOCAL AI vs API",
+      "vo": "Every prompt I send to an API leaves my machine. And every prompt costs money. So I ran an experiment: can a model running on my own desk replace the API? Smart move, or expensive mistake. Let's find out."
+    },
+    {
+      "id": "s2",
+      "name": "Trigger",
+      "start": 13.82,
+      "voStart": 14.32,
+      "duration": 15.332,
+      "end": 29.152,
+      "onscreen": "THE FIRST TIME I PAUSED",
+      "vo": "I'm a Forward Deployed Engineer. I build AI systems for clients, and I run the Delivery Pilot community. Almost all of it runs through cloud APIs. Then one day, a client document was about to go into a prompt, and I paused before pressing send."
+    },
+    {
+      "id": "s3",
+      "name": "The plan",
+      "start": 29.152,
+      "voStart": 29.652,
+      "duration": 13.868,
+      "end": 43.02,
+      "onscreen": "THE PLAN · Run a model locally · Use it in real work · Replace API calls?",
+      "vo": "So this is local AI versus API, beginner edition. The plan is simple. Run a capable model on my own machine, with no cloud. Use it in real client work. And see which API calls it can actually replace."
+    },
+    {
+      "id": "s4",
+      "name": "Why 1: privacy",
+      "start": 43.02,
+      "voStart": 43.52,
+      "duration": 9.764,
+      "end": 52.784,
+      "onscreen": "1  PRIVACY · STAYS ON MY DESK · TRUST THE POLICY?",
+      "vo": "Three reasons. One: privacy. Client data, contracts and invoices. Things I would rather keep on my own desk, whatever the privacy policy says."
+    },
+    {
+      "id": "s5",
+      "name": "Why 2: cost",
+      "start": 52.784,
+      "voStart": 53.284,
+      "duration": 11.852,
+      "end": 64.636,
+      "onscreen": "2  COST · EVERY CALL IS BILLED · ONLY MY ELECTRICITY",
+      "vo": "Two: cost. With an API, every loop of an agent is a line on the bill, so I think twice before I press send. Locally, the cost is my electricity, and I can loop as much as I want."
+    },
+    {
+      "id": "s6",
+      "name": "Why 3: understanding",
+      "start": 64.636,
+      "voStart": 65.136,
+      "duration": 9.86,
+      "end": 74.496,
+      "onscreen": "3  UNDERSTANDING",
+      "vo": "Three: understanding. I use these models every day like a light switch. I press it, it works. I want to open the box and see how the parts fit together."
+    },
+    {
+      "id": "s7",
+      "name": "The machine",
+      "start": 74.496,
+      "voStart": 74.996,
+      "duration": 8.9,
+      "end": 83.396,
+      "onscreen": "THE MODEL MUST FIT IN MEMORY · [CONFIRM: machine · memory · price]",
+      "vo": "For local AI, the number that matters most is memory. The whole model has to fit inside it. Here is my setup, and what it cost me."
+    },
+    {
+      "id": "s8",
+      "name": "Two paths",
+      "start": 83.396,
+      "voStart": 83.896,
+      "duration": 13.58,
+      "end": 96.976,
+      "onscreen": "TWO PATHS · LM STUDIO · OLLAMA · localhost API",
+      "vo": "There are two common ways to host a model. LM Studio, an all-in-one app with a chat window. Or Ollama, open source and built for tinkering. Both can serve an API on localhost, so my code barely changes."
+    },
+    {
+      "id": "s9",
+      "name": "Test 1 and the catch",
+      "start": 96.976,
+      "voStart": 97.476,
+      "duration": 10.724,
+      "end": 107.7,
+      "onscreen": "LOCAL DOES NOT MEAN OFFLINE",
+      "vo": "Test one: a research task. And here is the catch. The moment the model is allowed to search the web, my question leaves the machine anyway. Local does not mean offline."
+    },
+    {
+      "id": "s10",
+      "name": "Test 2: private documents",
+      "start": 107.7,
+      "voStart": 108.2,
+      "duration": 9.26,
+      "end": 116.96,
+      "onscreen": "TEST 2 · PRIVATE DOCUMENTS · [PROOF: docs · minutes · accuracy]",
+      "vo": "Test two: the work I would never send to an API. Private documents, processed on my own desk. This is where local AI earns its place."
+    },
+    {
+      "id": "s11",
+      "name": "Day-one verdict",
+      "start": 116.96,
+      "voStart": 117.46,
+      "duration": 8.276,
+      "end": 125.236,
+      "onscreen": "DAY 1 VERDICT · QUALITY · SPEED · COST · [CONFIRM: your scores]",
+      "vo": "So, the verdict after day one. Yes and no. Here is the scorecard: quality, speed and cost, local against the API."
+    },
+    {
+      "id": "s12",
+      "name": "Ask and CTA",
+      "start": 125.236,
+      "voStart": 125.736,
+      "duration": 12.456,
+      "end": 137.692,
+      "onscreen": "TELL ME IN THE COMMENTS · skool.com/delivery-pilot-8938",
+      "vo": "If you run models locally, tell me what I got wrong in the comments. And if you want to build this with us, join the Delivery Pilot community. The link is below."
+    }
+  ]
+}

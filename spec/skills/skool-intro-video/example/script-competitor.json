@@ -1,0 +1,158 @@
+{
+ "doc": "competitor",
+ "title": "Reference beat sheet: 'Project Local AI: Running Qwen 4 locally as a total beginner' (Klein Projects, 13:46)",
+ "format": "1920x1080, 24 fps, 13:46. Face-cam A-roll in a home setting, product B-roll (Mac Studio unboxing), screen captures of LM Studio, and line-art motion graphics on charcoal.",
+ "source": "https://youtu.be/E4OfA1fs22A, reverse engineered for research. Structure, pacing and visual grammar only: never copy wording, numbers or personal claims. Full transcript is kept locally in research/ (not deployed).",
+ "scenes": [
+  {
+   "id": "R1",
+   "time": "0:00-0:34",
+   "name": "Cold open: the purchase",
+   "path": "Hook",
+   "framing": "B-roll only",
+   "vo": "Opens on the purchase: smart decision or expensive mistake? 'We'll find out together.' Lists everyday AI uses to show the creator is a heavy user.",
+   "onscreen": "(none, B-roll speaks)",
+   "visual": "Unboxing close-ups, hands, box, product details. Shallow depth of field, warm wood desk."
+  },
+  {
+   "id": "R2",
+   "time": "0:34-1:00",
+   "name": "Trigger: the pause",
+   "path": "Hook",
+   "framing": "Line-art",
+   "vo": "The moment of doubt: sending personal finance documents to a cloud AI, pausing before pressing send.",
+   "onscreen": "FIRST TIME I PAUSED",
+   "visual": "Line-art: chat window and server racks, documents, a pause icon, cursor hovering over send."
+  },
+  {
+   "id": "R3",
+   "time": "1:00-1:39",
+   "name": "Title and the plan",
+   "path": "Setup",
+   "framing": "Line-art + B-roll",
+   "vo": "Names the series ('absolute beginner edition'), admits not knowing how AI works, states the plan: run AI locally, make it part of the day, replace subscriptions.",
+   "onscreen": "THE PLAN · Run AI locally · Part of my day? · Replace subscriptions? · NO CLOUD",
+   "visual": "Checklist ticks in, crossed-out cloud above the machine icon."
+  },
+  {
+   "id": "R4",
+   "time": "1:39-2:25",
+   "name": "Stakes and the hedge",
+   "path": "Setup",
+   "framing": "Line-art",
+   "vo": "Worst case it's an expensive paperweight; it still has other uses (training, video editing, music), which justifies the spend.",
+   "onscreen": "Machine with use-case icons",
+   "visual": "Machine icon branching to AI, idea, settings and editing icons."
+  },
+  {
+   "id": "R5",
+   "time": "2:25-3:16",
+   "name": "Why 1 and 2: privacy and cost",
+   "path": "Why",
+   "framing": "Line-art",
+   "vo": "Numbered reasons. 1 Privacy: invoices, finances, contracts stay on the desk; you can't enforce a privacy policy. 2 Cost: every prompt costs tokens versus only the electricity bill, loop as much as you want.",
+   "onscreen": "1 PRIVACY · STAYS ON MY DESK · TRUST THE POLICY? / 2 COST · EVERY PROMPT COSTS · ONLY MY ELECTRICITY BILL",
+   "visual": "Split layout: left local (lock, documents), right cloud with question mark. Coin grid versus loop arrow and lightning."
+  },
+  {
+   "id": "R6",
+   "time": "3:16-3:48",
+   "name": "Why 3: understanding",
+   "path": "Why",
+   "framing": "Face + line-art",
+   "vo": "The real reason: years in another tech field taught him you only understand a tool once you open it up. AI as a light switch: press it, it works, no idea how.",
+   "onscreen": "3 UNDERSTANDING · 18 YEARS IN MUSIC TECH",
+   "visual": "Phone with a finger tap and a light bulb. A-roll at the desk by the window."
+  },
+  {
+   "id": "R7",
+   "time": "3:48-4:20",
+   "name": "The machine and why",
+   "path": "Machine",
+   "framing": "B-roll + line-art",
+   "vo": "Specs and price, why not the existing laptops (work/private split), memory is what matters.",
+   "onscreen": "MY MACBOOK PRO · FOR WORK",
+   "visual": "Port close-up B-roll, laptop icon with a red cross."
+  },
+  {
+   "id": "R8",
+   "time": "4:20-5:59",
+   "name": "Memory math",
+   "path": "Machine",
+   "framing": "Line-art",
+   "vo": "The model must fit in memory. Compressed versions run in less; bigger tiers cost much more, compared to a car and a sports car. Closes on 'Day 1, episode 1 of the series'.",
+   "onscreen": "THE MODEL MUST FIT IN MEMORY · 64 GB IS NOT THE MINIMUM · MORE MEMORY, BIGGER MODELS · DAY 1",
+   "visual": "Memory-cell grid filling amber. Tier row 64/128/512/4X with prices in red, car icons. Title card 'DAY 1'."
+  },
+  {
+   "id": "R9",
+   "time": "5:59-7:05",
+   "name": "Two paths: app vs engine",
+   "path": "Tools",
+   "framing": "Line-art",
+   "vo": "Two ways to host: an all-in-one app with a familiar chat UI (free, closed) or an open-source engine for tinkerers that you plug other apps into. Picks the easy one for now.",
+   "onscreen": "TWO PATHS · INTERFACE / ENGINE / MODEL · ALL IN ONE vs PLUG IN ANYTHING",
+   "visual": "Branch diagram; stacked layer diagram (interface, engine, model); side-by-side comparison."
+  },
+  {
+   "id": "R10",
+   "time": "7:05-7:42",
+   "name": "Setup montage",
+   "path": "Tools",
+   "framing": "A-roll + screen",
+   "vo": "Living-room setup, install, browse models (app shows what fits), slow download used as a beat for humour.",
+   "onscreen": "(screen capture)",
+   "visual": "Wide A-roll on the sofa, app screen capture, coffee machine B-roll while downloading."
+  },
+  {
+   "id": "R11",
+   "time": "7:42-9:18",
+   "name": "Test 1: research + the catch",
+   "path": "Tests",
+   "framing": "Screen + line-art",
+   "vo": "First prompt: research own channel. Slow (~25 min), a hallucination, nudged it. The catch: once web access is on, questions leave the machine. Local doesn't mean offline. Local models keep getting better.",
+   "onscreen": "LOCAL DOES NOT MEAN OFFLINE · TRAFFIC MONITOR · LOCAL MODELS KEEP GETTING BETTER",
+   "visual": "Machine linked to search engine, websites, ISP. In/out traffic bars. Two converging curves."
+  },
+  {
+   "id": "R12",
+   "time": "9:18-10:23",
+   "name": "Tests 2 and 3: code and private docs",
+   "path": "Tests",
+   "framing": "Screen",
+   "vo": "Animation request returns HTML code rather than a video. Then ~200 tax documents in ~20 minutes, result looks accurate, to be checked against the adviser.",
+   "onscreen": "(screen capture)",
+   "visual": "Chat UI with code output, then rendered HTML animation."
+  },
+  {
+   "id": "R13",
+   "time": "10:23-11:30",
+   "name": "Problem: speed, failed detour",
+   "path": "Tests",
+   "framing": "Line-art + A-roll",
+   "vo": "One thing to improve: speed. Tries a smaller model overnight; it stalls on both tasks. Goes back.",
+   "onscreen": "ONE THING TO IMPROVE",
+   "visual": "Speedometer needle low. Dark night A-roll, model 'thinking' screen."
+  },
+  {
+   "id": "R14",
+   "time": "11:30-12:36",
+   "name": "Verdict and the twist",
+   "path": "Verdict",
+   "framing": "Face full + line-art",
+   "vo": "Day 1 verdict: yes and no. Output good, speed disappointing. Then the new model version arrives: same tasks again, now near cloud speed.",
+   "onscreen": "DAY 1 VERDICT · YES AND NO · OUTPUT ■■■■□ PRETTY GOOD · SPEED ■■□□□ HOPED FOR MORE · SAME TASKS AGAIN ✓",
+   "visual": "Face to camera, scorecard bars, progress bars with check marks."
+  },
+  {
+   "id": "R15",
+   "time": "12:36-13:46",
+   "name": "Humble ask and poll CTA",
+   "path": "CTA",
+   "framing": "A-roll + line-art",
+   "vo": "Invites experts to correct mistakes in the comments. Poll: like = useful, subscribe = expensive mistake, both = undecided. Teases next episode.",
+   "onscreen": "TELL ME IN THE COMMENTS · QUICK POLL · LIKE / SUBSCRIBE / BOTH",
+   "visual": "Comment bubbles; three icon buttons with captions. Ends on a wide shot of the desk."
+  }
+ ]
+}
