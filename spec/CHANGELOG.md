@@ -2,6 +2,12 @@
 
 All notable changes to the Delivery Pilot intro video workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 1.4.0 · Local ↔ Fly.io sync: both show the latest version
+
+- **Sync:** a local server pulls the shared copy on Fly.io when scripts are read and pushes to it on every save. Merge is by version id, newest edit wins, and seeds are de-duplicated. New `POST /api/sync`. `GET` and `POST /api/scripts` return `sync` status. `SYNC_URL` configures it (off on Fly).
+- **UI:** a ☁️ sync step in the save panel, ☁️ / ⚠️ in the pill, sync state on load, and "🔄 Newer version available · click to load" while `/inspiration` is open.
+- **Spec:** new §13.
+
 ## 1.3.0 · Workflow tracker, 🔔 bell on every page, reminders
 
 - **`/workflow` → 📍 Where we are now:** an animated stage stepper from `spec/workflow.json`, the current stage with live-checked (🔄) and manual tasks, 👉 Do next, 🧭 Direction, an autosaved "what's happening now" note, desktop reminders, an ✅ After every change list (including AGENTS.md) and recent activity.

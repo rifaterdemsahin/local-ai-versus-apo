@@ -242,6 +242,71 @@ async function workflowView(store) {
   return { stages, current: cur.id, next: nextTask, note: wf.note, updatedAt: wf.updatedAt, afterEveryChange: seed.afterEveryChange, checkedAt: new Date().toISOString() };
 }
 
+// ---------- sync with the shared copy on Fly.io ----------
+// Fly.io holds the shared copy. A local server pulls from it on read and pushes to it on save, so
+// localhost and the live site show the same versions. Fly can't reach your Mac, so sync starts locally.
+// SYNC_URL=off disables it; on Fly itself (FLY_APP_NAME set) it is off.
+const SYNC_URL = process.env.FLY_APP_NAME ? '' : (process.env.SYNC_URL ?? 'https://local-ai-versus-apo.fly.dev').replace(/\/$/, '').replace(/^off$/, '');
+const stamp = (v) => v.updatedAt || v.createdAt || '';
+
+function cleanVersion(v) {
+  if (!v || typeof v !== 'object' || typeof v.id !== 'string') return null;
+  const scenes = sanitizeScenes(v.scenes);
+  if (!scenes) return null;
+  const iso = (x) => (typeof x === 'string' && !Number.isNaN(Date.parse(x)) ? x : undefined);
+  return {
+    id: v.id.slice(0, 40), label: String(v.label ?? '').slice(0, 80), notes: String(v.notes ?? '').slice(0, 2000),
+    createdAt: iso(v.createdAt) || new Date().toISOString(), ...(iso(v.updatedAt) ? { updatedAt: iso(v.updatedAt) } : {}),
+    ...(v.autosave ? { autosave: true } : {}), scenes,
+  };
+}
+
+// Union by id (newest edit wins), one seed per identical content, ordered by creation time.
+function mergeVersions(a, b) {
+  const byId = new Map();
+  for (const v of [...a, ...b]) {
+    const have = byId.get(v.id);
+    if (!have || stamp(v) > stamp(have)) byId.set(v.id, v);
+  }
+  const sorted = [...byId.values()].sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : x.id < y.id ? -1 : 1));
+  const seen = new Set();
+  return sorted.filter((v) => {
+    if (!/\(seed\)/.test(v.label)) return true;
+    const key = JSON.stringify(v.scenes);
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+}
+
+const sameVersions = (a, b) => a.length === b.length && a.every((v, i) => v.id === b[i].id && stamp(v) === stamp(b[i]));
+const lastPull = {};
+
+// Pull the shared copy, merge it into the local store, and push back anything Fly is missing.
+async function syncDoc(doc, { force = false } = {}) {
+  if (!SYNC_URL) return { ok: false, mode: 'off' };
+  if (!force && Date.now() - (lastPull[doc] || 0) < 5000) return { ok: true, mode: 'cached', remote: SYNC_URL };
+  lastPull[doc] = Date.now();
+  try {
+    const r = await fetch(`${SYNC_URL}/api/scripts?doc=${doc}`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const remote = ((await r.json()).versions || []).map(cleanVersion).filter(Boolean);
+    const store = await readStore();
+    const merged = mergeVersions(store[doc].versions, remote);
+    if (!sameVersions(merged, store[doc].versions)) { store[doc].versions = merged; await writeStore(store); }
+    if (!sameVersions(merged, mergeVersions(remote, []))) {
+      const p = await fetch(`${SYNC_URL}/api/sync?doc=${doc}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(6000),
+        body: JSON.stringify({ versions: merged }),
+      });
+      if (!p.ok) throw new Error(`push HTTP ${p.status}`);
+    }
+    return { ok: true, mode: 'synced', remote: SYNC_URL, at: new Date().toISOString() };
+  } catch (err) {
+    lastPull[doc] = 0;
+    return { ok: false, mode: 'offline', remote: SYNC_URL, error: err.message };
+  }
+}
+
 // ---------- router ----------
 const server = createServer(async (req, res) => {
   try {
@@ -307,8 +372,27 @@ const server = createServer(async (req, res) => {
     if (path === '/api/scripts' && req.method === 'GET') {
       const doc = url.searchParams.get('doc') || 'ours';
       if (!DOCS_KEYS.includes(doc)) return send(res, 400, { error: 'unknown doc' });
+      const sync = await syncDoc(doc);
       const store = await readStore();
-      return send(res, 200, { doc, versions: store[doc].versions });
+      return send(res, 200, { doc, versions: store[doc].versions, sync });
+    }
+
+    // Receive versions from a local workspace and merge them into this (shared) copy.
+    if (path === '/api/sync' && req.method === 'POST') {
+      const doc = url.searchParams.get('doc') || 'ours';
+      if (!DOCS_KEYS.includes(doc)) return send(res, 400, { error: 'unknown doc' });
+      let body;
+      try { body = JSON.parse(await readBody(req, 4 * 1024 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      if (!Array.isArray(body.versions) || body.versions.length > 1000) return send(res, 400, { error: 'versions must be an array (max 1000)' });
+      const incoming = body.versions.map(cleanVersion).filter(Boolean);
+      const store = await readStore();
+      const before = store[doc].versions.length;
+      store[doc].versions = mergeVersions(store[doc].versions, incoming);
+      const added = store[doc].versions.length - before;
+      store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'synced', detail: `${doc}: ${store[doc].versions.length} versions${added > 0 ? `, +${added} from local` : ''}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { doc, count: store[doc].versions.length });
     }
 
     if (path === '/api/activity' && req.method === 'GET') {
@@ -464,7 +548,8 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       const bytes = (await stat(DATA_FILE)).size;
-      return send(res, 201, { ...version, storage: storageInfo(bytes), total: store[doc].versions.length });
+      const sync = await syncDoc(doc, { force: true }); // push to the shared copy right away
+      return send(res, 201, { ...version, storage: storageInfo(bytes), total: store[doc].versions.length, sync });
     }
 
     if (path === '/' || path === '') return serveFile(res, PUBLIC, 'index.html') || send(res, 404, 'not found', 'text/plain');
@@ -499,5 +584,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`local-ai-versus-apo listening on :${PORT} (data: ${DATA_DIR})`);
+  console.log(`local-ai-versus-apo listening on :${PORT} (data: ${DATA_DIR}; sync: ${SYNC_URL || 'off'})`);
 });

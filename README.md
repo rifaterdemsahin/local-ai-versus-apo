@@ -74,6 +74,7 @@ research/             Reference material (git-ignored, local only)
 |---|---|---|
 | `/healthz` | GET | Liveness and app version |
 | `/api/prereq-status` | GET | Docker, Kokoro container, API and voices readiness (local only) |
+| `/api/sync?doc=` | POST | Merge versions from a local workspace into the shared Fly.io copy |
 | `/api/workflow` | GET, POST | Current stage, tasks with live checks, next action, note (drives the 🔔 bell) |
 | `/api/kokoro/speak` | POST | Kokoro TTS proxy for in-page test playback (local only) |
 | `/api/scripts?doc=ours\|competitor` | GET, POST | Versioned script store (POST returns where it was stored; `autosave` + `replaceId` keep one rolling autosave version) |
@@ -81,6 +82,10 @@ research/             Reference material (git-ignored, local only)
 | `/api/current-page` | GET, POST | "📍 Here" workflow pointer |
 | `/api/frame-feedback` | GET, POST | Per-frame review notes |
 | `/api/shotlist` | GET, POST | Shot list |
+
+## 🔁 Local ↔ Fly.io sync
+
+Fly.io holds the shared copy of the scripts. A local server pulls from it when scripts are read and pushes to it on every save, so localhost and the live site show the same latest version. Set `SYNC_URL=off` to work fully offline. See spec §13.
 
 ## ☁️ Deploy (Fly.io)
 

@@ -96,7 +96,30 @@
       document.getElementById('refMeta').innerHTML = `${esc(ref.channel)} · ${ref.duration} · ${ref.beats.length} beats · ~${refWords} words · <a href="${ref.url}" target="_blank" rel="noopener">watch ↗</a>`;
       document.getElementById('refHead').textContent = `${ref.beats.length} beats · ${ref.duration}`;
       render();
+      showSync(o.sync);
     }
+
+    // Sync state on load, and a nudge when a newer version lands from the other copy (local ↔ Fly.io).
+    function showSync(sync) {
+      const el = document.getElementById('status');
+      const sy = SaveStatus.syncText(sync);
+      el.className = 'ss-pill ' + (sy.ok ? 'ok' : 'bad');
+      el.textContent = `${sy.ok ? '☁️' : '⚠️'} ${latest.label} · ${sy.ok ? (sync && sync.mode === 'off' ? sy.text : 'in sync with the shared copy') : 'local only, sync pending'}`;
+      el.title = sy.text;
+    }
+    const stampOf = (v) => v.updatedAt || v.createdAt;
+    setInterval(async () => {
+      if (pill.isDirty || autoBusy || document.hidden) return;
+      try {
+        const o = await fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((x) => x.json());
+        const top = o.versions[o.versions.length - 1];
+        if (top.id === latest.id && stampOf(top) === stampOf(latest)) return;
+        const el = document.getElementById('status');
+        el.className = 'ss-pill busy'; el.style.cursor = 'pointer';
+        el.textContent = `🔄 Newer version ${top.label} available · click to load`;
+        el.onclick = () => location.reload();
+      } catch {}
+    }, 30000);
 
     function stats() {
       const w = scenes.reduce((a, s) => a + words(s.vo), 0);
@@ -180,7 +203,7 @@
       if (!saved) return pill.failed();
       latest = saved; autosaveId = null;
       lastSaved = snapshot;
-      if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label); else { pill.dirty(); scheduleAutosave(); }
+      if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
       stats();
     }
     document.getElementById('saveBtn').addEventListener('click', saveNow);
@@ -209,7 +232,7 @@
       autoBusy = false;
       if (!saved) { pill.failed('⚠️ Autosave failed · retrying in 10 s'); return scheduleAutosave(10000); }
       latest = saved; autosaveId = saved.id; lastSaved = snapshot;
-      if (JSON.stringify(scenes) === snapshot) pill.autosaved(saved.label); else { pill.dirty(); scheduleAutosave(); }
+      if (JSON.stringify(scenes) === snapshot) pill.autosaved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
       stats();
     }
     // Leaving or hiding the tab: flush pending edits right away (keepalive survives page close).
@@ -218,7 +241,7 @@
         clearTimeout(autoTimer);
         const snap = JSON.stringify(scenes);
         post({ autosave: true, replaceId: autosaveId }, { keepalive: true })
-          .then((r) => r.ok && r.json()).then((v) => { if (v) { latest = v; autosaveId = v.id; lastSaved = snap; pill.autosaved(v.label); } }).catch(() => {});
+          .then((r) => r.ok && r.json()).then((v) => { if (v) { latest = v; autosaveId = v.id; lastSaved = snap; pill.autosaved(v.label, v.sync); } }).catch(() => {});
       }
     });
 

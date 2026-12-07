@@ -195,7 +195,22 @@ Keeps you oriented: **where the video is, what to do next, and which direction t
 
 ---
 
-## 13. Links
+## 13. Local ↔ Fly.io Sync (reusable pattern)
+
+Localhost and the live site must show **the same latest version**. Fly.io holds the **shared copy**. Fly can't reach your Mac, so the **local server does all syncing**:
+
+- **Pull on read:** `GET /api/scripts` on a local server fetches `${SYNC_URL}/api/scripts`, merges, writes locally, and pushes back anything Fly is missing. Throttled to once every 5 s per doc, with a 4 s timeout. The response includes `sync { ok, mode: synced|cached|offline|off, remote }`.
+- **Push on save:** `POST /api/scripts` (manual or autosave) saves locally, then force-syncs, so Fly has the version right away. The response includes `sync`.
+- **`POST /api/sync?doc=`** `{ versions[] }` (on the shared copy) sanitizes each version (`cleanVersion`), merges, and logs `synced` to activity.
+- **Merge rule (`mergeVersions`):** union by `id`; the same id keeps the newest `updatedAt || createdAt`, which covers rolling autosaves and promotions; identical `(seed)` versions collapse to one; sorted by `createdAt`. The rule is deterministic, so both sides converge.
+- **Offline:** saves stay local, the panel shows **⚠️ Not synced… retried on next load**, and the next read pushes them.
+- **UI:** the save panel has a **☁️ Synced to local-ai-versus-apo.fly.dev** step. The pill shows **☁️ in sync** or **⚠️ local only**. On load it shows the sync state. While the page is open it checks every 30 s and offers **🔄 Newer version vN available · click to load** (never overwriting unsaved edits).
+- **Config:** `SYNC_URL` (default `https://<app>.fly.dev`; `off` disables it). Sync is automatically off on Fly (`FLY_APP_NAME`). Scope: script docs (`ours`, `competitor`). Workflow state is not synced yet.
+- **To reuse:** set `SYNC_URL` to the new app's Fly URL, and keep `/api/sync` and the merge rule.
+
+---
+
+## 14. Links
 
 - **This workspace (Local AI vs Apo):** https://local-ai-versus-apo.fly.dev · https://github.com/rifaterdemsahin/local-ai-versus-apo
 - **Original kit workspace:** https://skool-intro-video.fly.dev

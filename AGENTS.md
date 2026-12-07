@@ -34,6 +34,7 @@ fly deploy -a local-ai-versus-apo # deploy (after every finished change)
 Every feature the user asks for gets written back into [`spec/MASTER_SPEC.md`](spec/MASTER_SPEC.md) as a **reusable** pattern, following §11 (Spec iteration protocol), and logged in `spec/CHANGELOG.md`. Follow §10 (Definition of done) for every change. Reusable building blocks so far:
 
 - `/api/prereq-status` + `/kokoro` stages for local service readiness and notifications (spec §8).
+- Local ↔ Fly.io sync (`syncDoc`, `mergeVersions`, `/api/sync`, spec §13): never write versions straight into `data/scripts.json`. Go through the API so they sync. When testing, use `SYNC_URL=off` and a temp `DATA_DIR` so test versions don't reach the live site.
 - `/api/workflow` + `public/assets/bell.js` for the stage tracker and reminders on every page (spec §12).
 - `public/assets/save-status.js` for animated, verified saves and quiet autosave with one rolling version (spec §9). Use it on any page that POSTs data.
 

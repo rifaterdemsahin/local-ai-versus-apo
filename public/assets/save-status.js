@@ -36,7 +36,16 @@
     ['accept', '🖥️', 'Server accepted them'],
     ['write', '💾', 'Written to storage'],
     ['verify', '🔍', 'Read back and verified'],
+    ['sync', '☁️', 'Synced to the shared copy'],
   ];
+  // Describe the server's sync result ({ ok, mode, remote }): Fly.io holds the shared copy.
+  function syncText(sync) {
+    if (!sync) return { ok: true, text: 'Saved on the shared copy' };
+    const host = sync.remote ? sync.remote.replace(/^https?:\/\//, '') : '';
+    if (sync.mode === 'off') return { ok: true, text: location.hostname.endsWith('fly.dev') ? 'This is the shared copy (Fly.io)' : 'Sync is off on this server' };
+    if (sync.ok) return { ok: true, text: `Synced to ${host}` };
+    return { ok: false, text: `Not synced to ${host} (${sync.error || 'offline'}): retried on next load` };
+  }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let box, hideTimer;
 
@@ -100,6 +109,9 @@
       await sleep(250);
       if (!good) { step('verify', 'bad', 'Read-back did not find it'); throw new Error('verification failed'); }
       step('verify', 'ok');
+      step('sync', 'on'); await sleep(200);
+      const sy = syncText(saved.sync);
+      step('sync', sy.ok ? 'ok' : 'bad', sy.text);
       const ms = Math.round(performance.now() - t0);
       const s = saved.storage || {};
       finish(true, `Saved · ${saved.label || ''}`,
@@ -119,12 +131,18 @@
     let dirty = false;
     const api = {
       dirty() { dirty = true; el.className = 'ss-pill dirty'; el.textContent = '● Unsaved changes'; },
-      saved(label) { dirty = false; el.className = 'ss-pill ok'; el.textContent = `✅ Saved ${label} · ${new Date().toLocaleTimeString()}`; },
+      saved(label, sync) {
+        dirty = false; el.className = 'ss-pill ok';
+        const sy = syncText(sync);
+        el.textContent = `✅ Saved ${label} · ${new Date().toLocaleTimeString()} · ${sy.ok ? '☁️ in sync' : '⚠️ local only'}`; el.title = sy.text;
+      },
       failed(msg) { el.className = 'ss-pill bad'; el.textContent = msg || '❌ Not saved'; },
       saving(text) { el.className = 'ss-pill busy'; el.innerHTML = `<span class="sp">⟳</span> ${text || 'Autosaving…'}`; },
-      autosaved(label) {
+      autosaved(label, sync) {
         dirty = false; el.className = 'ss-pill ok flash';
-        el.textContent = `✅ Autosaved ${label} · ${new Date().toLocaleTimeString()} · verified`;
+        const sy = syncText(sync);
+        el.textContent = `✅ Autosaved ${label} · ${new Date().toLocaleTimeString()} · verified · ${sy.ok ? '☁️ ' + sy.text : '⚠️ local only'}`;
+        el.title = sy.text;
       },
       get isDirty() { return dirty; },
     };
@@ -132,5 +150,5 @@
     return api;
   }
 
-  window.SaveStatus = { run, quiet, pill };
+  window.SaveStatus = { run, quiet, pill, syncText };
 })();
