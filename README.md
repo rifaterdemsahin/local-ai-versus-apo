@@ -11,6 +11,7 @@ This repo is the whole production workspace: script versions, storyboard, previs
 | 🌍 Live site (Fly.io) | <https://local-ai-versus-apo.fly.dev> |
 | 🩺 Health check | <https://local-ai-versus-apo.fly.dev/healthz> |
 | ✅ Prerequisites | <https://local-ai-versus-apo.fly.dev/prerequisites> |
+| 🔄 Workflow (where we are now) | <https://local-ai-versus-apo.fly.dev/workflow> |
 | 🔊 Kokoro guide & alerts | <https://local-ai-versus-apo.fly.dev/kokoro> (live checks work on localhost) |
 | ✍️ Script workshop | <https://local-ai-versus-apo.fly.dev/script> |
 | ▶️ Player | <https://local-ai-versus-apo.fly.dev/player> |
@@ -25,6 +26,8 @@ This repo is the whole production workspace: script versions, storyboard, previs
 - **Apo, the rocket pilot:** sells on Amazon FBA and runs most of it with cloud models. Spend 20, then 100, then 200, and treat it as a business. Hates analogies.
 
 ## 🧭 Production stages
+
+Tracked live on [`/workflow`](https://local-ai-versus-apo.fly.dev/workflow) and in the 🔔 bell on every page (stages defined in [`spec/workflow.json`](spec/workflow.json)).
 
 1. **Script:** iterate on `/inspiration` and `/script` until it's funny and every `[CONFIRM]` / `[PROOF]` tag is resolved.
 2. **Storyboard and gags:** shot list, running gags, B-roll in the storage unit.
@@ -71,6 +74,7 @@ research/             Reference material (git-ignored, local only)
 |---|---|---|
 | `/healthz` | GET | Liveness and app version |
 | `/api/prereq-status` | GET | Docker, Kokoro container, API and voices readiness (local only) |
+| `/api/workflow` | GET, POST | Current stage, tasks with live checks, next action, note (drives the 🔔 bell) |
 | `/api/kokoro/speak` | POST | Kokoro TTS proxy for in-page test playback (local only) |
 | `/api/scripts?doc=ours\|competitor` | GET, POST | Versioned script store (POST returns where it was stored; `autosave` + `replaceId` keep one rolling autosave version) |
 | `/api/activity` | GET, POST | Activity log |

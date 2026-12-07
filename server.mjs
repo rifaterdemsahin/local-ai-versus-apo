@@ -1,7 +1,7 @@
 // Skool intro video workspace: static site + versioned script store.
 // Zero dependencies. Runs on Fly.io (see fly.toml) or locally with `npm start`.
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, stat, readdir } from 'node:fs/promises';
 import { existsSync, readFileSync, createReadStream } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,16 +45,22 @@ async function loadSeed(key) {
   return JSON.parse(raw);
 }
 
+function defaultWorkflow() {
+  return { current: 'script', done: {}, note: '', updatedAt: new Date().toISOString() };
+}
+
 async function readStore() {
   if (existsSync(DATA_FILE)) {
     const existing = JSON.parse(await readFile(DATA_FILE, 'utf8'));
     existing.activity = existing.activity || [];
     existing.currentPage = existing.currentPage || { path: '/review', label: '📝 Review', note: '', updatedAt: new Date().toISOString() };
+    existing.workflow = existing.workflow || defaultWorkflow();
     return existing;
   }
   const store = {
     activity: [],
     currentPage: { path: '/review', label: '📝 Review', note: '', updatedAt: new Date().toISOString() },
+    workflow: defaultWorkflow(),
   };
   for (const key of DOCS_KEYS) {
     const seed = await loadSeed(key);
@@ -153,6 +159,89 @@ async function serveFile(res, baseDir, relPath) {
   return true;
 }
 
+// Local prerequisites: Docker daemon, the Kokoro container and Kokoro TTS (port 8880).
+// All checks time out fast and fail soft (they fail on Fly.io by design).
+async function prereqStatus() {
+    const run = (args) => new Promise((done) => execFile('docker', args, { timeout: 4000 }, (err, out) => done(err ? null : out.trim())));
+    const ver = await run(['info', '--format', '{{.ServerVersion}}']);
+    const docker = ver ? { ok: true, detail: `Docker ${ver}` } : { ok: false, detail: 'not running (start Colima: bash tools/kokoro/start.sh)' };
+    // Find the Kokoro container by name or image (kokoro, kokoro-tts, …). KOKORO_CONTAINER overrides.
+    const rows = ver ? ((await run(['ps', '-a', '--format', '{{.Names}}|{{.Image}}|{{.State}}'])) || '').split('\n').filter(Boolean).map((l) => l.split('|')) : [];
+    const want = process.env.KOKORO_CONTAINER;
+    const matches = rows.filter(([n, img]) => want ? n === want : /kokoro/i.test(n) || /kokoro/i.test(img));
+    const hit = matches.find((r) => r[2] === 'running') || matches[0]; // prefer a running one
+    const container = !ver ? { ok: false, detail: 'needs Docker first' }
+      : !hit ? { ok: false, detail: 'no Kokoro container (bash tools/kokoro/start.sh)' }
+      : hit[2] === 'running' ? { ok: true, detail: `${hit[0]} running`, name: hit[0] }
+      : { ok: false, detail: `${hit[0]} is ${hit[2]} (docker start ${hit[0]})`, name: hit[0] };
+    let kokoro, voices = { ok: false, detail: 'needs Kokoro first', list: [] };
+    try {
+      const r = await fetch(`${KOKORO_BASE}/health`, { signal: AbortSignal.timeout(3000) });
+      const j = await r.json().catch(() => ({}));
+      kokoro = r.ok ? { ok: true, detail: `${j.status || 'healthy'} on ${KOKORO_BASE}` } : { ok: false, detail: `HTTP ${r.status}` };
+    } catch { kokoro = { ok: false, detail: `unreachable on ${KOKORO_BASE}` }; }
+    if (kokoro.ok) {
+      try {
+        const r = await fetch(`${KOKORO_BASE}/v1/audio/voices`, { signal: AbortSignal.timeout(3000) });
+        const list = (await r.json()).voices || [];
+        voices = list.length ? { ok: true, detail: `${list.length} voices loaded`, list } : { ok: false, detail: 'no voices returned', list };
+      } catch { voices = { ok: false, detail: 'voice list unavailable', list: [] }; }
+    }
+  return { docker, container, kokoro, voices, checkedAt: new Date().toISOString() };
+}
+
+// ---------- workflow (stages from spec/workflow.json, progress in the store) ----------
+const WORKFLOW_FILE = join(SPEC, 'workflow.json');
+const GAP_RE = /\[(CONFIRM|PROOF)[^\]]*\]/g;
+
+async function workflowChecks(store, need) {
+  const out = {};
+  const latest = store.ours.versions[store.ours.versions.length - 1];
+  if (need.has('script-gaps')) {
+    const gaps = latest.scenes.reduce((n, sc) => n + (Object.values(sc).join(' ').match(GAP_RE) || []).length, 0);
+    out['script-gaps'] = { ok: gaps === 0, detail: gaps ? `${gaps} [CONFIRM]/[PROOF] markers left in ${latest.label}` : `no markers left in ${latest.label}` };
+  }
+  if (need.has('script-named')) {
+    out['script-named'] = latest.autosave ? { ok: false, detail: `latest is ${latest.label}: press 💾 Save` } : { ok: true, detail: `latest is ${latest.label}` };
+  }
+  if (need.has('kokoro')) {
+    const p = await prereqStatus();
+    out.kokoro = p.kokoro.ok ? { ok: true, detail: p.kokoro.detail } : { ok: false, detail: `${p.kokoro.detail} (see /kokoro)` };
+  }
+  if (need.has('vo-audio')) {
+    const dir = join(PUBLIC, 'video', 'assets', 'audio', 'vo');
+    const have = existsSync(dir) ? (await readdir(dir)).filter((f) => /^S\d+\.mp3$/.test(f)).length : 0;
+    const want = latest.scenes.length;
+    out['vo-audio'] = { ok: have >= want, detail: `${have} / ${want} scene MP3s in public/video/assets/audio/vo` };
+  }
+  if (need.has('render')) {
+    const dir = join(PUBLIC, 'video', 'renders');
+    const files = existsSync(dir) ? (await readdir(dir)).filter((f) => f.endsWith('.mp4')).sort() : [];
+    out.render = files.length ? { ok: true, detail: `${files.length} render(s), latest ${files[files.length - 1]}` } : { ok: false, detail: 'no render in public/video/renders' };
+  }
+  return out;
+}
+
+async function workflowView(store) {
+  const seed = JSON.parse(await readFile(WORKFLOW_FILE, 'utf8'));
+  const wf = store.workflow;
+  const need = new Set(seed.stages.flatMap((st) => st.tasks.map((t) => t.check).filter(Boolean)));
+  const checks = await workflowChecks(store, need);
+  const curIdx = Math.max(0, seed.stages.findIndex((st) => st.id === wf.current));
+  const stages = seed.stages.map((st, i) => {
+    const tasks = st.tasks.map((t) => {
+      const c = t.check ? checks[t.check] : null;
+      const done = c ? c.ok : !!wf.done[`${st.id}.${t.id}`];
+      return { ...t, done, auto: !!c, detail: c ? c.detail : '' };
+    });
+    const status = i < curIdx ? 'done' : i === curIdx ? 'now' : 'todo';
+    return { ...st, tasks, status, progress: tasks.filter((t) => t.done).length };
+  });
+  const cur = stages[curIdx];
+  const nextTask = cur.tasks.find((t) => !t.done) || null;
+  return { stages, current: cur.id, next: nextTask, note: wf.note, updatedAt: wf.updatedAt, afterEveryChange: seed.afterEveryChange, checkedAt: new Date().toISOString() };
+}
+
 // ---------- router ----------
 const server = createServer(async (req, res) => {
   try {
@@ -163,33 +252,36 @@ const server = createServer(async (req, res) => {
 
     // Local prerequisites: Docker daemon, the kokoro container and Kokoro TTS (port 8880).
     // Used by /prerequisites and /kokoro. All checks time out fast and fail soft (they fail on Fly.io by design).
-    if (path === '/api/prereq-status' && req.method === 'GET') {
-      const run = (args) => new Promise((done) => execFile('docker', args, { timeout: 4000 }, (err, out) => done(err ? null : out.trim())));
-      const ver = await run(['info', '--format', '{{.ServerVersion}}']);
-      const docker = ver ? { ok: true, detail: `Docker ${ver}` } : { ok: false, detail: 'not running (start Colima: bash tools/kokoro/start.sh)' };
-      // Find the Kokoro container by name or image (kokoro, kokoro-tts, …). KOKORO_CONTAINER overrides.
-      const rows = ver ? ((await run(['ps', '-a', '--format', '{{.Names}}|{{.Image}}|{{.State}}'])) || '').split('\n').filter(Boolean).map((l) => l.split('|')) : [];
-      const want = process.env.KOKORO_CONTAINER;
-      const matches = rows.filter(([n, img]) => want ? n === want : /kokoro/i.test(n) || /kokoro/i.test(img));
-      const hit = matches.find((r) => r[2] === 'running') || matches[0]; // prefer a running one
-      const container = !ver ? { ok: false, detail: 'needs Docker first' }
-        : !hit ? { ok: false, detail: 'no Kokoro container (bash tools/kokoro/start.sh)' }
-        : hit[2] === 'running' ? { ok: true, detail: `${hit[0]} running`, name: hit[0] }
-        : { ok: false, detail: `${hit[0]} is ${hit[2]} (docker start ${hit[0]})`, name: hit[0] };
-      let kokoro, voices = { ok: false, detail: 'needs Kokoro first', list: [] };
-      try {
-        const r = await fetch(`${KOKORO_BASE}/health`, { signal: AbortSignal.timeout(3000) });
-        const j = await r.json().catch(() => ({}));
-        kokoro = r.ok ? { ok: true, detail: `${j.status || 'healthy'} on ${KOKORO_BASE}` } : { ok: false, detail: `HTTP ${r.status}` };
-      } catch { kokoro = { ok: false, detail: `unreachable on ${KOKORO_BASE}` }; }
-      if (kokoro.ok) {
-        try {
-          const r = await fetch(`${KOKORO_BASE}/v1/audio/voices`, { signal: AbortSignal.timeout(3000) });
-          const list = (await r.json()).voices || [];
-          voices = list.length ? { ok: true, detail: `${list.length} voices loaded`, list } : { ok: false, detail: 'no voices returned', list };
-        } catch { voices = { ok: false, detail: 'voice list unavailable', list: [] }; }
+    if (path === '/api/prereq-status' && req.method === 'GET') return send(res, 200, await prereqStatus());
+
+    if (path === '/api/workflow' && req.method === 'GET') return send(res, 200, await workflowView(await readStore()));
+
+    // Update progress: { current?: stageId, task?: { stage, id, done }, note? }
+    if (path === '/api/workflow' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      const seed = JSON.parse(await readFile(WORKFLOW_FILE, 'utf8'));
+      const store = await readStore();
+      const wf = store.workflow;
+      const log = [];
+      if (body.current) {
+        const st = seed.stages.find((x) => x.id === body.current);
+        if (!st) return send(res, 400, { error: 'unknown stage' });
+        if (wf.current !== st.id) { wf.current = st.id; log.push(`stage → ${st.emoji} ${st.name}`); }
       }
-      return send(res, 200, { docker, container, kokoro, voices, checkedAt: new Date().toISOString() });
+      if (body.task) {
+        const st = seed.stages.find((x) => x.id === body.task.stage);
+        const t = st && st.tasks.find((x) => x.id === body.task.id);
+        if (!t || t.check) return send(res, 400, { error: 'unknown or auto-checked task' });
+        wf.done[`${st.id}.${t.id}`] = !!body.task.done;
+        log.push(`${body.task.done ? '✅' : '↩️'} ${t.t}`);
+      }
+      if (typeof body.note === 'string') { wf.note = body.note.slice(0, 500); log.push('note updated'); }
+      wf.updatedAt = new Date().toISOString();
+      for (const l of log) store.activity.push({ id: randomUUID(), at: wf.updatedAt, action: 'workflow', detail: l });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, await workflowView(store));
     }
 
     // Test-speak proxy so the browser can try Kokoro without CORS. Local use only; text is capped.

@@ -167,6 +167,12 @@
     document.querySelectorAll('[data-app-version]').forEach((el) => { el.textContent = 'v' + d.version; });
   }).catch(() => {});
 
+  if (!document.querySelector('script[src*="/assets/bell.js"]')) {
+    const bs = document.createElement('script');
+    bs.src = '/assets/bell.js?v=' + (document.querySelector('meta[name="app-version"]')?.content || '');
+    document.body.appendChild(bs);
+  }
+
   if (!document.querySelector('script[src*="/assets/critic.js"]')) {
     const cs = document.createElement('script');
     cs.src = '/assets/critic.js';

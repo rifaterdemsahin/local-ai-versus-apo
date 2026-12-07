@@ -2,6 +2,13 @@
 
 All notable changes to the Delivery Pilot intro video workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 1.3.0 · Workflow tracker, 🔔 bell on every page, reminders
+
+- **`/workflow` → 📍 Where we are now:** an animated stage stepper from `spec/workflow.json`, the current stage with live-checked (🔄) and manual tasks, 👉 Do next, 🧭 Direction, an autosaved "what's happening now" note, desktop reminders, an ✅ After every change list (including AGENTS.md) and recent activity.
+- **🔔 Bell (`public/assets/bell.js`):** in the top bar of every page. It shows a badge of open tasks (red when a live check fails), a panel with where we are and what to do next, a once-per-session toast, and optional desktop reminders every 15/30/60 min.
+- **API:** `GET/POST /api/workflow`. Live checks: `script-gaps`, `script-named`, `kokoro`, `vo-audio`, `render`. `prereqStatus()` is now shared.
+- **Spec:** new §12. §10 Definition of done now includes updating AGENTS.md and the workflow. **AGENTS.md:** new "Keep the workflow current" rules.
+
 ## 1.2.0 · Autosave on /inspiration
 
 - **⚡ Autosave:** saves 3 s after you stop typing into one rolling `vN (autosave)` version, which is updated in place and checked by reading it back. The pill animates ⟳ Autosaving… → ✅ Autosaved · verified. It retries every 10 s on failure and flushes when the tab is hidden or closed. There's a toggle, on by default.

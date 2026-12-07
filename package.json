@@ -1,6 +1,6 @@
 {
   "name": "local-ai-versus-apo",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Workspace for the \"Local AI versus API\" video: reverse-engineered reference, script workshop, storyboard, previs and HyperFrames render. Built from the skool-intro-video spec kit. Deployed on Fly.io.",
   "type": "module",
   "main": "server.mjs",

@@ -42,6 +42,7 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 │   ├── README.md                     # Quick-start guide for reusing spec/ on a new video
 │   ├── MASTER_SPEC.md                # This master specification
 │   ├── CHANGELOG.md                  # Versioned release log
+│   ├── workflow.json                 # Production stages, tasks, live checks, after-every-change list (§12)
 │   ├── reference/MASTER_SPEC_v2.md   # Legacy chart-paper spec reference
 │   ├── reviews/                      # Editorial & script reviews
 │   └── skills/skool-intro-video/     # SKILL.md, SETUP.md, example/ (script-ours.json, script-competitor.json), prompts/, src/previs.py
@@ -49,7 +50,7 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 │   ├── kokoro/                       # start.sh, stop.sh, test.sh, env.sh (Samsung drive), generate-previs.mjs
 │   └── hyperframes/                  # build-composition.mjs (compiles manifest + Kokoro MP3s -> HyperFrames index.html)
 ├── public/
-│   ├── assets/                       # site.css, nav.js (4-group menu), save-status.js (animated save + verify), critic.js, presenter-1.png
+│   ├── assets/                       # site.css, nav.js (4-group menu), save-status.js (animated save + verify), bell.js (🔔 workflow reminders), critic.js, presenter-1.png
 │   ├── previs/                       # manifest.json, generated/ (Flux PNGs), footage/ (JPGs), audio/ (Kokoro MP3s)
 │   ├── video/                        # HyperFrames project: index.html, player.html (/player), scenes.json, assets/, renders/
 │   └── *.html                        # Workspace pages (see §5)
@@ -154,8 +155,9 @@ Any page that saves data uses **`public/assets/save-status.js`** so the user can
 1. `npm run check` passes and the page has been loaded in Chrome (`open -a "Google Chrome" http://localhost:<port>/<page>`).
 2. New pages are registered in `CLEAN_PAGES` (`server.mjs`), `nav.js` and `critic.js`, and linked from their parent page.
 3. `package.json` version bumped (semver), with an entry at the top of `spec/CHANGELOG.md`.
-4. **This spec updated** with the feature as a reusable pattern (§11).
-5. `git commit` → `git push origin main` → `fly deploy` → `curl https://<app>.fly.dev/healthz`.
+4. **This spec updated** with the feature as a reusable pattern (§11), and **AGENTS.md** updated if rules, building blocks or the workflow changed.
+5. **Workflow updated** on `/workflow` (current stage, ticked tasks, note) so the 🔔 bell reminds of the right next step.
+6. `git commit` → `git push origin main` → `fly deploy` → `curl https://<app>.fly.dev/healthz`.
 
 ---
 
@@ -170,7 +172,30 @@ This file is iterated, not frozen. When the user asks for a new feature:
 
 ---
 
-## 12. Links
+## 12. Workflow Tracker, Bell & Reminders (reusable pattern)
+
+Keeps you oriented: **where the video is, what to do next, and which direction to take**, on every page.
+
+- **Stages live in `spec/workflow.json`** (reusable). Each stage has `id, name, emoji, page, goal, doneWhen, direction[]` and `tasks[]` (`id, t, page?, cmd?, check?`). The file also has `afterEveryChange[]`, the housekeeping list (spec, CHANGELOG, **AGENTS.md**, workflow, commit → push → deploy). Default stages for this video: Script → Storyboard & gags → Previs render → Shoot → Final cut & publish.
+- **Progress lives in the store** (`data/scripts.json` → `workflow { current, done{"stage.task":bool}, note, updatedAt }`), never in the spec file.
+- **`GET /api/workflow`** merges seed and progress, runs the live checks, and returns `{ stages[status: done|now|todo, progress, tasks[done, auto, detail]], current, next, note, afterEveryChange }`. **`POST /api/workflow`** `{ current? | task:{stage,id,done}? | note? }` updates it and logs to `/api/activity`. Auto-checked tasks can't be ticked by hand.
+- **Live checks** (`check` names): `script-gaps` (count of `[CONFIRM]`/`[PROOF]` in the latest script), `script-named` (the latest version isn't an autosave), `kokoro` (health on :8880), `vo-audio` (scene MP3s vs scene count), `render` (an MP4 in `public/video/renders`). To add one, add a branch in `workflowChecks()` in `server.mjs` and reference it from a task.
+- **`/workflow` → 📍 Where we are now:**
+  - An animated **stepper** (✓ done / pulsing 📍 now / todo; click a stage to make it current).
+  - The current stage card: goal, progress bar, tasks (🔄 live or a checkbox), *done when*, and ◀ / *Stage done →* buttons.
+  - **👉 Do next** (the first open task, with its command and page), **🧭 Direction** tips, and **📝 What's happening now** (an autosaved note).
+  - **🔔 Reminders**, the **✅ After every change** list, and **🕒 Recent activity**.
+- **🔔 Bell (`public/assets/bell.js`, loaded by `nav.js` on every page):**
+  - **Badge:** the number of open tasks in the current stage. It turns red when a live check fails.
+  - **Panel:** where we are, do next, failing checks, note, and after every change.
+  - **Toast** once per browser session.
+  - **Desktop reminders** every 15/30/60 min, opt-in, sent once across all tabs (`localStorage`). Clicking one opens the task's page.
+  - Refreshes every 60 s and fires a `workflow:update` event that pages can listen to.
+- **To reuse:** edit `spec/workflow.json` for the new video's stages, keep the check names that apply, and add new checks in `workflowChecks()`.
+
+---
+
+## 13. Links
 
 - **This workspace (Local AI vs Apo):** https://local-ai-versus-apo.fly.dev · https://github.com/rifaterdemsahin/local-ai-versus-apo
 - **Original kit workspace:** https://skool-intro-video.fly.dev

@@ -22,18 +22,85 @@
       background: var(--brand); color: #111; font-weight: 800; font-size: 13px;
       margin-right: 8px;
     }
+    .stepper { display: flex; align-items: flex-start; gap: 0; margin: 8px 0 18px; overflow-x: auto; padding-bottom: 6px; }
+    .step { flex: 1; min-width: 120px; text-align: center; cursor: pointer; position: relative; background: none; border: 0; color: var(--muted); font: inherit; padding: 0 4px; }
+    .step::before { content: ''; position: absolute; top: 22px; left: -50%; width: 100%; height: 4px; background: var(--line); z-index: 0; }
+    .step:first-child::before { display: none; }
+    .step.done::before, .step.now::before { background: var(--ok); }
+    .step .dot { position: relative; z-index: 1; width: 46px; height: 46px; margin: 0 auto 6px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: #0d1426; border: 3px solid var(--line); transition: transform .2s; }
+    .step:hover .dot { transform: scale(1.08); }
+    .step.done .dot { border-color: var(--ok); background: #0b3024; }
+    .step.now .dot { border-color: var(--brand); background: #3a2a05; box-shadow: 0 0 0 0 rgba(245,158,11,.6); animation: wf-pulse 1.8s infinite; }
+    .step.now { color: var(--text); font-weight: 700; }
+    .step.done { color: var(--ok); }
+    .step .mini { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+    @keyframes wf-pulse { 70% { box-shadow: 0 0 0 14px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
+    .wf-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .wf-grid { grid-template-columns: 1fr; } }
+    .wf-task { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .wf-task:last-child { border-bottom: 0; }
+    .wf-task .ic { width: 24px; text-align: center; font-size: 17px; }
+    .wf-task.is-next { background: rgba(245,158,11,.08); border-radius: 8px; padding-left: 6px; }
+    .wf-bar { height: 8px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 6px 0 12px; }
+    .wf-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--ok)); transition: width .5s; }
+    .wf-next { border: 2px solid var(--brand); }
+    .wf-next .big { font-size: 19px; font-weight: 700; margin: 4px 0 8px; }
+    .wf-feed { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.8; max-height: 260px; overflow-y: auto; }
+    .wf-feed .t { color: var(--muted); margin-right: 8px; }
+    textarea.wf-note { width: 100%; min-height: 70px; box-sizing: border-box; }
   </style>
 </head>
 <body data-page="workflow">
   <div id="nav"></div>
   <main>
     <h1>🔄 Production Workflow</h1>
-    <p class="lead">How this Skool intro video is designed, previsualised with AI frames and Kokoro voiceover, reviewed, recorded, and shipped — shown as UML diagrams and step-by-step stages.</p>
-    <div class="card" id="wfWhere" style="border-left:4px solid var(--ok);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <span>📍 <b>Current workflow step:</b> <span id="wfWhereText">loading…</span></span>
-      <a class="btn primary" id="wfWhereLink" href="/review" style="text-decoration:none">Go to current page →</a>
+    <p class="lead">Where the video is right now, what to do next, and how the whole pipeline fits together. The tracker follows the spec; the diagrams below show the end-to-end flow.</p>
+    <h2>📍 Where we are now <span class="stat" id="wfChecked"></span></h2>
+    <p class="stat">Follows the stages in <code>spec/workflow.json</code> (spec §12). Tasks marked 🔄 are checked live by the server; tick the others yourself. The 🔔 bell in the top bar shows the same reminder on every page.</p>
+    <div class="stepper" id="wfStepper"></div>
+
+    <div class="wf-grid">
+      <div class="card" id="wfStage">loading…</div>
+      <div>
+        <div class="card wf-next" id="wfNext">loading…</div>
+        <div class="card" style="margin-top:14px">
+          <b>🧭 Direction for this stage</b>
+          <ul id="wfDirection" style="margin:6px 0 0;padding-left:20px;line-height:1.7"></ul>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <b>📝 What's happening now</b> <span class="stat" id="wfNoteState"></span>
+          <textarea class="wf-note" id="wfNote" placeholder="e.g. waiting for Apo's OK on S2; rewriting the hangar joke"></textarea>
+          <div class="stat">Autosaved. Shows up in the 🔔 bell on every page.</div>
+        </div>
+      </div>
     </div>
 
+    <div class="grid cols-2" style="margin-top:14px">
+      <div class="card">
+        <b>🔔 Reminders</b>
+        <p class="stat">Desktop notifications remind you of the current stage and next task while any workspace tab is open.</p>
+        <div class="toolbar">
+          <button class="btn primary" id="wfNotifyBtn">🔔 Enable desktop reminders</button>
+          <label class="stat">every <select id="wfEvery"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">60 min</option></select></label>
+          <span class="stat" id="wfNotifyState"></span>
+        </div>
+      </div>
+      <div class="card">
+        <b>✅ After every change (keep the kit current)</b>
+        <ol id="wfAfter" style="margin:6px 0 0;padding-left:20px;line-height:1.7"></ol>
+        <p class="stat">Agents follow the same list in <a href="https://github.com/rifaterdemsahin/local-ai-versus-apo/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>.</p>
+      </div>
+    </div>
+
+    <h2>🕒 Recent activity</h2>
+    <div class="card"><ul class="wf-feed" id="wfFeed"><li class="stat">loading…</li></ul></div>
+
+    <div class="card" id="wfWhere" style="border-left:4px solid var(--ok);margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span>📌 <b>Marked page:</b> <span id="wfWhereText">loading…</span></span>
+      <a class="btn" id="wfWhereLink" href="/review" style="text-decoration:none">Go to marked page →</a>
+    </div>
+
+    <h2>🗺️ Diagrams</h2>
     <div class="toolbar" role="tablist">
       <button class="btn primary" data-uml="activity" id="tab-activity">UML Activity Diagram (End-to-End)</button>
       <button class="btn" data-uml="sequence" id="tab-sequence">UML Sequence Diagram (Previs Pipeline)</button>
@@ -252,6 +319,100 @@ flowchart LR
       document.getElementById('tab-' + k).addEventListener('click', () => showDiagram(k));
     });
     showDiagram('activity');
+
+    // ---------- 📍 Where we are now ----------
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let WF = null;
+    async function postWF(body) {
+      const r = await fetch('/api/workflow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.ok) { WF = await r.json(); renderWF(); window.refreshWorkflowBell && window.refreshWorkflowBell(); loadFeed(); }
+    }
+    function renderWF() {
+      const d = WF; if (!d) return;
+      const idx = d.stages.findIndex((s) => s.id === d.current);
+      const cur = d.stages[idx];
+      $('wfChecked').textContent = '· checked ' + new Date(d.checkedAt).toLocaleTimeString();
+      $('wfStepper').innerHTML = d.stages.map((s, i) => `
+        <button class="step ${s.status}" data-stage="${s.id}" title="Make ${esc(s.name)} the current stage">
+          <span class="dot">${s.status === 'done' ? '✓' : s.emoji}</span>${i + 1}. ${esc(s.name)}
+          <span class="mini">${s.status === 'now' ? '📍 now · ' : ''}${s.progress}/${s.tasks.length}</span></button>`).join('');
+      const pct = Math.round((cur.progress / cur.tasks.length) * 100);
+      $('wfStage').innerHTML = `
+        <h3 style="margin-top:0">${cur.emoji} Stage ${idx + 1} of ${d.stages.length}: ${esc(cur.name)}</h3>
+        <div class="stat">${esc(cur.goal)}</div>
+        <div class="wf-bar"><i style="width:${pct}%"></i></div>
+        ${cur.tasks.map((t) => `
+          <div class="wf-task ${d.next && d.next.id === t.id ? 'is-next' : ''}">
+            <div class="ic">${t.auto ? (t.done ? '✅' : '❌') : `<input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''}>`}</div>
+            <div style="flex:1">${esc(t.t)} ${t.auto ? '<span class="stat" title="checked live">🔄</span>' : ''}
+              ${t.detail ? `<div class="stat">${esc(t.detail)}</div>` : ''}
+              ${t.cmd ? `<div><code>${esc(t.cmd)}</code></div>` : ''}
+              ${t.page ? `<a class="stat" href="${esc(t.page)}">${esc(t.page)} →</a>` : ''}</div>
+          </div>`).join('')}
+        <p class="stat"><b>Done when:</b> ${esc(cur.doneWhen)}</p>
+        <div class="toolbar">
+          ${idx > 0 ? `<button class="btn" id="wfPrev">◀ ${esc(d.stages[idx - 1].name)}</button>` : ''}
+          ${idx < d.stages.length - 1 ? `<button class="btn ${d.next ? '' : 'primary'}" id="wfAdvance">Stage done → ${esc(d.stages[idx + 1].name)} ▶</button>` : ''}
+        </div>`;
+      const n = d.next;
+      $('wfNext').innerHTML = n
+        ? `<b>👉 Do next</b><div class="big">${esc(n.t)}</div>${n.detail ? `<div class="stat">${esc(n.detail)}</div>` : ''}${n.cmd ? `<pre><code>${esc(n.cmd)}</code></pre>` : ''}
+           <a class="btn primary" style="text-decoration:none" href="${esc(n.page || cur.page)}">Go to ${esc(n.page || cur.page)} →</a>`
+        : `<b>🎉 ${esc(cur.name)} is complete</b><div class="big">Move on to ${esc((d.stages[idx + 1] || {}).name || 'publishing')}</div>`;
+      $('wfDirection').innerHTML = cur.direction.map((x) => `<li>${esc(x)}</li>`).join('') + `<li><a href="${esc(cur.page)}">Open the stage page ${esc(cur.page)} →</a></li>`;
+      $('wfAfter').innerHTML = d.afterEveryChange.map((x) => `<li>${esc(x)}</li>`).join('');
+      if (document.activeElement !== $('wfNote')) $('wfNote').value = d.note || '';
+      $('wfStepper').querySelectorAll('.step').forEach((b) => b.onclick = () => postWF({ current: b.dataset.stage }));
+      $('wfStage').querySelectorAll('input[data-task]').forEach((c) => c.onchange = () => postWF({ task: { stage: cur.id, id: c.dataset.task, done: c.checked } }));
+      if ($('wfAdvance')) $('wfAdvance').onclick = () => postWF({ current: d.stages[idx + 1].id });
+      if ($('wfPrev')) $('wfPrev').onclick = () => postWF({ current: d.stages[idx - 1].id });
+    }
+    let noteTimer;
+    $('wfNote').addEventListener('input', () => {
+      $('wfNoteState').textContent = '● unsaved';
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(async () => {
+        $('wfNoteState').textContent = '⟳ saving…';
+        await postWF({ note: $('wfNote').value });
+        $('wfNoteState').textContent = '✅ saved ' + new Date().toLocaleTimeString();
+      }, 1200);
+    });
+    async function loadFeed() {
+      try {
+        const { activity } = await fetch('/api/activity', { cache: 'no-store' }).then((r) => r.json());
+        $('wfFeed').innerHTML = activity.slice(0, 15).map((a) => `<li><span class="t">${new Date(a.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><b>${esc(a.action)}</b> · ${esc(a.detail)}</li>`).join('') || '<li class="stat">No activity yet.</li>';
+      } catch { $('wfFeed').innerHTML = '<li class="stat">Activity unavailable.</li>'; }
+    }
+    // Reminders share the bell's preferences.
+    const PREF = 'dp-bell-prefs';
+    const bp = () => Object.assign({ notify: false, every: 30 }, JSON.parse(localStorage.getItem(PREF) || '{}'));
+    function renderNotify() {
+      const p = bp(), perm = 'Notification' in window ? Notification.permission : 'unsupported';
+      $('wfEvery').value = String(p.every);
+      const on = p.notify && perm === 'granted';
+      $('wfNotifyBtn').textContent = on ? '🔕 Turn off desktop reminders' : '🔔 Enable desktop reminders';
+      $('wfNotifyState').textContent = on ? '✅ on' : perm === 'denied' ? '❌ blocked: allow notifications for this site in Chrome' : 'off';
+    }
+    $('wfNotifyBtn').onclick = async () => {
+      const p = bp();
+      if (p.notify && Notification.permission === 'granted') { localStorage.setItem(PREF, JSON.stringify({ ...p, notify: false })); return renderNotify(); }
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'granted') await Notification.requestPermission();
+      const on = Notification.permission === 'granted';
+      localStorage.setItem(PREF, JSON.stringify({ ...p, notify: on }));
+      if (on && WF) {
+        const cur = WF.stages.find((s) => s.id === WF.current);
+        new Notification(`🔔 Reminders on · ${cur.emoji} ${cur.name}`, { body: WF.next ? `Next: ${WF.next.t}` : 'Stage complete', tag: 'dp-workflow' });
+        localStorage.setItem('dp-bell-last-notified', String(Date.now()));
+      }
+      renderNotify();
+    };
+    $('wfEvery').onchange = () => { localStorage.setItem(PREF, JSON.stringify({ ...bp(), every: +$('wfEvery').value })); };
+    window.addEventListener('workflow:update', (e) => { WF = e.detail; renderWF(); });
+    fetch('/api/workflow').then((r) => r.json()).then((d) => { WF = d; renderWF(); });
+    loadFeed(); renderNotify();
+    setInterval(loadFeed, 60000);
     fetch('/api/current-page').then(r => r.json()).then(cp => {
       if (!cp || !cp.path) return;
       document.getElementById('wfWhereText').textContent = `${cp.label} (${cp.path})`;

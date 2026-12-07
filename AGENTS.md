@@ -34,7 +34,16 @@ fly deploy -a local-ai-versus-apo # deploy (after every finished change)
 Every feature the user asks for gets written back into [`spec/MASTER_SPEC.md`](spec/MASTER_SPEC.md) as a **reusable** pattern, following §11 (Spec iteration protocol), and logged in `spec/CHANGELOG.md`. Follow §10 (Definition of done) for every change. Reusable building blocks so far:
 
 - `/api/prereq-status` + `/kokoro` stages for local service readiness and notifications (spec §8).
+- `/api/workflow` + `public/assets/bell.js` for the stage tracker and reminders on every page (spec §12).
 - `public/assets/save-status.js` for animated, verified saves and quiet autosave with one rolling version (spec §9). Use it on any page that POSTs data.
+
+## Keep the workflow current
+
+`/workflow` and the 🔔 bell tell the user where the video is and what to do next. Keep them true:
+
+- When your change finishes or advances a stage task, update it: `curl -X POST localhost:8080/api/workflow -H 'content-type: application/json' -d '{"task":{"stage":"script","id":"consent","done":true}}'`. Use `{"current":"previs"}` to move stage and `{"note":"…"}` to say what's happening.
+- New stages, tasks or live checks go in `spec/workflow.json`. Live checks go in `workflowChecks()` in `server.mjs` (spec §12). Never store progress in the spec file.
+- After every change, work through `afterEveryChange` in `spec/workflow.json`: spec → CHANGELOG + version → **this file (AGENTS.md)** if rules or building blocks changed → workflow → commit, push, deploy.
 
 ## Content and honesty rules
 
@@ -59,7 +68,7 @@ Before editing anything in `public/video/`, read [`public/video/AGENTS.md`](publ
 1. Read the relevant spec section and the page you're changing before editing.
 2. Make the smallest change that does the job, matching the existing style.
 3. Run `npm run check` and load the page in a browser (`open -a "Google Chrome" http://localhost:8080/<page>`). If you changed an API, curl it.
-4. For user-visible changes, bump `version` in `package.json` (semver) and add an entry at the top of `spec/CHANGELOG.md`.
+4. For user-visible changes, bump `version` in `package.json` (semver), add an entry at the top of `spec/CHANGELOG.md`, update `spec/MASTER_SPEC.md`, update this file if rules changed, and update the workflow state.
 5. **Always finish with commit → push → deploy:** commit with a short imperative subject and a body that explains why, `git push origin main`, then `fly deploy -a local-ai-versus-apo` and confirm `https://local-ai-versus-apo.fly.dev/healthz` returns `ok`.
 
 ## Where things are
