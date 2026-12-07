@@ -350,15 +350,25 @@ const server = createServer(async (req, res) => {
       const scenes = sanitizeScenes(body.scenes);
       if (!scenes) return send(res, 400, { error: 'scenes must be a non-empty array (max 60)' });
       const store = await readStore();
+      const versions = store[doc].versions;
+      // Autosave keeps ONE rolling version: if replaceId names the latest version and it is an autosave,
+      // update it in place (autosave again) or promote it to a normal version (manual save). Otherwise append.
+      const last = versions[versions.length - 1];
+      const replacing = body.replaceId && last && last.id === body.replaceId && last.autosave;
+      const autosave = body.autosave === true;
+      const n = replacing ? versions.length : versions.length + 1;
       const version = {
-        id: randomUUID(),
-        label: String(body.label || `v${store[doc].versions.length + 1}`).slice(0, 80),
-        notes: String(body.notes || '').slice(0, 2000),
-        createdAt: new Date().toISOString(),
+        id: replacing ? last.id : randomUUID(),
+        label: String(body.label || `v${n}${autosave ? ' (autosave)' : ''}`).slice(0, 80),
+        notes: String(body.notes || (autosave ? 'Autosaved' : '')).slice(0, 2000),
+        createdAt: replacing ? last.createdAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        ...(autosave ? { autosave: true } : {}),
         scenes,
       };
-      store[doc].versions.push(version);
-      store.activity.push({ id: randomUUID(), at: version.createdAt, action: 'version saved', detail: `${doc}: ${version.label}` });
+      if (replacing) versions[versions.length - 1] = version; else versions.push(version);
+      const action = autosave ? 'autosaved' : replacing ? 'autosave promoted' : 'version saved';
+      if (!(autosave && replacing)) store.activity.push({ id: randomUUID(), at: version.updatedAt, action, detail: `${doc}: ${version.label}` });
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       const bytes = (await stat(DATA_FILE)).size;

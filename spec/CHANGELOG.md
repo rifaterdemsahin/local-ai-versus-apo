@@ -2,6 +2,13 @@
 
 All notable changes to the Delivery Pilot intro video workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 1.2.0 · Autosave on /inspiration
+
+- **⚡ Autosave:** saves 3 s after you stop typing into one rolling `vN (autosave)` version, which is updated in place and checked by reading it back. The pill animates ⟳ Autosaving… → ✅ Autosaved · verified. It retries every 10 s on failure and flushes when the tab is hidden or closed. There's a toggle, on by default.
+- **💾 Save / ⌘S** now promotes the rolling autosave to a named version instead of duplicating it.
+- **API:** `POST /api/scripts` accepts `autosave` and `replaceId` (rolling-version rule) and records `updatedAt`.
+- **Spec:** §9 extended with the autosave pattern.
+
 ## 1.1.0 · Kokoro guide & alerts, live prerequisite checks, animated save confirmation
 
 - **`/kokoro` (new, under Prerequisites):** how to use Kokoro and the “Send to Kokoro TTS” Chrome extension. Live readiness stages (server → Docker → container → API → voices), a “👉 What to do next” reminder, auto-check, browser notifications when a stage goes down or comes back, reminders while not ready, an alert log, a voiceover workflow checklist and a try-it TTS box. Spec §8.

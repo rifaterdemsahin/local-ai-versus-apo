@@ -34,7 +34,7 @@ fly deploy -a local-ai-versus-apo # deploy (after every finished change)
 Every feature the user asks for gets written back into [`spec/MASTER_SPEC.md`](spec/MASTER_SPEC.md) as a **reusable** pattern, following §11 (Spec iteration protocol), and logged in `spec/CHANGELOG.md`. Follow §10 (Definition of done) for every change. Reusable building blocks so far:
 
 - `/api/prereq-status` + `/kokoro` stages for local service readiness and notifications (spec §8).
-- `public/assets/save-status.js` for animated, verified saves (spec §9). Use it on any page that POSTs data.
+- `public/assets/save-status.js` for animated, verified saves and quiet autosave with one rolling version (spec §9). Use it on any page that POSTs data.
 
 ## Content and honesty rules
 

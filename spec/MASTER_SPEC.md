@@ -130,7 +130,7 @@ Local-only services (Docker, the Kokoro container, Ollama, mflux) are checked **
 
 ---
 
-## 9. Save Confidence UX (reusable pattern)
+## 9. Save Confidence UX & Autosave (reusable pattern)
 
 Any page that saves data uses **`public/assets/save-status.js`** so the user can **see** the save land:
 
@@ -139,7 +139,13 @@ Any page that saves data uses **`public/assets/save-status.js`** so the user can
 - The POST response includes **`storage`** `{ where, host, bytes }` and **`total`** versions. The panel shows the real destination: `this Mac · data/scripts.json` locally, or `Fly.io volume /data · ams` in production. **Never label it with a provider that isn't used.**
 - `SaveStatus.pill(el)` gives a persistent state pill (**● Unsaved changes** / **✅ Saved v7 · 10:21** / **❌ Not saved**) and a `beforeunload` warning while there are unsaved changes.
 - **⌘S / Ctrl+S** saves. The save button is disabled while a save is in flight.
-- In use on: `/inspiration`. To add it elsewhere, include the script and wrap the existing `fetch` POST in `SaveStatus.run`.
+- **Autosave** (toggle **⚡ Autosave**, on by default, remembered in `localStorage`):
+  - Saves **3 s after typing stops** through `SaveStatus.quiet({ save, verify })`. There's no panel; the pill animates **⟳ Autosaving…** → **✅ Autosaved v8 (autosave) · 10:21 · verified**, with the same read-back check.
+  - **One rolling version, not clutter:** POST `{ autosave: true, replaceId }`. If `replaceId` is the latest version and it is an autosave, the server updates it in place. Otherwise it appends `vN (autosave)`. Repeated autosaves don't fill the activity log.
+  - **Manual save promotes it:** 💾 / ⌘S sends `replaceId` without `autosave`, so the rolling autosave becomes the named version `vN`. The next edit starts a new rolling autosave.
+  - On failure the pill shows **⚠️ Autosave failed · retrying in 10 s**. When the tab is hidden or closed, pending edits are flushed with `fetch(..., { keepalive: true })`.
+  - On load, if the latest version is an autosave, the page keeps rolling that same version.
+- In use on: `/inspiration`. To add it elsewhere, include the script, wrap the existing POST in `SaveStatus.run` (manual) and `SaveStatus.quiet` (autosave), and send `autosave` / `replaceId` to an endpoint that implements the rolling rule above.
 
 ---
 

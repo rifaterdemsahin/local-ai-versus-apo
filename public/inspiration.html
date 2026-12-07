@@ -50,6 +50,7 @@
     <div class="toolbar">
       <button class="btn primary" id="saveBtn" title="Save (⌘S)">💾 Save my side as a new version</button>
       <input type="text" id="verNotes" placeholder="What changed? (optional)" style="flex:1;min-width:220px">
+      <label class="stat" title="Saves 3 s after you stop typing into one rolling (autosave) version; 💾 Save turns it into a named version"><input type="checkbox" id="autoSave" checked> ⚡ Autosave</label>
       <label class="stat"><input type="checkbox" id="showTx" checked> show the original transcript</label>
       <span class="status" id="status"></span>
     </div>
@@ -76,7 +77,7 @@
     const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
     const WPM = 150;
     const gapHi = (s) => esc(s).replace(/\[(CONFIRM|PROOF)[^\]]*\]/g, (m) => `<span class="gap">${m}</span>`);
-    let ref = null, scenes = [], latest = null;
+    let ref = null, scenes = [], latest = null, autosaveId = null;
 
     async function load() {
       const [r, o, d] = await Promise.all([
@@ -86,7 +87,9 @@
       ]);
       ref = r;
       latest = o.versions[o.versions.length - 1];
+      autosaveId = latest.autosave ? latest.id : null; // keep rolling the same autosave version
       scenes = JSON.parse(JSON.stringify(latest.scenes));
+      lastSaved = JSON.stringify(scenes);
       document.getElementById('draft').textContent = d.replace(/^# .*\n+/, '');
       const refWords = ref.beats.reduce((a, b) => a + words(b.transcript), 0);
       document.getElementById('refTitle').textContent = ref.title;
@@ -147,32 +150,77 @@
       document.querySelector(`[data-wc="${i}"]`).textContent = `${w} words · ~${Math.round((w / WPM) * 60)} s`;
       stats();
       pill.dirty();
+      scheduleAutosave();
     });
     document.getElementById('showTx').addEventListener('change', render);
 
     const pill = SaveStatus.pill(document.getElementById('status'));
+    const API = '/api/scripts?doc=ours';
+    const post = (extra, opts = {}) => fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenes, ...extra }), ...opts });
+    // Read the store back and confirm this exact version and its text are there.
+    const verifyFor = (snapshot) => async (v) => {
+      const d = await fetch(API, { cache: 'no-store' }).then((r) => r.json());
+      const got = d.versions.find((x) => x.id === v.id);
+      const want = JSON.parse(snapshot);
+      return !!got && got.scenes.length === want.length && got.scenes.every((sc, i) => sc.vo === want[i].vo && sc.name === want[i].name);
+    };
+
+    // ---- manual save: full animated panel; promotes the rolling autosave into a real version ----
     async function saveNow() {
       const btn = document.getElementById('saveBtn');
       if (btn.disabled) return;
+      clearTimeout(autoTimer);
       btn.disabled = true;
       const snapshot = JSON.stringify(scenes);
       const saved = await SaveStatus.run({
-        save: () => fetch('/api/scripts?doc=ours', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenes, notes: document.getElementById('verNotes').value || 'Edited on /inspiration' }) }),
-        // Read the store back and confirm this exact version and its text are there.
-        verify: async (v) => {
-          const d = await fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json());
-          const got = d.versions.find((x) => x.id === v.id);
-          return !!got && got.scenes.length === scenes.length && got.scenes.every((sc, i) => sc.vo === JSON.parse(snapshot)[i].vo);
-        },
+        save: () => post({ notes: document.getElementById('verNotes').value || 'Edited on /inspiration', replaceId: autosaveId }),
+        verify: verifyFor(snapshot),
       });
       btn.disabled = false;
       if (!saved) return pill.failed();
-      latest = saved;
-      if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label); else pill.dirty();
+      latest = saved; autosaveId = null;
+      lastSaved = snapshot;
+      if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label); else { pill.dirty(); scheduleAutosave(); }
       stats();
     }
     document.getElementById('saveBtn').addEventListener('click', saveNow);
     document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveNow(); } });
+
+    // ---- autosave: 3 s after you stop typing, into ONE rolling "(autosave)" version, verified by read-back ----
+    const AUTO_KEY = 'dp-inspiration-autosave';
+    const autoBox = document.getElementById('autoSave');
+    autoBox.checked = localStorage.getItem(AUTO_KEY) !== 'off';
+    autoBox.addEventListener('change', () => {
+      localStorage.setItem(AUTO_KEY, autoBox.checked ? 'on' : 'off');
+      if (autoBox.checked && pill.isDirty) scheduleAutosave();
+    });
+    let autoTimer = null, autoBusy = false, lastSaved = null;
+    function scheduleAutosave(ms = 3000) {
+      clearTimeout(autoTimer);
+      if (autoBox.checked) autoTimer = setTimeout(autosave, ms);
+    }
+    async function autosave() {
+      const snapshot = JSON.stringify(scenes);
+      if (snapshot === lastSaved) return;
+      if (autoBusy || document.getElementById('saveBtn').disabled) return scheduleAutosave(1500);
+      autoBusy = true;
+      pill.saving();
+      const saved = await SaveStatus.quiet({ save: () => post({ autosave: true, replaceId: autosaveId }), verify: verifyFor(snapshot) });
+      autoBusy = false;
+      if (!saved) { pill.failed('⚠️ Autosave failed · retrying in 10 s'); return scheduleAutosave(10000); }
+      latest = saved; autosaveId = saved.id; lastSaved = snapshot;
+      if (JSON.stringify(scenes) === snapshot) pill.autosaved(saved.label); else { pill.dirty(); scheduleAutosave(); }
+      stats();
+    }
+    // Leaving or hiding the tab: flush pending edits right away (keepalive survives page close).
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && autoBox.checked && JSON.stringify(scenes) !== lastSaved && !autoBusy) {
+        clearTimeout(autoTimer);
+        const snap = JSON.stringify(scenes);
+        post({ autosave: true, replaceId: autosaveId }, { keepalive: true })
+          .then((r) => r.ok && r.json()).then((v) => { if (v) { latest = v; autosaveId = v.id; lastSaved = snap; pill.autosaved(v.label); } }).catch(() => {});
+      }
+    });
 
     document.getElementById('copyBtn').addEventListener('click', async (e) => {
       const txt = [

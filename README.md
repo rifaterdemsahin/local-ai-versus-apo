@@ -72,7 +72,7 @@ research/             Reference material (git-ignored, local only)
 | `/healthz` | GET | Liveness and app version |
 | `/api/prereq-status` | GET | Docker, Kokoro container, API and voices readiness (local only) |
 | `/api/kokoro/speak` | POST | Kokoro TTS proxy for in-page test playback (local only) |
-| `/api/scripts?doc=ours\|competitor` | GET, POST | Versioned script store (POST returns where it was stored) |
+| `/api/scripts?doc=ours\|competitor` | GET, POST | Versioned script store (POST returns where it was stored; `autosave` + `replaceId` keep one rolling autosave version) |
 | `/api/activity` | GET, POST | Activity log |
 | `/api/current-page` | GET, POST | "📍 Here" workflow pointer |
 | `/api/frame-feedback` | GET, POST | Per-frame review notes |

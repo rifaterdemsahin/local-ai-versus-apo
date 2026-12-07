@@ -28,7 +28,7 @@
   @keyframes ss-spin{to{transform:rotate(360deg)}}
   @keyframes ss-pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
   .ss-pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid #24345e}
-  .ss-pill.ok{color:#34d399;border-color:#1f5e47}.ss-pill.dirty{color:#f59e0b;border-color:#5e4a1f}.ss-pill.bad{color:#f87171;border-color:#5e1f1f}`;
+  .ss-pill.ok{color:#34d399;border-color:#1f5e47}.ss-pill.busy{color:#38bdf8;border-color:#1f4a5e}.ss-pill .sp{display:inline-block;animation:ss-spin 1s linear infinite}.ss-pill.flash{animation:ss-flash .8s ease}@keyframes ss-flash{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}100%{box-shadow:0 0 0 10px rgba(52,211,153,0)}}.ss-pill.dirty{color:#f59e0b;border-color:#5e4a1f}.ss-pill.bad{color:#f87171;border-color:#5e1f1f}`;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
   const STEPS = [
@@ -67,6 +67,17 @@
     box.querySelector('.ss-meta').innerHTML = meta;
     clearTimeout(hideTimer);
     if (ok) hideTimer = setTimeout(() => box.classList.remove('show'), 6000);
+  }
+
+  // Quiet mode (autosave): same save + read-back verify, but no panel; the pill animates instead.
+  async function quiet({ save, verify }) {
+    try {
+      const res = await save();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const saved = await res.json();
+      if (verify && !(await verify(saved))) throw new Error('verification failed');
+      return saved;
+    } catch (e) { return null; }
   }
 
   async function run({ save, verify }) {
@@ -109,12 +120,17 @@
     const api = {
       dirty() { dirty = true; el.className = 'ss-pill dirty'; el.textContent = '● Unsaved changes'; },
       saved(label) { dirty = false; el.className = 'ss-pill ok'; el.textContent = `✅ Saved ${label} · ${new Date().toLocaleTimeString()}`; },
-      failed() { el.className = 'ss-pill bad'; el.textContent = '❌ Not saved'; },
+      failed(msg) { el.className = 'ss-pill bad'; el.textContent = msg || '❌ Not saved'; },
+      saving(text) { el.className = 'ss-pill busy'; el.innerHTML = `<span class="sp">⟳</span> ${text || 'Autosaving…'}`; },
+      autosaved(label) {
+        dirty = false; el.className = 'ss-pill ok flash';
+        el.textContent = `✅ Autosaved ${label} · ${new Date().toLocaleTimeString()} · verified`;
+      },
       get isDirty() { return dirty; },
     };
     window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
     return api;
   }
 
-  window.SaveStatus = { run, pill };
+  window.SaveStatus = { run, quiet, pill };
 })();
