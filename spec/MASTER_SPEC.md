@@ -1,7 +1,8 @@
 # 📐 MASTER_SPEC: Reusable Video Production & HyperFrames Kit
 
 > **How to use this file:** This is the comprehensive, reusable master specification for producing **Delivery Pilot** videos (Skool intros, explainers, and community walkthroughs). Everything in `spec/` is designed to be copied into any new video repository.
-> Setup & prerequisites: [`/prerequisites`](/prerequisites) · Workflow UML: [`/workflow`](/workflow) · Skill kit: [`spec/README.md`](/spec/README.md)
+> **Living spec:** every new feature added to a workspace is written back here as a reusable pattern (see §11), so the next video starts with it.
+> Setup & prerequisites: [`/prerequisites`](/prerequisites) · Kokoro guide & alerts: [`/kokoro`](/kokoro) · Workflow UML: [`/workflow`](/workflow) · Skill kit: [`spec/README.md`](/spec/README.md)
 
 ---
 
@@ -34,7 +35,7 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 
 ```text
 <video-repo>/
-├── server.mjs                        # Zero-dependency Node HTTP server (static site + /api/scripts + /api/activity + /healthz)
+├── server.mjs                        # Zero-dependency Node HTTP server (static site + /api/scripts + /api/activity + /api/prereq-status + /api/kokoro/speak + /healthz)
 ├── package.json                      # App version (stamped into HTML & /healthz) + `npm run check`
 ├── Dockerfile & fly.toml             # Fly.io container deployment + persistent /data volume
 ├── spec/                             # ♻️ REUSABLE KIT (copy this folder to start a new video)
@@ -48,7 +49,7 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 │   ├── kokoro/                       # start.sh, stop.sh, test.sh, env.sh (Samsung drive), generate-previs.mjs
 │   └── hyperframes/                  # build-composition.mjs (compiles manifest + Kokoro MP3s -> HyperFrames index.html)
 ├── public/
-│   ├── assets/                       # site.css, nav.js (4-group menu), script.js, presenter-1.png
+│   ├── assets/                       # site.css, nav.js (4-group menu), save-status.js (animated save + verify), critic.js, presenter-1.png
 │   ├── previs/                       # manifest.json, generated/ (Flux PNGs), footage/ (JPGs), audio/ (Kokoro MP3s)
 │   ├── video/                        # HyperFrames project: index.html, player.html (/player), scenes.json, assets/, renders/
 │   └── *.html                        # Workspace pages (see §5)
@@ -79,7 +80,7 @@ The top menu (`public/assets/nav.js`) is organized into **4 logical groups**:
 1. **✍️ Plan & Script**: `🏠 About` (`/`) · `🎯 OKRs` (`/okr`) · `✍️ Script` (`/script`) · `🎞️ Screenplay` (`/script?view=play`) · `🆚 Competitor` (`/competitor`)
 2. **🎬 Previs & B-roll**: `🎞️ Storyboard` (`/storyboard`) · `🖼️ Format` (`/format`) · `🎞️ B-roll` (`/broll`) · `🎬 Previs` (`/previs`)
 3. **▶️ Video & Review**: `▶️ Player` (`/player`) · `📝 Review` (`/review`) · `🎭 Critic & EDL` (`/critic`) · `🤖 AI Studio` (`/ai-studio-feedback`) · `🎬 Videos` (`/videos`)
-4. **📐 Spec & Ops**: `🩺 Sanity` (`/sanity`) · `💸 Cost` (`/cost`) · `🔄 Workflow` (`/workflow`) · `📐 Master spec` (`/spec`) · `✅ Prerequisites` (`/prerequisites`) · `🧰 Tools` (`/tools`) · `🧩 Skills` (`/skills`) · `🐙 GitHub Repo ↗`
+4. **📐 Spec & Ops**: `🩺 Sanity` (`/sanity`) · `💸 Cost` (`/cost`) · `🔄 Workflow` (`/workflow`) · `📐 Master spec` (`/spec`) · `✅ Prerequisites` (`/prerequisites`) · `🔊 Kokoro guide & alerts` (`/kokoro`, sub-page of Prerequisites) · `🧰 Tools` (`/tools`) · `🧩 Skills` (`/skills`) · `🐙 GitHub Repo ↗`
 
 ---
 
@@ -103,13 +104,70 @@ The top menu (`public/assets/nav.js`) is organized into **4 logical groups**:
 4. Generate missing stills with `mflux-generate-flux2 --model flux2-klein-4b --quantize 4` (or DeepInfra).
 5. Start Kokoro (`bash tools/kokoro/start.sh`) and run `node tools/kokoro/generate-previs.mjs`.
 6. Run `node tools/hyperframes/build-composition.mjs`, check with `hyperframes check --json`, and render with `hyperframes render`.
-7. Inspect on `/player`, `/review`, and `/sanity`, then `git push` and `fly deploy`.
+7. Inspect on `/player`, `/review`, and `/sanity`.
+8. Finish every change with **commit → push → `fly deploy` → check `/healthz`**, and write the new feature back into this spec (§11).
 
 ---
 
-## 8. Links
+## 8. Local Services & Readiness Checks (reusable pattern)
 
-- **Live Workspace:** https://skool-intro-video.fly.dev
+Local-only services (Docker, the Kokoro container, Ollama, mflux) are checked **by the server**, never directly from the browser, which avoids CORS and keeps one source of truth.
+
+- **`GET /api/prereq-status`** returns `{ docker, container, kokoro, voices, checkedAt }`, each with `{ ok, detail }`.
+  - `docker`: `docker info` (Docker Desktop or Colima, whichever context is active).
+  - `container`: the first container whose **name or image** contains `kokoro`, preferring a running one. Override with `KOKORO_CONTAINER`.
+  - `kokoro`: `GET $KOKORO_BASE/health` (default `http://localhost:8880`). `voices`: `GET /v1/audio/voices`.
+  - Every check has a timeout of 3–4 s and **fails soft**. On Fly.io they show ❌ by design.
+- **`POST /api/kokoro/speak`** `{ text ≤1000 chars, voice, speed 0.5–2 }` proxies to Kokoro and returns `audio/mpeg`. It's for in-page test playback.
+- **`/prerequisites`** shows a ✅ / ❌ card per check on page load.
+- **`/kokoro`** (sub-page of Prerequisites) covers how to use Kokoro, including the Chrome right-click **“Send to Kokoro TTS”** extension:
+  - **Readiness stages** in dependency order (server → Docker → container → API → voices). The first failing stage becomes **“👉 What to do next”**, with its fix command and a copy button.
+  - **Auto-check** every 15 s / 30 s / 1 min / 5 min, or off.
+  - **Notifications:** browser `Notification` API (needs a click to grant) plus an in-page alert log that always works. Alerts fire when a stage **goes down or comes back**, plus a **reminder** of the next step every 5/10/30 min while not ready. Preferences and log are kept in `localStorage`.
+  - **Voiceover workflow** checklist (start → test → speak → use extension → fix lines → generate previs VO → captioned VO → `/sanity` → stop). Once Kokoro is ready, the next unticked step becomes the “what to do next” reminder.
+  - **Try it:** a text box, a voice picker filled from `/v1/audio/voices`, speed, and playback.
+- **To reuse for another service:** add a check to `/api/prereq-status`, add a stage `{ key, name, fix, cmd }` to `STAGES` in `kokoro.html` (or a copy of it), and add a card on `/prerequisites`.
+
+---
+
+## 9. Save Confidence UX (reusable pattern)
+
+Any page that saves data uses **`public/assets/save-status.js`** so the user can **see** the save land:
+
+- `SaveStatus.run({ save, verify })` shows an animated panel: **📤 Sending → 🖥️ Server accepted → 💾 Written to storage → 🔍 Read back and verified → ✅ Saved**. It has a progress bar, a check-mark pop, and a red ❌ with “your edits are still on this page” on failure.
+- The **verify** step re-reads the store (`GET`) and confirms that this version id and its text are present. The green state only means the data really persisted.
+- The POST response includes **`storage`** `{ where, host, bytes }` and **`total`** versions. The panel shows the real destination: `this Mac · data/scripts.json` locally, or `Fly.io volume /data · ams` in production. **Never label it with a provider that isn't used.**
+- `SaveStatus.pill(el)` gives a persistent state pill (**● Unsaved changes** / **✅ Saved v7 · 10:21** / **❌ Not saved**) and a `beforeunload` warning while there are unsaved changes.
+- **⌘S / Ctrl+S** saves. The save button is disabled while a save is in flight.
+- In use on: `/inspiration`. To add it elsewhere, include the script and wrap the existing `fetch` POST in `SaveStatus.run`.
+
+---
+
+## 10. Definition of Done for Every Change
+
+1. `npm run check` passes and the page has been loaded in Chrome (`open -a "Google Chrome" http://localhost:<port>/<page>`).
+2. New pages are registered in `CLEAN_PAGES` (`server.mjs`), `nav.js` and `critic.js`, and linked from their parent page.
+3. `package.json` version bumped (semver), with an entry at the top of `spec/CHANGELOG.md`.
+4. **This spec updated** with the feature as a reusable pattern (§11).
+5. `git commit` → `git push origin main` → `fly deploy` → `curl https://<app>.fly.dev/healthz`.
+
+---
+
+## 11. Spec Iteration Protocol
+
+This file is iterated, not frozen. When the user asks for a new feature:
+
+- Describe it **generically** (what problem, which files, which API, how to reuse), not as a one-off for this video. Project-specific values (app name, ports, voices) go in a table or env var.
+- Put it in the matching section, or add a numbered section before **Links**. Keep sections short: rules, endpoints, files, and a “to reuse” line.
+- Update §3 (layout), §5 (navigation) and §10 (done) when files, pages or steps change.
+- Log the change in `spec/CHANGELOG.md` under the new version, and mention the spec section touched.
+
+---
+
+## 12. Links
+
+- **This workspace (Local AI vs Apo):** https://local-ai-versus-apo.fly.dev · https://github.com/rifaterdemsahin/local-ai-versus-apo
+- **Original kit workspace:** https://skool-intro-video.fly.dev
 - **GitHub Repository:** https://github.com/rifaterdemsahin/skool-intro-video
 - **Skool Community:** https://www.skool.com/delivery-pilot-8938
 - **Gateway:** https://gateway.deliverypilot.net

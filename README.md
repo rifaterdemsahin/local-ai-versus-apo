@@ -11,6 +11,7 @@ This repo is the whole production workspace: script versions, storyboard, previs
 | 🌍 Live site (Fly.io) | <https://local-ai-versus-apo.fly.dev> |
 | 🩺 Health check | <https://local-ai-versus-apo.fly.dev/healthz> |
 | ✅ Prerequisites | <https://local-ai-versus-apo.fly.dev/prerequisites> |
+| 🔊 Kokoro guide & alerts | <https://local-ai-versus-apo.fly.dev/kokoro> (live checks work on localhost) |
 | ✍️ Script workshop | <https://local-ai-versus-apo.fly.dev/script> |
 | ▶️ Player | <https://local-ai-versus-apo.fly.dev/player> |
 | 🛠️ Fly.io dashboard | <https://fly.io/apps/local-ai-versus-apo> |
@@ -69,8 +70,9 @@ research/             Reference material (git-ignored, local only)
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `/healthz` | GET | Liveness and app version |
-| `/api/prereq-status` | GET | Docker and Kokoro readiness (local only) |
-| `/api/scripts?doc=ours\|competitor` | GET, POST | Versioned script store |
+| `/api/prereq-status` | GET | Docker, Kokoro container, API and voices readiness (local only) |
+| `/api/kokoro/speak` | POST | Kokoro TTS proxy for in-page test playback (local only) |
+| `/api/scripts?doc=ours\|competitor` | GET, POST | Versioned script store (POST returns where it was stored) |
 | `/api/activity` | GET, POST | Activity log |
 | `/api/current-page` | GET, POST | "📍 Here" workflow pointer |
 | `/api/frame-feedback` | GET, POST | Per-frame review notes |

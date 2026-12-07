@@ -22,6 +22,7 @@
     { key: 'workflow', href: '/workflow', title: '🔄 Workflow', score: 95, readiness: 'Ready', strengths: 'UML Activity, Sequence & Component diagrams + live step tracker.', gaps: [], next: 'Keep current step updated.' },
     { key: 'spec', href: '/spec', title: '📐 Master spec', score: 96, readiness: 'Ready', strengths: 'Reusable spec/MASTER_SPEC.md reflecting v3.26.0.', gaps: [], next: 'Copy spec/ for future videos.' },
     { key: 'prerequisites', href: '/prerequisites', title: '✅ Prerequisites', score: 94, readiness: 'Ready', strengths: 'macOS, Linux, Kokoro+Docker, Ollama/mflux, DeepInfra & Fly.io.', gaps: [], next: 'Check off before new machine setup.' },
+    { key: 'kokoro', href: '/kokoro', title: '🔊 Kokoro guide & alerts', score: 90, readiness: 'Ready', strengths: 'Live Docker/container/API/voice stages, what-to-do-next reminder, browser notifications, try-it TTS.', gaps: [], next: 'Enable notifications before a VO session.' },
     { key: 'tools', href: '/tools', title: '🧰 Tools', score: 92, readiness: 'Ready', strengths: 'Kokoro Docker + Samsung drive scripts documented.', gaps: [], next: 'Run start.sh when re-voicing.' },
     { key: 'skills', href: '/skills', title: '🧩 Skills', score: 92, readiness: 'Ready', strengths: 'Spec kit skill folder reused as-is.', gaps: [], next: 'Reuse in future projects.' },
   ];

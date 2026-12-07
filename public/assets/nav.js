@@ -48,6 +48,7 @@
         { href: '/workflow', label: '🔄 Workflow', key: 'workflow' },
         { href: '/spec', label: '📐 Master spec', key: 'spec' },
         { href: '/prerequisites', label: '✅ Prerequisites', key: 'prerequisites' },
+        { href: '/kokoro', label: '🔊 Kokoro guide & alerts', key: 'kokoro' },
         { href: '/tools', label: '🧰 Tools', key: 'tools' },
         { href: '/skills', label: '🧩 Skills', key: 'skills' },
         { href: 'https://github.com/rifaterdemsahin/local-ai-versus-apo', label: '🐙 GitHub Repo ↗', key: 'github', external: true },

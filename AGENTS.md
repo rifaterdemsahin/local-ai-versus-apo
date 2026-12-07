@@ -29,6 +29,13 @@ fly deploy -a local-ai-versus-apo # deploy (after every finished change)
 - **APIs.** Add routes in the router in `server.mjs`, return through `send(res, status, json)`, validate and clamp all input (see `sanitizeScenes`). Persist only through `readStore` / `writeStore` under `DATA_DIR`.
 - **Local-only services.** Docker, Kokoro (`:8880`), Ollama and mflux exist only on the developer's Mac. Checks against them must time out quickly and fail soft. They will fail on Fly.io, and that's expected.
 
+## Keep the spec alive
+
+Every feature the user asks for gets written back into [`spec/MASTER_SPEC.md`](spec/MASTER_SPEC.md) as a **reusable** pattern, following §11 (Spec iteration protocol), and logged in `spec/CHANGELOG.md`. Follow §10 (Definition of done) for every change. Reusable building blocks so far:
+
+- `/api/prereq-status` + `/kokoro` stages for local service readiness and notifications (spec §8).
+- `public/assets/save-status.js` for animated, verified saves (spec §9). Use it on any page that POSTs data.
+
 ## Content and honesty rules
 
 - Every claim in the script traces to the author's draft or a source. Leave `[CONFIRM]` / `[PROOF]` tags in place rather than inventing facts, numbers or results.

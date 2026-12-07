@@ -2,6 +2,14 @@
 
 All notable changes to the Delivery Pilot intro video workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 1.1.0 · Kokoro guide & alerts, live prerequisite checks, animated save confirmation
+
+- **`/kokoro` (new, under Prerequisites):** how to use Kokoro and the “Send to Kokoro TTS” Chrome extension. Live readiness stages (server → Docker → container → API → voices), a “👉 What to do next” reminder, auto-check, browser notifications when a stage goes down or comes back, reminders while not ready, an alert log, a voiceover workflow checklist and a try-it TTS box. Spec §8.
+- **`/prerequisites`:** Docker and Kokoro status cards with ✅ / ❌ on load, a note that both must be ready for the extension, and links to `/kokoro`.
+- **API:** `GET /api/prereq-status` (Docker, Kokoro container found by name or image, health, voices), `POST /api/kokoro/speak` (TTS proxy). `POST /api/scripts` now returns `storage` `{ where, host, bytes }` and `total`.
+- **Save confidence (`public/assets/save-status.js`):** animated send → accept → write → read-back verify → ✅ panel, an unsaved/saved pill, ⌘S, and an unsaved-changes guard. Wired into `/inspiration`. Spec §9.
+- **Spec:** added §8 Local services, §9 Save confidence UX, §10 Definition of done, §11 Spec iteration protocol. README.md and AGENTS.md added.
+
 ## 3.27.0 · Render v4 with real web captures & updated EDL gaps
 
 - **Real Captures in Render v4 (`skool-intro-v4.mp4`):** Captured and integrated live screenshots of `github.com/rifaterdemsahin` (S2), `skool.com/delivery-pilot-8938` (S2), Skool Roadmap (S5), `gateway.deliverypilot.net` (S6), and community photography (`S10-community.jpg` in S7 & S9).

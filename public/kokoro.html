@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kokoro guide &amp; alerts · Local AI vs API video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .stage { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #1e2a4a; }
+    .stage:last-child { border-bottom: 0; }
+    .stage .icon { font-size: 22px; width: 30px; text-align: center; }
+    .stage .body { flex: 1; }
+    .stage code { font-size: 13px; }
+    .next { border: 2px solid var(--brand); }
+    .next.ready { border-color: var(--ok); }
+    .log { max-height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.7; margin: 0; padding-left: 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    textarea.say { width: 100%; min-height: 80px; box-sizing: border-box; }
+    .ok { color: var(--ok); } .err { color: var(--bad); }
+  </style>
+</head>
+<body data-page="kokoro">
+  <div id="nav"></div>
+  <main>
+    <p class="stat"><a href="/prerequisites">✅ Prerequisites</a> › 🔊 Kokoro guide &amp; alerts</p>
+    <h1>🔊 Kokoro guide &amp; alerts</h1>
+    <p class="lead">How to use local Kokoro TTS for this video: the right-click <b>“Send to Kokoro TTS”</b> Chrome extension, the previs voiceovers and the API. The page checks each stage live, tells you what to do next, and can send a browser notification when something goes down or comes back.</p>
+    <div id="remoteNote" class="card" style="display:none;border-color:var(--bad)">⚠️ You're on the hosted site. Docker and Kokoro only run on your Mac, so these checks will show ❌ here. Open <a href="http://localhost:8080/kokoro">localhost:8080/kokoro</a> (or your local port) instead.</div>
+
+    <div id="nextCard" class="card next">
+      <b>👉 What to do next</b>
+      <div id="nextText" style="font-size:18px;margin:6px 0">checking…</div>
+      <div class="row"><code id="nextCmd"></code><button class="btn" id="copyNext" style="display:none">📋 Copy</button></div>
+    </div>
+
+    <h2>🩺 Readiness stages <span class="stat" id="checkedAt"></span></h2>
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn primary" id="recheck">🔄 Check now</button>
+        <label class="stat">Auto-check
+          <select id="interval">
+            <option value="0">off</option><option value="15">every 15 s</option>
+            <option value="30" selected>every 30 s</option><option value="60">every 1 min</option><option value="300">every 5 min</option>
+          </select>
+        </label>
+      </div>
+      <div id="stages"></div>
+    </div>
+
+    <h2>🔔 Notifications</h2>
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn" id="enableNotif">🔔 Enable browser notifications</button>
+        <span class="stat" id="notifState"></span>
+      </div>
+      <label class="stat"><input type="checkbox" id="notifyChange" checked> Notify when a stage goes down or comes back</label><br>
+      <label class="stat"><input type="checkbox" id="notifyRemind" checked> Remind me of the next step while something is not ready, every
+        <select id="remindEvery"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="30">30 min</option></select></label>
+      <p class="stat">Notifications only fire while this tab is open. In-page alerts below always work, even without permission.</p>
+      <h3>Recent alerts <button class="btn" id="clearLog" style="font-size:12px">Clear</button></h3>
+      <ol class="log" id="log"></ol>
+    </div>
+
+    <h2>🧭 Voiceover workflow (tick as you go)</h2>
+    <div class="card">
+      <div class="toolbar"><span class="stat"><b id="wfDone">0</b> / <b id="wfTotal">0</b> done · saved in this browser</span><button class="btn" id="wfReset">Reset</button></div>
+      <div id="workflow"></div>
+    </div>
+
+    <h2>🖱️ Use the Chrome extension</h2>
+    <div class="card">
+      <ol style="line-height:1.9">
+        <li>Make sure the stages above are ✅ (Docker, container, Kokoro API).</li>
+        <li>Open a page with text, for example <a href="/inspiration">💡 Script inspiration</a> or <a href="/script">✍️ Script</a>.</li>
+        <li>Select a line or a scene, <b>right-click</b> and choose <b>Send to Kokoro TTS</b>.</li>
+        <li>Listen for pacing and awkward phrasing, then fix the line in the script and save a new version.</li>
+      </ol>
+      <p class="stat">If nothing plays, the extension can't reach <code>http://localhost:8880</code>: Kokoro is down or still loading. Check the stages above.</p>
+    </div>
+
+    <h2>🎙️ Try it here</h2>
+    <div class="card">
+      <textarea class="say" id="sayText">So, yes. I rent a storage unit. And I am running AI in it.</textarea>
+      <div class="row" style="margin-top:8px">
+        <label class="stat">Voice <select id="voice"><option>af_heart</option><option>bm_daniel</option></select></label>
+        <label class="stat">Speed <input type="number" id="speed" value="1" min="0.5" max="2" step="0.05" style="width:70px"></label>
+        <button class="btn primary" id="speak">▶️ Speak</button>
+        <span class="stat" id="speakState"></span>
+      </div>
+      <audio id="player" controls style="width:100%;margin-top:10px;display:none"></audio>
+    </div>
+
+    <h2>💻 Commands</h2>
+    <div class="card">
+      <h3>Start Docker (Colima) and Kokoro on :8880</h3>
+      <pre><code>bash tools/kokoro/start.sh      # API docs: http://localhost:8880/docs</code></pre>
+      <h3>Test the API</h3>
+      <pre><code>bash tools/kokoro/test.sh
+curl -s localhost:8880/health
+curl -s localhost:8880/v1/audio/voices | head -c 200</code></pre>
+      <h3>Generate the video's voiceovers</h3>
+      <pre><code>node tools/kokoro/generate-previs.mjs     # public/previs/audio/S1..S11.mp3
+node tools/kokoro/generate-captioned.mjs  # word-timed VO for HyperFrames captions</code></pre>
+      <h3>Speak any text from the terminal</h3>
+      <pre><code>curl -s localhost:8880/v1/audio/speech -H 'content-type: application/json' \
+  -d '{"model":"kokoro","input":"Hello Apo.","voice":"af_heart","response_format":"mp3"}' -o hello.mp3 && afplay hello.mp3</code></pre>
+      <h3>Stop when done (frees RAM)</h3>
+      <pre><code>bash tools/kokoro/stop.sh</code></pre>
+    </div>
+  </main>
+  <footer>Checks run on this server through <code>/api/prereq-status</code>. Model cache and VM disk live on <code>/Volumes/Samsung/Kokoro-TTS</code>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (!isLocal) $('remoteNote').style.display = 'block';
+
+    // ---- readiness stages: order matters, the first failing one is "next" ----
+    const STAGES = [
+      { key: 'server', name: 'Workspace server', fix: 'Start the workspace', cmd: 'npm start' },
+      { key: 'docker', name: 'Docker (Desktop or Colima)', fix: 'Start Docker Desktop, or Colima via the start script', cmd: 'bash tools/kokoro/start.sh' },
+      { key: 'container', name: 'Kokoro container', fix: 'Start the Kokoro container', cmd: 'docker start kokoro' },
+      { key: 'kokoro', name: 'Kokoro API on :8880', fix: 'Wait ~30 s for the model to load, or restart Kokoro', cmd: 'bash tools/kokoro/start.sh' },
+      { key: 'voices', name: 'Voices loaded', fix: 'Kokoro is up but has no voices: restart the container', cmd: 'docker restart kokoro' },
+    ];
+    const containerName = () => (results.container && results.container.name) || 'kokoro';
+    const cmdFor = (s) => s.cmd.replace(/docker (start|restart) kokoro/, (_, a) => `docker ${a} ${containerName()}`);
+
+    // ---- manual workflow steps (remembered in localStorage) ----
+    const WORKFLOW = [
+      { t: 'Start Docker + Kokoro', cmd: 'bash tools/kokoro/start.sh' },
+      { t: 'Run the API test', cmd: 'bash tools/kokoro/test.sh' },
+      { t: 'Speak a test line on this page (▶️ Speak)' },
+      { t: 'Use “Send to Kokoro TTS” on a script line in Chrome' },
+      { t: 'Fix lines that sound wrong and save a new script version on /script' },
+      { t: 'Generate previs voiceovers', cmd: 'node tools/kokoro/generate-previs.mjs' },
+      { t: 'Generate captioned voiceovers', cmd: 'node tools/kokoro/generate-captioned.mjs' },
+      { t: 'Check /sanity: every scene has a 200 OK MP3' },
+      { t: 'Stop Kokoro when done', cmd: 'bash tools/kokoro/stop.sh' },
+    ];
+    const WF_KEY = 'dp-kokoro-workflow';
+    const wf = () => JSON.parse(localStorage.getItem(WF_KEY) || '{}');
+    function renderWorkflow() {
+      const s = wf();
+      $('workflow').innerHTML = WORKFLOW.map((w, i) => `
+        <div class="stage"><div class="icon">${s[i] ? '✅' : '⬜'}</div><div class="body">
+          <label style="cursor:pointer"><input type="checkbox" data-i="${i}" ${s[i] ? 'checked' : ''}> ${w.t}</label>
+          ${w.cmd ? `<div><code>${w.cmd}</code></div>` : ''}</div></div>`).join('');
+      $('wfTotal').textContent = WORKFLOW.length;
+      $('wfDone').textContent = Object.values(s).filter(Boolean).length;
+    }
+    $('workflow').addEventListener('change', (e) => {
+      const s = wf(); s[e.target.dataset.i] = e.target.checked;
+      localStorage.setItem(WF_KEY, JSON.stringify(s)); renderWorkflow(); renderNext();
+    });
+    $('wfReset').onclick = () => { localStorage.removeItem(WF_KEY); renderWorkflow(); renderNext(); };
+
+    // ---- alerts log + browser notifications ----
+    const LOG_KEY = 'dp-kokoro-alerts';
+    const PREF_KEY = 'dp-kokoro-prefs';
+    const prefs = Object.assign({ change: true, remind: true, remindEvery: 10, interval: 30 }, JSON.parse(localStorage.getItem(PREF_KEY) || '{}'));
+    $('notifyChange').checked = prefs.change; $('notifyRemind').checked = prefs.remind;
+    $('remindEvery').value = prefs.remindEvery; $('interval').value = prefs.interval;
+    function savePrefs() {
+      Object.assign(prefs, { change: $('notifyChange').checked, remind: $('notifyRemind').checked, remindEvery: +$('remindEvery').value, interval: +$('interval').value });
+      localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    }
+    ['notifyChange', 'notifyRemind', 'remindEvery'].forEach((id) => $(id).onchange = savePrefs);
+
+    function renderLog() {
+      const items = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      $('log').innerHTML = items.length ? items.map((a) => `<li>${new Date(a.at).toLocaleTimeString()} · ${a.msg}</li>`).join('') : '<li class="stat">No alerts yet.</li>';
+    }
+    function alertMe(title, msg) {
+      const items = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      items.unshift({ at: Date.now(), msg: `<b>${title}</b> ${msg}` });
+      localStorage.setItem(LOG_KEY, JSON.stringify(items.slice(0, 50)));
+      renderLog();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('🔊 ' + title, { body: msg, tag: 'kokoro-' + title });
+      }
+    }
+    $('clearLog').onclick = () => { localStorage.removeItem(LOG_KEY); renderLog(); };
+    function renderNotifState() {
+      if (!('Notification' in window)) return $('notifState').textContent = 'This browser has no notifications.';
+      const p = Notification.permission;
+      $('notifState').textContent = p === 'granted' ? '✅ enabled' : p === 'denied' ? '❌ blocked: allow notifications for this site in Chrome settings' : 'not enabled yet';
+      $('enableNotif').style.display = p === 'granted' ? 'none' : '';
+    }
+    $('enableNotif').onclick = async () => {
+      if (!('Notification' in window)) return;
+      await Notification.requestPermission(); renderNotifState();
+      if (Notification.permission === 'granted') alertMe('Notifications on', 'You will get Kokoro alerts while this tab is open.');
+    };
+
+    // ---- checks ----
+    let last = null, results = {}, lastRemind = 0;
+    function renderStages() {
+      $('stages').innerHTML = STAGES.map((s) => {
+        const r = results[s.key];
+        const icon = !r ? '⏳' : r.ok ? '✅' : '❌';
+        return `<div class="stage"><div class="icon">${icon}</div><div class="body"><b>${s.name}</b>
+          <div class="stat ${r ? (r.ok ? 'ok' : 'err') : ''}">${r ? r.detail : 'checking…'}</div>
+          ${r && !r.ok ? `<div class="stat">Fix: ${s.fix} · <code>${cmdFor(s)}</code></div>` : ''}</div></div>`;
+      }).join('');
+    }
+    function nextAction() {
+      const bad = STAGES.find((s) => results[s.key] && !results[s.key].ok);
+      if (bad) return { ready: false, text: `❌ ${bad.name}: ${bad.fix}`, cmd: cmdFor(bad) };
+      const s = wf(); const i = WORKFLOW.findIndex((_, k) => !s[k]);
+      if (i >= 0) return { ready: true, text: `✅ Kokoro is ready. Next step: ${WORKFLOW[i].t}`, cmd: WORKFLOW[i].cmd || '' };
+      return { ready: true, text: '🎉 Kokoro is ready and every workflow step is done.', cmd: '' };
+    }
+    function renderNext() {
+      if (!Object.keys(results).length) return;
+      const n = nextAction();
+      $('nextText').textContent = n.text; $('nextCmd').textContent = n.cmd;
+      $('copyNext').style.display = n.cmd ? '' : 'none';
+      $('nextCard').classList.toggle('ready', n.ready);
+      document.title = (n.ready ? '✅' : '❌') + ' Kokoro guide & alerts · Local AI vs API video';
+    }
+    $('copyNext').onclick = () => navigator.clipboard.writeText($('nextCmd').textContent).then(() => $('copyNext').textContent = '✅ Copied').then(() => setTimeout(() => $('copyNext').textContent = '📋 Copy', 1500));
+
+    async function check() {
+      let d;
+      try {
+        const r = await fetch('/api/prereq-status', { cache: 'no-store' });
+        d = await r.json();
+        d.server = { ok: true, detail: 'responding' };
+      } catch {
+        const off = { ok: false, detail: 'unknown: server down' };
+        d = { server: { ok: false, detail: 'unreachable' }, docker: off, container: off, kokoro: off, voices: off };
+      }
+      results = d;
+      $('checkedAt').textContent = '· checked ' + new Date().toLocaleTimeString();
+      if (d.voices && d.voices.list && d.voices.list.length) fillVoices(d.voices.list);
+      renderStages(); renderNext();
+
+      // notify on change
+      if (last && prefs.change) {
+        for (const s of STAGES) {
+          const was = last[s.key] && last[s.key].ok, now = d[s.key] && d[s.key].ok;
+          if (was && !now) alertMe(`${s.name} is down`, `Fix: ${s.fix} (${cmdFor(s)})`);
+          if (!was && now) alertMe(`${s.name} is back`, d[s.key].detail);
+        }
+      }
+      // remind while not ready
+      const n = nextAction();
+      if (!n.ready && prefs.remind && isLocal && Date.now() - lastRemind > prefs.remindEvery * 60000) {
+        if (last) alertMe('Reminder', `${n.text}${n.cmd ? ' → ' + n.cmd : ''}`);
+        lastRemind = Date.now();
+      }
+      if (!last && isLocal) alertMe(n.ready ? 'Kokoro ready' : 'Kokoro not ready', n.text);
+      last = d;
+    }
+    let timer = null;
+    function schedule() {
+      savePrefs(); clearInterval(timer);
+      if (prefs.interval > 0) timer = setInterval(check, prefs.interval * 1000);
+    }
+    $('interval').onchange = schedule;
+    $('recheck').onclick = check;
+
+    // ---- try it ----
+    let voicesFilled = false;
+    function fillVoices(list) {
+      if (voicesFilled) return; voicesFilled = true;
+      const cur = $('voice').value;
+      $('voice').innerHTML = list.map((v) => `<option ${v === cur ? 'selected' : ''}>${v}</option>`).join('');
+    }
+    $('speak').onclick = async () => {
+      $('speakState').textContent = '⏳ synthesizing…';
+      try {
+        const r = await fetch('/api/kokoro/speak', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ text: $('sayText').value, voice: $('voice').value, speed: $('speed').value }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
+        const url = URL.createObjectURL(await r.blob());
+        const p = $('player'); p.src = url; p.style.display = 'block'; p.play();
+        $('speakState').textContent = '✅ playing';
+        const s = wf(); if (!s[2]) { s[2] = true; localStorage.setItem(WF_KEY, JSON.stringify(s)); renderWorkflow(); renderNext(); }
+      } catch (e) { $('speakState').textContent = '❌ ' + e.message; }
+    };
+
+    renderWorkflow(); renderLog(); renderNotifState(); renderStages(); check(); schedule();
+  })();
+  </script>
+</body>
+</html>

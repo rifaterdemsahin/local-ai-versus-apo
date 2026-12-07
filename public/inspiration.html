@@ -48,7 +48,7 @@
     </details>
 
     <div class="toolbar">
-      <button class="btn primary" id="saveBtn">💾 Save my side as a new version</button>
+      <button class="btn primary" id="saveBtn" title="Save (⌘S)">💾 Save my side as a new version</button>
       <input type="text" id="verNotes" placeholder="What changed? (optional)" style="flex:1;min-width:220px">
       <label class="stat"><input type="checkbox" id="showTx" checked> show the original transcript</label>
       <span class="status" id="status"></span>
@@ -68,6 +68,7 @@
     </div>
   </main>
   <footer>Original: YouTube auto-captions of the reference, split by beat (<code>/data/reference-script.json</code>), for research only. Yours: the latest version from <code>/api/scripts?doc=ours</code>, seeded from <code>spec/skills/skool-intro-video/example/script-ours.json</code>.</footer>
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -145,19 +146,33 @@
       const w = words(scenes[i].vo);
       document.querySelector(`[data-wc="${i}"]`).textContent = `${w} words · ~${Math.round((w / WPM) * 60)} s`;
       stats();
-      document.getElementById('status').textContent = 'Unsaved changes';
-      document.getElementById('status').className = 'status';
+      pill.dirty();
     });
     document.getElementById('showTx').addEventListener('change', render);
 
-    document.getElementById('saveBtn').addEventListener('click', async () => {
-      const st = document.getElementById('status');
-      const res = await fetch('/api/scripts?doc=ours', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenes, notes: document.getElementById('verNotes').value || 'Edited on /inspiration' }) });
-      if (!res.ok) { st.textContent = `Save failed (${res.status})`; st.className = 'status err'; return; }
-      latest = await res.json();
-      st.textContent = `Saved as ${latest.label}`; st.className = 'status ok';
+    const pill = SaveStatus.pill(document.getElementById('status'));
+    async function saveNow() {
+      const btn = document.getElementById('saveBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      const snapshot = JSON.stringify(scenes);
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/scripts?doc=ours', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenes, notes: document.getElementById('verNotes').value || 'Edited on /inspiration' }) }),
+        // Read the store back and confirm this exact version and its text are there.
+        verify: async (v) => {
+          const d = await fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json());
+          const got = d.versions.find((x) => x.id === v.id);
+          return !!got && got.scenes.length === scenes.length && got.scenes.every((sc, i) => sc.vo === JSON.parse(snapshot)[i].vo);
+        },
+      });
+      btn.disabled = false;
+      if (!saved) return pill.failed();
+      latest = saved;
+      if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label); else pill.dirty();
       stats();
-    });
+    }
+    document.getElementById('saveBtn').addEventListener('click', saveNow);
+    document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveNow(); } });
 
     document.getElementById('copyBtn').addEventListener('click', async (e) => {
       const txt = [

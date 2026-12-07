@@ -18,12 +18,13 @@
       <div class="card"><b>Server</b><div id="chkServer" class="stat">checking…</div></div>
       <div class="card"><b>Script store</b><div id="chkStore" class="stat">checking…</div></div>
       <div class="card"><b>Sample media</b><div id="chkMedia" class="stat">checking…</div></div>
-      <div class="card"><b>Docker (Colima)</b><div id="chkDocker" class="stat">checking…</div></div>
+      <div class="card"><b>Docker (Desktop or Colima)</b><div id="chkDocker" class="stat">checking…</div></div>
       <div class="card"><b>Kokoro TTS · :8880</b><div id="chkKokoro" class="stat">checking…</div></div>
     </div>
     <div class="card" style="margin-top:12px">
       <b>🔊 Docker + Kokoro must be ready</b>
       <p class="stat">The Chrome right-click <b>“Send to Kokoro TTS”</b> extension and the previs voiceovers talk to the local Kokoro container on <code>http://localhost:8880</code>. Docker (via Colima) has to be running and the <code>kokoro</code> container started before you select text and send it. Start both with <code>bash tools/kokoro/start.sh</code> — the two checks above turn ✅ when they are ready.</p>
+      <p><a class="btn primary" href="/kokoro" style="text-decoration:none">🔊 Kokoro guide &amp; alerts →</a> <span class="stat">How to use it, stage-by-stage checks, notifications and a what-to-do-next reminder.</span></p>
     </div>
 
     <h2>📋 Setup checklist</h2>
@@ -75,6 +76,7 @@ npm start        # http://localhost:8080</code></pre>
       <h3>3. Test and generate previs voiceovers</h3>
       <pre><code>bash tools/kokoro/test.sh
 node tools/kokoro/generate-previs.mjs</code></pre>
+      <p class="stat">Full guide with live checks and notifications: <a href="/kokoro">🔊 /kokoro</a></p>
       <h3>4. Stop Kokoro and Colima when done</h3>
       <pre><code>bash tools/kokoro/stop.sh</code></pre>
     </div>
@@ -152,6 +154,7 @@ curl -s https://local-ai-versus-apo.fly.dev/healthz</code></pre>
     <h2>🔗 Related</h2>
     <div class="grid cols-3">
       <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Script workshop</b><p class="stat">Teleprompter for your takes.</p></a>
+      <a class="card" href="/kokoro" style="text-decoration:none;color:inherit">🔊 <b>Kokoro guide &amp; alerts</b><p class="stat">Use Kokoro, live stage checks, notifications.</p></a>
       <a class="card" href="/previs" style="text-decoration:none;color:inherit">🎬 <b>Previs</b><p class="stat">Frames with Kokoro VO autoplay.</p></a>
       <a class="card" href="/tools" style="text-decoration:none;color:inherit">🧰 <b>Tools</b><p class="stat">Kokoro &amp; Samsung drive setup.</p></a>
       <a class="card" href="/storyboard" style="text-decoration:none;color:inherit">🎞️ <b>Storyboard</b><p class="stat">Start board for the shoot.</p></a>

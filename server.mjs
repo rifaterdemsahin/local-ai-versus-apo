@@ -17,6 +17,7 @@ const DATA_DIR = process.env.DATA_DIR || join(ROOT, 'data');
 const DATA_FILE = join(DATA_DIR, 'scripts.json');
 const PORT = Number(process.env.PORT || 8080);
 const DOCS_KEYS = ['ours', 'competitor'];
+const KOKORO_BASE = (process.env.KOKORO_BASE || 'http://localhost:8880').replace(/\/$/, '');
 const APP_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
 const MIME = {
@@ -36,7 +37,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro']);
 
 // ---------- script store ----------
 async function loadSeed(key) {
@@ -91,6 +92,16 @@ function sanitizeScenes(scenes) {
 }
 
 // ---------- http helpers ----------
+// Where saves really land: the Fly.io volume in production, data/scripts.json locally.
+function storageInfo(bytes) {
+  const fly = process.env.FLY_APP_NAME;
+  return {
+    where: fly ? `Fly.io volume ${DATA_DIR} · ${process.env.FLY_REGION || 'ams'}` : `this Mac · ${DATA_FILE.replace(ROOT + sep, '')}`,
+    host: fly ? `${fly}.fly.dev` : 'localhost',
+    bytes,
+  };
+}
+
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -150,20 +161,55 @@ const server = createServer(async (req, res) => {
 
     if (path === '/healthz') return send(res, 200, { ok: true, version: APP_VERSION });
 
-    // Local prerequisites: Docker daemon and Kokoro TTS (port 8880) for the "Send to Kokoro TTS" extension.
+    // Local prerequisites: Docker daemon, the kokoro container and Kokoro TTS (port 8880).
+    // Used by /prerequisites and /kokoro. All checks time out fast and fail soft (they fail on Fly.io by design).
     if (path === '/api/prereq-status' && req.method === 'GET') {
-      const docker = await new Promise((done) => {
-        execFile('docker', ['info', '--format', '{{.ServerVersion}}'], { timeout: 4000 }, (err, out) =>
-          done(err ? { ok: false, detail: 'not running (start Colima: bash tools/kokoro/start.sh)' } : { ok: true, detail: `Docker ${out.trim()}` }));
-      });
-      const kokoroBase = (process.env.KOKORO_BASE || 'http://localhost:8880').replace(/\/$/, '');
-      let kokoro;
+      const run = (args) => new Promise((done) => execFile('docker', args, { timeout: 4000 }, (err, out) => done(err ? null : out.trim())));
+      const ver = await run(['info', '--format', '{{.ServerVersion}}']);
+      const docker = ver ? { ok: true, detail: `Docker ${ver}` } : { ok: false, detail: 'not running (start Colima: bash tools/kokoro/start.sh)' };
+      // Find the Kokoro container by name or image (kokoro, kokoro-tts, …). KOKORO_CONTAINER overrides.
+      const rows = ver ? ((await run(['ps', '-a', '--format', '{{.Names}}|{{.Image}}|{{.State}}'])) || '').split('\n').filter(Boolean).map((l) => l.split('|')) : [];
+      const want = process.env.KOKORO_CONTAINER;
+      const matches = rows.filter(([n, img]) => want ? n === want : /kokoro/i.test(n) || /kokoro/i.test(img));
+      const hit = matches.find((r) => r[2] === 'running') || matches[0]; // prefer a running one
+      const container = !ver ? { ok: false, detail: 'needs Docker first' }
+        : !hit ? { ok: false, detail: 'no Kokoro container (bash tools/kokoro/start.sh)' }
+        : hit[2] === 'running' ? { ok: true, detail: `${hit[0]} running`, name: hit[0] }
+        : { ok: false, detail: `${hit[0]} is ${hit[2]} (docker start ${hit[0]})`, name: hit[0] };
+      let kokoro, voices = { ok: false, detail: 'needs Kokoro first', list: [] };
       try {
-        const r = await fetch(`${kokoroBase}/health`, { signal: AbortSignal.timeout(3000) });
+        const r = await fetch(`${KOKORO_BASE}/health`, { signal: AbortSignal.timeout(3000) });
         const j = await r.json().catch(() => ({}));
-        kokoro = r.ok ? { ok: true, detail: `${j.status || 'healthy'} on ${kokoroBase}` } : { ok: false, detail: `HTTP ${r.status}` };
-      } catch { kokoro = { ok: false, detail: `unreachable on ${kokoroBase}` }; }
-      return send(res, 200, { docker, kokoro });
+        kokoro = r.ok ? { ok: true, detail: `${j.status || 'healthy'} on ${KOKORO_BASE}` } : { ok: false, detail: `HTTP ${r.status}` };
+      } catch { kokoro = { ok: false, detail: `unreachable on ${KOKORO_BASE}` }; }
+      if (kokoro.ok) {
+        try {
+          const r = await fetch(`${KOKORO_BASE}/v1/audio/voices`, { signal: AbortSignal.timeout(3000) });
+          const list = (await r.json()).voices || [];
+          voices = list.length ? { ok: true, detail: `${list.length} voices loaded`, list } : { ok: false, detail: 'no voices returned', list };
+        } catch { voices = { ok: false, detail: 'voice list unavailable', list: [] }; }
+      }
+      return send(res, 200, { docker, container, kokoro, voices, checkedAt: new Date().toISOString() });
+    }
+
+    // Test-speak proxy so the browser can try Kokoro without CORS. Local use only; text is capped.
+    if (path === '/api/kokoro/speak' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      const input = String(body.text ?? '').trim().slice(0, 1000);
+      const voice = /^[a-z]{2}_[a-z0-9]+$/.test(String(body.voice)) ? body.voice : 'af_heart';
+      const speed = Math.min(2, Math.max(0.5, Number(body.speed) || 1));
+      if (!input) return send(res, 400, { error: 'text required' });
+      try {
+        const r = await fetch(`${KOKORO_BASE}/v1/audio/speech`, {
+          method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(60000),
+          body: JSON.stringify({ model: 'kokoro', input, voice, speed, response_format: 'mp3' }),
+        });
+        if (!r.ok) return send(res, 502, { error: `Kokoro HTTP ${r.status}` });
+        const audio = Buffer.from(await r.arrayBuffer());
+        res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': audio.length, 'cache-control': 'no-store' });
+        return res.end(audio);
+      } catch { return send(res, 503, { error: `Kokoro unreachable on ${KOKORO_BASE}` }); }
     }
 
     if (path === '/api/scripts' && req.method === 'GET') {
@@ -315,7 +361,8 @@ const server = createServer(async (req, res) => {
       store.activity.push({ id: randomUUID(), at: version.createdAt, action: 'version saved', detail: `${doc}: ${version.label}` });
       store.activity = store.activity.slice(-300);
       await writeStore(store);
-      return send(res, 201, version);
+      const bytes = (await stat(DATA_FILE)).size;
+      return send(res, 201, { ...version, storage: storageInfo(bytes), total: store[doc].versions.length });
     }
 
     if (path === '/' || path === '') return serveFile(res, PUBLIC, 'index.html') || send(res, 404, 'not found', 'text/plain');
