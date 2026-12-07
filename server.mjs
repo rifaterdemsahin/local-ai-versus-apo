@@ -293,7 +293,7 @@ async function syncDoc(doc, { force = false } = {}) {
     const store = await readStore();
     const merged = mergeVersions(store[doc].versions, remote);
     if (!sameVersions(merged, store[doc].versions)) { store[doc].versions = merged; await writeStore(store); }
-    if (!sameVersions(merged, mergeVersions(remote, []))) {
+    if (!sameVersions(merged, remote)) { // Fly differs (missing, older or duplicate versions): send the merged list
       const p = await fetch(`${SYNC_URL}/api/sync?doc=${doc}`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(6000),
         body: JSON.stringify({ versions: merged }),
@@ -387,7 +387,7 @@ const server = createServer(async (req, res) => {
       const incoming = body.versions.map(cleanVersion).filter(Boolean);
       const store = await readStore();
       const before = store[doc].versions.length;
-      store[doc].versions = mergeVersions(store[doc].versions, incoming);
+      store[doc].versions = mergeVersions(store[doc].versions, incoming); // also collapses duplicate seeds
       const added = store[doc].versions.length - before;
       store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'synced', detail: `${doc}: ${store[doc].versions.length} versions${added > 0 ? `, +${added} from local` : ''}` });
       store.activity = store.activity.slice(-300);
