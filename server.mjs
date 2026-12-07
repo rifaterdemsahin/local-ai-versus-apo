@@ -272,7 +272,7 @@ function mergeVersions(a, b) {
   const seen = new Set();
   return sorted.filter((v) => {
     if (!/\(seed\)/.test(v.label)) return true;
-    const key = JSON.stringify(v.scenes);
+    const key = JSON.stringify(sanitizeScenes(v.scenes)); // compare in normalised form (raw seeds keep file key order)
     if (seen.has(key)) return false;
     seen.add(key); return true;
   });
